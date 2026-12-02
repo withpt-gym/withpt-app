@@ -3478,7 +3478,8 @@
   renderWeekdays();
   renderLogs();
   renderQuickChips();
-  loadPrevExerciseIntoForm(document.getElementById('log-ex').value, null, true);
+  const firstOpts = [...document.getElementById('log-ex').options].map(o => o.value);
+  loadPrevExerciseIntoForm(firstOpts.includes('바벨 백스쿼트') ? '바벨 백스쿼트' : document.getElementById('log-ex').value, null, true);
 
   // 3. AI Diet Analysis Engine
   const DIET_KEY = 'withpt_demo_diets';
@@ -3598,15 +3599,17 @@
   // 4. 3D 모션 운동 가이드 (EXDB 공용 데이터)
   const exercises = exByKey;
 
-  // Preload high-res 3D images
+  // 3D 이미지는 카드를 열 때 그 종목만 불러옵니다 (모바일 데이터 절약)
   const imgCache = {};
-  Object.entries(exercises).forEach(([k, v]) => {
-    if (v.imgUp && v.imgDown) {
-      const i1 = new Image(); i1.src = v.imgUp;
-      const i2 = new Image(); i2.src = v.imgDown;
-      imgCache[k] = { up: i1, down: i2 };
-    }
-  });
+  function preloadExercise(k) {
+    if (imgCache[k]) return imgCache[k];
+    const v = exercises[k];
+    if (!v || !v.imgUp || !v.imgDown) return null;
+    const i1 = new Image(); i1.src = v.imgUp;
+    const i2 = new Image(); i2.src = v.imgDown;
+    imgCache[k] = { up: i1, down: i2 };
+    return imgCache[k];
+  }
 
   // Render 3D Motion Cards (부위 필터)
   const bfGrid = document.getElementById('burnfit-grid');
@@ -3663,7 +3666,11 @@
     ctx.clearRect(0, 0, w, h);
 
     // High-Res 3D Image Cross-Fade Loop if available
-    const cache = imgCache[exKey];
+    const cache = preloadExercise(exKey);
+    if (cache && (!cache.up.complete || !cache.down.complete)) {
+      // 아직 로딩 중이면 이전 프레임을 유지 (빈 화면 깜빡임 방지)
+      return;
+    }
     if (cache && cache.up.complete && cache.down.complete) {
       const p = (1 - Math.cos(phase * Math.PI * 2)) / 2; // smooth 0 -> 1 -> 0
       const drawContain = (img, alpha) => {
@@ -3901,6 +3908,7 @@
 
   function openBurnFitModal(exKey) {
     const data = exercises[exKey] || exercises.squat;
+    preloadExercise(exKey);
     currentMotionEx = exKey;
     document.getElementById('bf-title').textContent = data.title;
     document.getElementById('bf-tool').textContent = data.tool;
