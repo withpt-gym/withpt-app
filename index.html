@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>위드PT 그룹수업</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --surface: #131a2a;
+    --surface-2: #1b2438;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #2563eb;
+    --green: #22c55e;
+    --orange: #f59e0b;
+    --red: #f43f5e;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100%;
+  }
+  .app-shell {
+    max-width: 900px;
+    margin: 0 auto;
+    padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 84px);
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 15, 25, 0.92);
+    backdrop-filter: blur(10px);
+    padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+  }
+  .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .member-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+  /* Main */
+  main { padding: 14px 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Ticket Banner */
+  .ticket-card {
+    background: linear-gradient(135deg, #172554, #1e1b4b);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ticket-name { font-size: 13px; color: #bae6fd; font-weight: 600; }
+  .ticket-count { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .ticket-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .ticket-right { text-align: right; }
+  .pill-tag {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  /* Date strip (30-day horizontal scroll) */
+  .date-strip {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .date-strip::-webkit-scrollbar { display: none; }
+  .date-btn {
+    flex: 0 0 54px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 4px;
+    color: var(--muted);
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .date-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .date-day { font-size: 11px; }
+  .date-num { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+  /* Section Title */
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 0 10px;
+  }
+  .sec-title { font-size: 15px; font-weight: 700; }
+  .sec-note { font-size: 11px; color: var(--muted); }
+
+  /* Class list */
+  .class-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .class-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .class-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .class-card.booked {
+    border-color: rgba(34, 197, 94, 0.5);
+    background: rgba(34, 197, 94, 0.06);
+  }
+  .c-time { font-size: 17px; font-weight: 800; color: #fff; }
+  .c-title { font-size: 13px; font-weight: 600; color: #cbd5e1; margin-top: 2px; }
+  .c-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; gap: 8px; align-items: center; }
+  .cap-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: #cbd5e1;
+  }
+  .cap-badge.low { color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
+  .cap-badge.full { color: #fda4af; background: rgba(244, 63, 94, 0.14); }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-book {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+  }
+  .btn-cancel {
+    background: rgba(244, 63, 94, 0.15);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+  }
+  .btn-disabled { background: var(--surface-2); color: #64748b; cursor: not-allowed; }
+
+  /* Workout Log */
+  .wod-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(37,99,235,0.08));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .wod-list {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .wod-item-link {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: rgba(56,189,248,0.5);
+    text-underline-offset: 3px;
+  }
+  .wod-item-link:active { color: var(--accent); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  label.fld {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  input, select, textarea {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    width: 100%;
+  }
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .log-item:active { border-color: var(--accent); }
+  .weekday-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .wk-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .wk-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .wk-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    opacity: 0;
+  }
+  .wk-btn.has-log .wk-dot { opacity: 1; }
+  .vol-summary-card {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(56, 189, 248, 0.1));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .prev-hint-box {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .overload-badge {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .overload-badge.ready {
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+  }
+  .overload-badge.build {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .log-ex { font-size: 14px; font-weight: 700; }
+  .log-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .log-wt { font-size: 16px; font-weight: 800; color: var(--accent); text-align: right; }
+
+  /* AI Diet Tab */
+  .diet-goal-card {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(59, 130, 246, 0.12));
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .goal-title { font-size: 12px; color: #e9d5ff; font-weight: 600; }
+  .goal-vals { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .goal-badge {
+    background: rgba(168, 85, 247, 0.25);
+    color: #d8b4fe;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .quick-chip {
+    display: inline-block;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: #cbd5e1;
+    cursor: pointer;
+    margin-right: 4px;
+    margin-bottom: 4px;
+  }
+  .quick-chip:active { background: rgba(56, 189, 248, 0.25); }
+
+  .ai-response-box {
+    background: var(--surface-2);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 14px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .macro-item {
+    background: rgba(11, 15, 25, 0.6);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .m-lbl { font-size: 10px; color: var(--muted); }
+  .m-val { font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+  .coach-quote {
+    background: rgba(34, 197, 94, 0.1);
+    border-left: 3px solid var(--green);
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    line-height: 1.55;
+    margin-top: 10px;
+    color: #e2e8f0;
+  }
+
+  .diet-history-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  /* Videos / Exercise Cards (BurnFit style) */
+  .burnfit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.08s, border-color 0.15s;
+  }
+  .burnfit-card:active { transform: scale(0.98); border-color: var(--accent); }
+  .burnfit-thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .burnfit-thumb canvas { width: 100%; height: 100%; }
+  .bf-tag {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    background: rgba(37, 99, 235, 0.85);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .bf-info { flex: 1; min-width: 0; }
+  .bf-title { font-size: 15px; font-weight: 700; color: #fff; }
+  .bf-target { font-size: 12px; color: var(--accent); margin-top: 3px; font-weight: 600; }
+  .bf-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* InBody */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .stat-num { font-size: 18px; font-weight: 800; margin-top: 4px; }
+  .stat-diff { font-size: 11px; margin-top: 3px; font-weight: 600; }
+  .up { color: var(--green); }
+  .down-good { color: var(--accent); }
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .coach-note {
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Bottom Tab Bar (5 Tabs) */
+  nav.tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px calc(env(safe-area-inset-bottom, 12px) + 8px);
+    z-index: 30;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .nav-btn.active { color: var(--accent); font-weight: 700; }
+  .nav-ico { font-size: 18px; line-height: 1; }
+
+  /* BurnFit Motion Sheet Modal (Exact BurnFit White Theme Style) */
+  .burnfit-modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .burnfit-modal-bg.open { display: flex; }
+  .burnfit-sheet {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    color: #111827;
+    border-radius: 24px 24px 0 0;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px 20px calc(env(safe-area-inset-bottom, 16px) + 24px);
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+    animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .bf-sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    padding-bottom: 12px;
+  }
+  .bf-bookmark-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+  }
+  .bf-sheet-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: -0.02em;
+  }
+  .bf-close-btn {
+    background: none;
+    border: none;
+    color: #6b7280;
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+  }
+
+  /* BurnFit Segmented Control Tabs */
+  .bf-tabs {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 4px;
+    margin: 4px 0 16px;
+    gap: 4px;
+  }
+  .bf-tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 8px 0;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #64748b;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .bf-tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* BurnFit 3D Motion Area */
+  .bf-anim-stage {
+    background: #ffffff;
+    border-radius: 20px;
+    height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+  }
+  .bf-motion-pill {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .bf-motion-pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2563eb;
+    display: inline-block;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+  /* Tool & Type Grid (BurnFit 2-Box) */
+  .bf-props-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .bf-prop-box {
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .bf-prop-label { font-size: 11px; color: #94a3b8; font-weight: 500; }
+  .bf-prop-val { font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 3px; }
+
+  /* Muscle target legend (Red Primary / Blue Synergist) */
+  .bf-muscle-legend {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    margin-bottom: 16px;
+  }
+  .legend-row { display: flex; align-items: center; gap: 8px; }
+  .dot-red { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px #ef4444; flex-shrink: 0; }
+  .dot-blue { width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 6px #3b82f6; flex-shrink: 0; }
+  .legend-lbl { font-weight: 700; color: #475569; white-space: nowrap; }
+  .legend-val.red { color: #dc2626; font-weight: 700; }
+  .legend-val.blue { color: #2563eb; font-weight: 600; }
+
+  /* Steps */
+  .bf-sec-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 18px 0 10px;
+  }
+  .bf-step-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #334155;
+  }
+  .bf-step-num {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  .bf-coach-card {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #166534;
+    margin-top: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 14px) + 60px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 60;
+    display: none;
+    white-space: nowrap;
+  }
+  .mode-switch {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: #0b1220;
+  }
+  .mode-btn.admin.active {
+    background: #f59e0b;
+    color: #0b1220;
+  }
+  .admin-panel {
+    display: none;
+    padding: 14px 16px 32px;
+  }
+  .admin-panel.active { display: block; }
+  .admin-banner {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(234, 88, 12, 0.12));
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .admin-subtabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+  .admin-subtab-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 2px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .locker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .locker-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .locker-box.used {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .locker-box.soon {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+  .locker-num { font-size: 12px; font-weight: 800; color: #fff; }
+  .locker-user { font-size: 10.5px; color: #cbd5e1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .locker-exp { font-size: 9.5px; color: #94a3b8; }
+  .admin-subtab-btn.active {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #f59e0b;
+    color: #fbbf24;
+  }
+  .admin-sec { display: none; }
+  .admin-sec.active { display: block; }
+  .crm-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .crm-kpi-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .crm-kpi-lbl { font-size: 11px; color: var(--muted); }
+  .crm-kpi-val { font-size: 16px; font-weight: 800; color: #fff; margin-top: 3px; }
+  .mini-act-btn {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .mini-act-btn.warn {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #fbbf24;
+  }
+  .mini-act-btn.danger {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.35);
+    color: #fda4af;
+  }
+  body.role-trainer .owner-only {
+    opacity: 0.38;
+    pointer-events: none;
+    filter: grayscale(0.5);
+  }
+  .trainer-lock-note {
+    display: none;
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: #fda4af;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  body.role-trainer .trainer-lock-note { display: block; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="brand">
+      <div class="logo-badge">W</div>
+      <div>
+        <div class="brand-title">위드PT 그룹수업</div>
+        <div class="brand-sub" id="header-sub">향동동 · 체계적 웨이트트레이닝</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="bell-btn" style="position:relative;background:var(--surface);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;">
+        🔔
+        <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;">0</span>
+      </button>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="mode-member-btn">👤 회원</button>
+        <button class="mode-btn admin" id="mode-admin-btn">🛠️ 관리자</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 🔔 알림함 모달 -->
+  <div id="notice-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.75);z-index:80;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:480px;background:#111827;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px 28px;max-height:75vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:15px;color:#fff;">🔔 위드PT 알림함</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="mini-act-btn" id="mark-all-read-btn">모두 읽음</button>
+          <button class="mini-act-btn danger" id="close-notice-modal">닫기</button>
+        </div>
+      </div>
+      <div id="notice-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- ✍️ 전자계약서 모달 -->
+  <div id="contract-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:85;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:480px;background:#ffffff;color:#0f172a;border-radius:20px 20px 0 0;padding:18px 18px 28px;max-height:86vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+        <strong style="font-size:16px;color:#0f172a;">✍️ 위드PT 수강권 전자계약서</strong>
+        <button id="close-contract-modal" style="background:#f1f5f9;border:none;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;">✕</button>
+      </div>
+      <div id="contract-info-box" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.6;margin-bottom:12px;"></div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#78350f;line-height:1.5;margin-bottom:12px;">
+        <b>[이용 및 환불 규정 안내]</b><br>
+        • 그룹수업 예약 및 취소는 센터 설정 마감 시간 준수 (노쇼 시 1회 차감)<br>
+        • 중도 환불 시 이용 일수/횟수 및 위약금(10%) 공제 후 정산<br>
+        • 회원권 홀딩은 사전 신청 기간에 한해 만료일 연장 적용
+      </div>
+      <div id="contract-sign-area">
+        <div class="form-row" style="grid-template-columns:1fr;margin-bottom:8px;">
+          <label class="fld" style="color:#475569;">
+            회원 이메일 (사본 수신용)
+            <input type="email" id="contract-mem-email" placeholder="예: member@naver.com" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;" />
+          </label>
+        </div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:8px;">체결 시 관리자(<b>with-pt@naver.com</b>) 및 회원에게 사본이 전송됩니다.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:12.5px;font-weight:700;color:#334155;">회원 자필 서명 (아래 칸에 사인해 주세요)</span>
+          <button id="clear-sign-btn" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;">다시 쓰기</button>
+        </div>
+        <canvas id="sign-canvas" width="340" height="130" style="width:100%;height:130px;background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:10px;touch-action:none;"></canvas>
+        <button class="btn btn-book" id="save-contract-btn" style="width:100%;margin-top:12px;">계약 동의 및 사본 발송</button>
+      </div>
+      <div id="contract-done-area" style="display:none;text-align:center;">
+        <div style="font-size:12px;color:#16a34a;font-weight:700;margin-bottom:4px;" id="contract-done-date"></div>
+        <div style="font-size:11px;color:#475569;margin-bottom:8px;" id="contract-done-emails"></div>
+        <img id="contract-done-img" style="width:100%;max-height:130px;object-fit:contain;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;" />
+        <div style="display:flex;gap:8px;">
+          <a id="contract-mailto-btn" href="#" class="btn btn-book" style="flex:1;text-decoration:none;text-align:center;">📧 메일로 보내기</a>
+          <a id="contract-dl-btn" download="위드PT_전자계약서_서명.png" href="#" class="btn btn-cancel" style="flex:1;text-decoration:none;text-align:center;color:#0f172a;border-color:#cbd5e1;background:#f1f5f9;">💬 서명 저장·공유</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🛠️ 관리자 전용 화면 (다짐매니저 스타일) -->
+  <div class="admin-panel" id="admin-panel">
+    <div class="admin-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:14px;font-weight:800;color:#fbbf24;" id="admin-role-title">👑 박주용 대표 · 전체 권한</div>
+        <div class="mode-switch">
+          <button class="mode-btn admin active" id="role-owner-btn">👑 대표</button>
+          <button class="mode-btn" id="role-trainer-btn">🏋️ 트레이너</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;" id="admin-role-desc">모든 설정·상품·회원·삭제 권한을 사용할 수 있어요.</div>
+    </div>
+
+    <div class="trainer-lock-note">
+      🔒 <b>트레이너 권한 모드</b>: 회원 <b>출석 체크(-1회)</b>와 조회만 가능하며, 정책·상품·회원 삭제 및 기간 변경은 잠겨 있어요.
+    </div>
+
+    <div class="admin-subtabs">
+      <button class="admin-subtab-btn active" data-asec="asec-sched">📅 수업</button>
+      <button class="admin-subtab-btn" data-asec="asec-prod">🎫 상품</button>
+      <button class="admin-subtab-btn" data-asec="asec-mem">👥 회원</button>
+      <button class="admin-subtab-btn" data-asec="asec-lock">🔐 락커</button>
+      <button class="admin-subtab-btn" data-asec="asec-push">📢 공지</button>
+    </div>
+
+    <!-- [서브탭 1] 수업·예약설정 -->
+    <div class="admin-sec active" id="asec-sched">
+
+    <!-- 1. 예약/취소 마감 및 횟수·기간 제한 설정 -->
+    <div class="card" style="margin-bottom:14px;">
+      <div class="sec-title" style="margin-bottom:4px;">⏱️ 예약 정책 &amp; 횟수·기간 제한 설정</div>
+      <div class="sec-note">마감 시간, 동시 예약, 주간 횟수, 예약 오픈 기간을 정해요.</div>
+      <div class="form-row">
+        <label class="fld">
+          예약 마감 (수업 전)
+          <select id="admin-res-hours">
+            <option value="0.5">30분 전까지</option>
+            <option value="1">1시간 전까지</option>
+            <option value="2">2시간 전까지</option>
+            <option value="3">3시간 전까지</option>
+            <option value="6">6시간 전까지</option>
+            <option value="12">12시간 전까지</option>
+          </select>
+        </label>
+        <label class="fld">
+          취소 마감 (수업 전)
+          <select id="admin-can-hours">
+            <option value="1">1시간 전까지</option>
+            <option value="2">2시간 전까지</option>
+            <option value="3">3시간 전까지</option>
+            <option value="6">6시간 전까지</option>
+            <option value="12">12시간 전까지</option>
+            <option value="24">24시간 전까지</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="fld">
+          동시 예약 최대 횟수
+          <select id="admin-max-concurrent">
+            <option value="1">최대 1회</option>
+            <option value="2">최대 2회</option>
+            <option value="3">최대 3회</option>
+            <option value="5">최대 5회</option>
+            <option value="0">제한 없음</option>
+          </select>
+        </label>
+        <label class="fld">
+          주간(1주) 예약 횟수
+          <select id="admin-max-weekly">
+            <option value="2">주 2회</option>
+            <option value="3">주 3회</option>
+            <option value="4">주 4회</option>
+            <option value="5">주 5회</option>
+            <option value="6">주 6회</option>
+            <option value="0">제한 없음</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr;">
+        <label class="fld">
+          예약 오픈 기간 (며칠 앞까지 예약 가능)
+          <select id="admin-advance-days">
+            <option value="3">오늘부터 3일 앞까지</option>
+            <option value="7">오늘부터 7일(1주) 앞까지</option>
+            <option value="14">오늘부터 14일(2주) 앞까지</option>
+            <option value="30">한 달(30일) 전체 오픈</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn btn-book owner-only" id="save-policy-btn" style="width:100%;margin-top:12px;">예약 정책 저장하기</button>
+    </div>
+
+    <!-- 2. 한 달 치 시간표 일괄 생성 -->
+    <div class="card" style="margin-bottom:14px;border-color:rgba(56,189,248,0.35);">
+      <div class="sec-title" style="margin-bottom:4px;">📅 한 달 치(30일) 시간표 일괄 생성</div>
+      <div class="sec-note">아래 기본 시간표를 선택한 요일에 맞춰 오늘부터 한 달(30일) 치를 한 번에 만들어요.</div>
+      <div class="weekday-strip" id="bulk-wk-strip" style="margin:10px 0;"></div>
+      <div id="bulk-status-text" style="font-size:12px;color:#4ade80;margin-bottom:10px;font-weight:600;"></div>
+      <button class="btn btn-book owner-only" id="bulk-gen-btn" style="width:100%;">한 달 치(30일) 수업 일괄 생성하기</button>
+    </div>
+
+    <!-- 3. 새 수업 개설 (기본 시간표 템플릿) -->
+    <div class="card" style="margin-bottom:14px;">
+      <div class="sec-title" style="margin-bottom:4px;">➕ 기본 시간표에 수업 추가</div>
+      <div class="sec-note">여기에 수업을 추가한 뒤 위 '한 달 치 일괄 생성'을 누르면 30일 전체에 적용됩니다.</div>
+      <div class="form-row">
+        <label class="fld">
+          시작 시간
+          <input type="time" id="admin-cls-time" value="17:30" />
+        </label>
+        <label class="fld">
+          최대 정원 (명)
+          <input type="number" id="admin-cls-max" value="6" min="1" max="20" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="fld">
+          수업명
+          <input type="text" id="admin-cls-name" placeholder="예: 오후 그룹피티 · 코어/하체" />
+        </label>
+        <label class="fld">
+          담당 코치
+          <input type="text" id="admin-cls-coach" value="박주용 대표" />
+        </label>
+      </div>
+      <button class="btn btn-book owner-only" id="add-cls-btn" style="width:100%;margin-top:12px;">수업 시간표에 추가</button>
+    </div>
+
+    <!-- 4. 현재 개설된 수업 관리 -->
+    <div class="sec-head">
+      <span class="sec-title">📋 개설된 그룹수업 목록</span>
+      <span class="sec-note" id="admin-cls-count">0개</span>
+    </div>
+    <div id="admin-cls-list"></div>
+    </div><!-- end asec-sched -->
+
+    <!-- [서브탭 2] 상품(수강권) 관리 -->
+    <div class="admin-sec" id="asec-prod">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="sec-title" style="margin-bottom:4px;">🎫 새 수강권(상품) 등록</div>
+        <div class="sec-note">등록한 상품은 회원 등록 시 수강권 선택 목록에 바로 떠요.</div>
+        <div class="form-row">
+          <label class="fld">
+            상품명
+            <input type="text" id="prod-name" placeholder="예: 1년권 연말특가" />
+          </label>
+          <label class="fld">
+            유형
+            <select id="prod-type">
+              <option value="횟수제 그룹PT">횟수제 그룹PT</option>
+              <option value="기간제 이용권">기간제 이용권</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr 1fr 1.2fr;">
+          <label class="fld">
+            총 횟수 (회)
+            <input type="number" id="prod-count" value="30" min="1" />
+          </label>
+          <label class="fld">
+            기간 (일)
+            <input type="number" id="prod-days" value="90" min="1" />
+          </label>
+          <label class="fld">
+            판매가 (원)
+            <input type="number" id="prod-price" value="660000" step="10000" />
+          </label>
+        </div>
+        <button class="btn btn-book owner-only" id="add-prod-btn" style="width:100%;margin-top:12px;">상품 등록하기</button>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">📦 등록된 상품 목록</span>
+        <span class="sec-note" id="admin-prod-count">0개</span>
+      </div>
+      <div id="admin-prod-list"></div>
+    </div><!-- end asec-prod -->
+
+    <!-- [서브탭 3] 회원 등록 및 관리 -->
+    <div class="admin-sec" id="asec-mem">
+      <div class="crm-kpi-grid">
+        <div class="crm-kpi-box">
+          <div class="crm-kpi-lbl">전체 회원</div>
+          <div class="crm-kpi-val" id="kpi-total-mem">0명</div>
+        </div>
+        <div class="crm-kpi-box">
+          <div class="crm-kpi-lbl">이용 중</div>
+          <div class="crm-kpi-val" style="color:#4ade80;" id="kpi-active-mem">0명</div>
+        </div>
+        <div class="crm-kpi-box">
+          <div class="crm-kpi-lbl">만료 임박</div>
+          <div class="crm-kpi-val" style="color:#fbbf24;" id="kpi-exp-mem">0명</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="sec-title" style="margin-bottom:4px;">👤 신규 회원 등록 &amp; 수강권 부여</div>
+        <div class="sec-note">회원을 등록하면 잔여 횟수와 만료일이 자동 계산됩니다.</div>
+        <div class="form-row">
+          <label class="fld">
+            회원 성함
+            <input type="text" id="mem-name" placeholder="예: 홍길동" />
+          </label>
+          <label class="fld">
+            연락처
+            <input type="tel" id="mem-phone" placeholder="010-1234-5678" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="fld">
+            부여할 수강권 상품
+            <select id="mem-prod-select"></select>
+          </label>
+          <label class="fld">
+            결제 수단
+            <select id="mem-pay">
+              <option value="카드">카드 결제</option>
+              <option value="계좌이체">계좌이체</option>
+              <option value="현금">현금</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn btn-book owner-only" id="add-mem-btn" style="width:100%;margin-top:12px;">회원 등록하기</button>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">📋 회원 현황</span>
+        <span class="sec-note" id="admin-mem-count">0명</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="text" id="mem-search" placeholder="🔍 이름 또는 전화번호 검색..." style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 11px;color:#fff;font-size:13px;font-family:inherit;" />
+      </div>
+
+      <!-- 회원 홀딩/기간연장 날짜 지정 편집기 -->
+      <div class="card" id="mem-date-editor" style="margin-bottom:12px;display:none;border-color:rgba(245,158,11,0.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="sec-title" id="mem-ed-title">📅 홀딩 / 기간연장 설정</span>
+          <button class="mini-act-btn" id="mem-ed-close">닫기</button>
+        </div>
+        <div id="mem-ed-body"></div>
+      </div>
+
+      <div id="admin-mem-list"></div>
+    </div><!-- end asec-mem -->
+
+    <!-- [서브탭 4] 락커 관리 -->
+    <div class="admin-sec" id="asec-lock">
+      <div class="crm-kpi-grid">
+        <div class="crm-kpi-box">
+          <div class="crm-kpi-lbl">사용 중</div>
+          <div class="crm-kpi-val" style="color:#38bdf8;" id="kpi-lock-used">0개</div>
+        </div>
+        <div class="crm-kpi-box">
+          <div class="crm-kpi-lbl">빈 락커</div>
+          <div class="crm-kpi-val" style="color:#4ade80;" id="kpi-lock-free">0개</div>
+        </div>
+        <div class="crm-kpi-box">
+          <div class="crm-kpi-lbl">만료 임박</div>
+          <div class="crm-kpi-val" style="color:#fbbf24;" id="kpi-lock-soon">0개</div>
+        </div>
+      </div>
+
+      <div class="card" id="locker-editor-card" style="margin-bottom:14px;display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="sec-title" id="locker-ed-title">🔐 01번 락커 설정</span>
+          <button class="mini-act-btn" id="locker-ed-close">닫기</button>
+        </div>
+        <div id="locker-ed-body"></div>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">🔐 락커 현황 (터치해서 관리)</span>
+        <span class="sec-note">파랑:사용 · 주황:임박</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+        <span style="font-size:12px;color:#cbd5e1;white-space:nowrap;">총 락커 수</span>
+        <input type="number" id="locker-total-input" value="24" min="4" max="200" style="width:76px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;font-weight:700;text-align:center;" />
+        <button class="mini-act-btn owner-only" id="locker-total-apply" style="padding:7px 12px;">적용</button>
+      </div>
+      <div class="locker-grid" id="locker-grid"></div>
+    </div><!-- end asec-lock -->
+
+    <!-- [서브탭 5] 공지사항 & 푸쉬알림 발송 -->
+    <div class="admin-sec" id="asec-push">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="sec-title" style="margin-bottom:4px;">📢 공지사항 &amp; 푸쉬알림 보내기</div>
+        <div class="sec-note">발송한 공지·알림은 회원 화면 상단에 즉시 나타납니다.</div>
+
+        <div style="margin:10px 0 4px;">
+          <span class="quick-chip push-tpl" data-title="연말 휴관 안내" data-body="12월 25일(크리스마스)은 센터 정기휴무입니다. 예약 시 참고 부탁드려요!">휴관 안내</span>
+          <span class="quick-chip push-tpl" data-title="1년권 연말특가 마감임박" data-body="100회 120만원 연말특가 잔여 인원이 얼마 남지 않았어요! 재등록 문의는 코치에게 말씀해 주세요.">재등록 이벤트</span>
+          <span class="quick-chip push-tpl" data-title="실내 운동화 지참 안내" data-body="겨울철 눈·비로 바닥이 미끄러울 수 있으니 실내 전용 운동화를 꼭 지참해 주세요!">운동화 안내</span>
+        </div>
+
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            발송 대상
+            <select id="push-target">
+              <option value="ALL">📢 전체 회원 (공지사항)</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            알림 제목
+            <input type="text" id="push-title" placeholder="예: 12월 수업 시간표 안내" />
+          </label>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            내용
+            <textarea id="push-body" rows="3" placeholder="회원들에게 보낼 공지나 안내 메시지를 입력하세요." style="background:rgba(15,23,42,0.8);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;font-family:inherit;resize:vertical;"></textarea>
+          </label>
+        </div>
+        <button class="btn btn-book" id="send-push-btn" style="width:100%;margin-top:12px;">공지·알림 발송하기</button>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">📨 발송 내역</span>
+        <span class="sec-note" id="push-log-count">0건</span>
+      </div>
+      <div id="push-log-list"></div>
+    </div><!-- end asec-push -->
+  </div>
+
+  <main id="member-main">
+    <!-- 1. 수업 예약/취소 -->
+    <section class="tab-panel active" id="tab-book">
+      <div class="ticket-card">
+        <div>
+          <div class="ticket-name" id="ticket-prod-name">1년권 연말특가 (100회)</div>
+          <div class="ticket-count"><span id="remain-cnt">84</span>회 남음</div>
+          <div class="ticket-sub">이번 주 출석 2회 · 예약 중 <span id="my-book-cnt">0</span>건</div>
+        </div>
+        <div class="ticket-right">
+          <span class="pill-tag" id="ticket-status-pill">이용 중</span>
+          <div class="ticket-sub" id="ticket-expire" style="margin-top:8px;">~2027.12.31</div>
+        </div>
+      </div>
+
+      <div class="date-strip" id="date-strip"></div>
+
+      <div class="sec-head">
+        <span class="sec-title" id="selected-date-label">오늘 수업 시간표</span>
+        <span class="sec-note" id="policy-note">예약 1시간 전 · 취소 2시간 전 마감</span>
+      </div>
+      <div class="class-grid" id="class-list"></div>
+    </section>
+
+    <!-- 2. 운동일지 -->
+    <section class="tab-panel" id="tab-log">
+      <!-- 요일별 스트립 -->
+      <div class="weekday-strip" id="weekday-strip"></div>
+
+      <!-- 요일 총 볼륨 요약 -->
+      <div class="vol-summary-card">
+        <div>
+          <div style="font-size:11px;color:#94a3b8;" id="vol-day-label">수요일 총 운동 볼륨</div>
+          <div style="font-size:20px;font-weight:800;color:#fff;margin-top:2px;" id="vol-day-total">0 kg</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#4ade80;font-weight:700;" id="vol-day-count">0종목 완료</div>
+          <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">무게 × 횟수 × 세트</div>
+        </div>
+      </div>
+
+      <div class="wod-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#7dd3fc;font-size:14px;">🔥 오늘의 그룹피티 루틴 (터치: 모션 가이드)</strong>
+          <span style="font-size:11px;color:#94a3b8;">50분 수업</span>
+        </div>
+        <ol class="wod-list">
+          <li><span class="wod-item-link" data-ex="squat">바벨 백스쿼트</span> — 12회 × 4세트 (무릎·골반 힌지 체크)</li>
+          <li><span class="wod-item-link" data-ex="latpulldown">랫풀다운</span> — 15회 × 4세트 (어깨 내림 후 등으로 당기기)</li>
+          <li><span class="wod-item-link" data-ex="deadlift">루마니안 데드리프트</span> — 12회 × 4세트</li>
+          <li><span class="wod-item-link" data-ex="press">덤벨 숄더프레스</span> — 12회 × 3세트</li>
+        </ol>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span class="sec-title">✍️ 운동 기록 &amp; 예전 기록 불러오기</span>
+          <span style="font-size:11px;color:#38bdf8;" id="cur-log-day-badge">수요일</span>
+        </div>
+        <div class="sec-note">종목을 고르면 직전 기록을 자동으로 불러와 증량 타이밍을 알려줘요!</div>
+
+        <div style="margin:10px 0 4px;">
+          <span class="quick-chip ex-chip" data-ex="바벨 백스쿼트">바벨 백스쿼트</span>
+          <span class="quick-chip ex-chip" data-ex="랫풀다운">랫풀다운</span>
+          <span class="quick-chip ex-chip" data-ex="루마니안 데드리프트">루마니안 데드리프트</span>
+          <span class="quick-chip ex-chip" data-ex="바벨 벤치프레스">바벨 벤치프레스</span>
+          <span class="quick-chip ex-chip" data-ex="덤벨 숄더프레스">덤벨 숄더프레스</span>
+        </div>
+
+        <div class="form-row">
+          <label class="fld">
+            종목
+            <select id="log-ex">
+              <option value="바벨 백스쿼트">바벨 백스쿼트</option>
+              <option value="랫풀다운">랫풀다운</option>
+              <option value="루마니안 데드리프트">루마니안 데드리프트</option>
+              <option value="바벨 벤치프레스">바벨 벤치프레스</option>
+              <option value="덤벨 숄더프레스">덤벨 숄더프레스</option>
+            </select>
+          </label>
+          <label class="fld">
+            무게 (kg)
+            <input type="number" id="log-kg" value="60" min="0" step="2.5" />
+          </label>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr 1fr 1.4fr;">
+          <label class="fld">
+            횟수 (회)
+            <input type="number" id="log-reps" value="12" min="1" />
+          </label>
+          <label class="fld">
+            세트 수
+            <input type="number" id="log-sets" value="4" min="1" />
+          </label>
+          <label class="fld">
+            한줄 메모
+            <input type="text" id="log-memo" placeholder="예: 여유 있음!" />
+          </label>
+        </div>
+
+        <!-- 직전 기록 비교 & 증량 추천 가이드 -->
+        <div class="prev-hint-box" id="prev-hint-box"></div>
+
+        <button class="btn btn-book" id="save-log-btn" style="width:100%;margin-top:12px;">
+          <span id="save-btn-text">기록 저장하기 (볼륨 2,880 kg)</span>
+        </button>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title" id="log-list-title">수요일 운동 기록</span>
+        <span class="sec-note" id="log-count">0건 · 터치 시 기록 불러오기</span>
+      </div>
+      <div id="log-list"></div>
+    </section>
+
+    <!-- 3. AI 식단일지 -->
+    <section class="tab-panel" id="tab-diet">
+      <div class="diet-goal-card">
+        <div>
+          <div class="goal-title">🎯 김회원 님 목표 체중 플랜</div>
+          <div class="goal-vals">현재 72.4kg → <span style="color:#38bdf8;">목표 68.0kg</span> (-4.4kg)</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">목표: 근손실 없는 체지방 감량 · 일 단백질 110g 목표</div>
+        </div>
+        <span class="goal-badge">감량 코칭 모드</span>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="sec-title" style="margin-bottom:2px;">🥗 오늘 식단 올리고 AI 코칭 받기</div>
+        <div class="sec-note">먹은 메뉴를 편하게 적으면 목표 체중에 맞춰 즉시 분석해 드려요.</div>
+
+        <div style="margin:10px 0 6px;">
+          <span style="font-size:11px;color:#94a3b8;margin-right:6px;">빠른 예시:</span>
+          <span class="quick-chip" data-fill="제육볶음 백반 공기밥 1공기, 된장찌개">제육백반</span>
+          <span class="quick-chip" data-fill="닭가슴살 볶음밥 1팩, 삶은 계란 2개, 방울토마토">식단 클린식</span>
+          <span class="quick-chip" data-fill="신라면 1봉지, 밥 말아먹음, 콜라 1캔">라면+밥</span>
+          <span class="quick-chip" data-fill="서브웨이 로티세리 치킨 샌드위치 15cm (소스 위트)">서브웨이</span>
+        </div>
+
+        <div class="form-row">
+          <label class="fld">
+            끼니 구분
+            <select id="diet-meal-type">
+              <option value="점심">점심 식사</option>
+              <option value="저녁">저녁 식사</option>
+              <option value="아침">아침 식사</option>
+              <option value="간식/야식">간식 / 야식</option>
+            </select>
+          </label>
+          <label class="fld">
+            식사 시각
+            <input type="time" id="diet-time" value="12:40" />
+          </label>
+        </div>
+
+        <label class="fld" style="margin-top:10px;">
+          먹은 음식 &amp; 대략적인 양
+          <textarea id="diet-input" rows="2" placeholder="예: 순두부찌개 백반 밥 1공기, 계란말이 3쪽 먹었어요"></textarea>
+        </label>
+
+        <button class="btn btn-book" id="analyze-diet-btn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#c084fc,#2563eb);">
+          ✨ AI 식단 분석 &amp; 목표체중 피드백 받기
+        </button>
+
+        <div class="ai-response-box" id="ai-result-box" style="display:none;">
+          <div class="ai-badge">🤖 위드PT AI 영양 코치 피드백</div>
+          <div style="font-size:14px;font-weight:700;" id="ai-summary-title">분석 완료</div>
+          
+          <div class="macro-grid">
+            <div class="macro-item">
+              <div class="m-lbl">추정 칼로리</div>
+              <div class="m-val" id="m-cal" style="color:#fbbf24;">-</div>
+            </div>
+            <div class="macro-item">
+              <div class="m-lbl">탄수화물</div>
+              <div class="m-val" id="m-carbs">-</div>
+            </div>
+            <div class="macro-item">
+              <div class="m-lbl">단백질</div>
+              <div class="m-val" id="m-prot" style="color:#4ade80;">-</div>
+            </div>
+            <div class="macro-item">
+              <div class="m-lbl">지방/나트륨</div>
+              <div class="m-val" id="m-fat">-</div>
+            </div>
+          </div>
+
+          <div style="font-size:12.5px;line-height:1.6;color:#e2e8f0;margin-top:8px;" id="ai-analysis-text"></div>
+          <div class="coach-quote" id="ai-coach-advice"></div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">기록된 식단 일지</span>
+        <span class="sec-note" id="diet-history-count">0건</span>
+      </div>
+      <div id="diet-history-list"></div>
+    </section>
+
+    <!-- 4. 운동영상 (BurnFit Style) -->
+    <section class="tab-panel" id="tab-video">
+      <div class="sec-head" style="margin-top:2px;">
+        <span class="sec-title">🔥 번핏 스타일 3D 모션 가이드</span>
+        <span class="sec-note">카드를 누르면 동작이 움직여요!</span>
+      </div>
+      <div class="class-grid" id="burnfit-grid"></div>
+    </section>
+
+    <!-- 5. 회원 인바디 -->
+    <section class="tab-panel" id="tab-inbody">
+      <div class="sec-head" style="margin-top:2px;">
+        <span class="sec-title">📊 내 인바디 변화</span>
+        <span class="sec-note">최근 측정: 2026.11.28</span>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-lbl">체중</div>
+          <div class="stat-num">72.4<span style="font-size:12px;font-weight:500;">kg</span></div>
+          <div class="stat-diff down-good">▼ 2.1kg (1달 전比)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">골격근량</div>
+          <div class="stat-num">33.8<span style="font-size:12px;font-weight:500;">kg</span></div>
+          <div class="stat-diff up">▲ +0.9kg 증가</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">체지방률</div>
+          <div class="stat-num">18.2<span style="font-size:12px;font-weight:500;">%</span></div>
+          <div class="stat-diff down-good">▼ 2.4% 감소</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:700;">최근 4회 골격근량 vs 체지방률 추이</span>
+          <span style="font-size:11px;color:var(--muted);">단위: kg / %</span>
+        </div>
+        <canvas id="inbody-chart" style="width:100%;height:170px;"></canvas>
+      </div>
+
+      <div class="coach-note">
+        <strong style="color:#4ade80;">💬 박주용 대표님 맞춤 피드백</strong><br>
+        체중은 줄면서 골격근량이 +0.9kg 올라 아주 이상적인 재구성 흐름이에요! 하체 근력이 좋아졌으니 이번 주부터 스쿼트 무게를 5kg 올려보시고, 운동 직후 단백질 25~30g(두부·계란·닭가슴살) 챙겨주세요.
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="nav-btn active" data-tab="tab-book">
+      <span class="nav-ico">📅</span>
+      <span>수업예약</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-log">
+      <span class="nav-ico">🏋️</span>
+      <span>운동일지</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-diet">
+      <span class="nav-ico">🥗</span>
+      <span>AI식단</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-video">
+      <span class="nav-ico">🎬</span>
+      <span>운동영상</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-inbody">
+      <span class="nav-ico">📊</span>
+      <span>인바디</span>
+    </button>
+  </nav>
+</div>
+
+<!-- BurnFit Style Exercise Modal Sheet (Exact Screenshot Clone!) -->
+<div class="burnfit-modal-bg" id="bf-modal">
+  <div class="burnfit-sheet">
+    <!-- Header: Bookmark + Title + Close -->
+    <div class="bf-sheet-head">
+      <button class="bf-bookmark-btn" id="bf-bookmark" title="즐겨찾기">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#2563eb">
+          <path d="M5 3h14a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z"/>
+        </svg>
+      </button>
+      <div class="bf-sheet-title" id="bf-title">바벨 백스쿼트</div>
+      <button class="bf-close-btn" id="bf-close">✕</button>
+    </div>
+
+    <!-- Segmented Tabs (설명 / 분석 / 관리) -->
+    <div class="bf-tabs">
+      <button class="bf-tab-btn active">설명</button>
+      <button class="bf-tab-btn">분석</button>
+      <button class="bf-tab-btn">관리</button>
+    </div>
+
+    <!-- 3D Anatomy Looping Motion Canvas -->
+    <div class="bf-anim-stage">
+      <span class="bf-motion-pill">3D 모션 루프</span>
+      <canvas id="bf-canvas" width="300" height="230"></canvas>
+    </div>
+
+    <!-- Tool / Type Grid (도구: 바벨 | 타입: 무게 / 횟수) -->
+    <div class="bf-props-grid">
+      <div class="bf-prop-box">
+        <div class="bf-prop-label">도구</div>
+        <div class="bf-prop-val" id="bf-tool">바벨</div>
+      </div>
+      <div class="bf-prop-box">
+        <div class="bf-prop-label">타입</div>
+        <div class="bf-prop-val" id="bf-type">무게 / 횟수</div>
+      </div>
+    </div>
+
+    <!-- Muscle Target Legend (Red Primary / Blue Synergist) -->
+    <div class="bf-muscle-legend">
+      <div class="legend-row">
+        <span class="dot-red"></span>
+        <span class="legend-lbl">주동근(주 자극):</span>
+        <span class="legend-val red" id="bf-primary">대퇴사두근, 대둔근</span>
+      </div>
+      <div class="legend-row" style="margin-top:5px;">
+        <span class="dot-blue"></span>
+        <span class="legend-lbl">협력근(보조):</span>
+        <span class="legend-val blue" id="bf-synergist">코어·복사근, 햄스트링, 비복근</span>
+      </div>
+    </div>
+
+    <!-- Step by Step Instructions -->
+    <div class="bf-sec-title">운동 방법</div>
+    <div id="bf-steps"></div>
+
+    <!-- Coach Tip -->
+    <div class="bf-coach-card" id="bf-coach-tip"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // Toast
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2000);
+  }
+
+  // Tabs
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'tab-inbody') drawChart();
+    });
+  });
+
+  // Mode Switch (Member vs Admin)
+  const modeMemberBtn = document.getElementById('mode-member-btn');
+  const modeAdminBtn = document.getElementById('mode-admin-btn');
+  const memberMain = document.getElementById('member-main');
+  const bottomNav = document.querySelector('.tabbar');
+  const adminPanel = document.getElementById('admin-panel');
+
+  function setMode(mode) {
+    if (mode === 'admin') {
+      modeAdminBtn.classList.add('active');
+      modeMemberBtn.classList.remove('active');
+      memberMain.style.display = 'none';
+      if (bottomNav) bottomNav.style.display = 'none';
+      adminPanel.classList.add('active');
+      document.getElementById('header-sub').textContent = '관리자 설정 모드';
+      renderAdminPanel();
+    } else {
+      modeMemberBtn.classList.add('active');
+      modeAdminBtn.classList.remove('active');
+      memberMain.style.display = 'block';
+      if (bottomNav) bottomNav.style.display = 'grid';
+      adminPanel.classList.remove('active');
+      document.getElementById('header-sub').textContent = '향동동 · 체계적 웨이트트레이닝';
+      renderClasses();
+    }
+  }
+  modeMemberBtn.addEventListener('click', () => setMode('member'));
+  modeAdminBtn.addEventListener('click', () => setMode('admin'));
+
+  // 1. Booking Data + Admin Policy & 30-Day Bulk Schedule
+  const BOOK_KEY = 'withpt_demo_bookings';
+  const POLICY_KEY = 'withpt_demo_policy';
+  const SCHED_KEY = 'withpt_demo_schedule';
+  const MONTH_SCHED_KEY = 'withpt_demo_month_sched';
+  const NOTICE_KEY = 'withpt_demo_notices';
+
+  let memberNotices = JSON.parse(localStorage.getItem(NOTICE_KEY) || '[]');
+  function pushMemberNotice(memberName, msg) {
+    const d = new Date();
+    const tm = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    memberNotices.unshift({ id: Date.now(), member: memberName, msg, time: tm, read: false });
+    localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices));
+    renderMemberNotices();
+  }
+
+  function renderMemberNotices() {
+    const badge = document.getElementById('bell-badge');
+    const listEl = document.getElementById('notice-modal-list');
+    const myNotices = memberNotices.filter(n => n.member === '김회원' || n.member === 'ALL');
+    const unread = myNotices.filter(n => !n.read).length;
+
+    if (badge) {
+      if (unread > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = unread > 9 ? '9+' : String(unread);
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    if (listEl) {
+      if (myNotices.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:#64748b;font-size:13px;">도착한 알림이 없어요.</div>`;
+      } else {
+        listEl.innerHTML = myNotices.map(n => `
+          <div style="background:${n.read ? 'var(--surface)' : 'rgba(56,189,248,0.1)'};border:1px solid ${n.read ? 'var(--border)' : 'rgba(56,189,248,0.4)'};border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:10.5px;font-weight:700;color:${n.read ? '#94a3b8' : '#38bdf8'};">${n.read ? '읽음' : '● 새 알림'}</span>
+              <span style="font-size:10.5px;color:#94a3b8;">${n.time}</span>
+            </div>
+            <div style="font-size:13px;color:#f1f5f9;line-height:1.45;">${n.msg}</div>
+          </div>
+        `).join('');
+      }
+    }
+  }
+
+  document.getElementById('bell-btn').addEventListener('click', () => {
+    renderMemberNotices();
+    document.getElementById('notice-modal').style.display = 'flex';
+  });
+  document.getElementById('close-notice-modal').addEventListener('click', () => {
+    document.getElementById('notice-modal').style.display = 'none';
+  });
+  document.getElementById('notice-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'notice-modal') document.getElementById('notice-modal').style.display = 'none';
+  });
+  document.getElementById('mark-all-read-btn').addEventListener('click', () => {
+    memberNotices.forEach(n => {
+      if (n.member === '김회원' || n.member === 'ALL') n.read = true;
+    });
+    localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices));
+    renderMemberNotices();
+    toast('모든 알림을 읽음 처리했어요');
+  });
+
+  let bookedIds = JSON.parse(localStorage.getItem(BOOK_KEY) || '[]');
+  let policy = Object.assign(
+    { resHours: 1, canHours: 2, maxConcurrent: 3, maxWeekly: 3, advanceDays: 7 },
+    JSON.parse(localStorage.getItem(POLICY_KEY) || '{}')
+  );
+  const defaultSchedule = [
+    { id: 's1', h: '09:00', name: '오전 그룹피티 · 전신 근력', coach: '박주용 대표', base: 4, max: 6 },
+    { id: 's2', h: '10:30', name: '오전 그룹피티 · 코어/하체', coach: '박주용 대표', base: 5, max: 6 },
+    { id: 's3', h: '18:30', name: '저녁 그룹피티 · 상체/등 집중', coach: '박주용 대표', base: 6, max: 6 },
+    { id: 's4', h: '19:30', name: '저녁 그룹피티 · 스쿼트/전신', coach: '박주용 대표', base: 4, max: 6 },
+    { id: 's5', h: '20:30', name: '야간 그룹피티 · 체력/근력', coach: '박주용 대표', base: 3, max: 6 }
+  ];
+  let scheduleTemplate = JSON.parse(localStorage.getItem(SCHED_KEY) || JSON.stringify(defaultSchedule));
+  let monthSchedules = JSON.parse(localStorage.getItem(MONTH_SCHED_KEY) || '{}');
+
+  const days = [];
+  const wk = ['일','월','화','수','목','금','토'];
+  for (let i = 0; i < 30; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    days.push({
+      id: key,
+      offset: i,
+      dow: wk[d.getDay()],
+      label: i === 0 ? '오늘' : i === 1 ? '내일' : wk[d.getDay()],
+      num: d.getDate(),
+      full: `${d.getMonth() + 1}/${d.getDate()}(${wk[d.getDay()]})`
+    });
+  }
+  let selectedDay = days[0].id;
+  let bulkWeekdays = new Set(['월', '화', '수', '목', '금']);
+
+  // Initial seed for 30 days if empty
+  if (Object.keys(monthSchedules).length === 0) {
+    days.forEach(d => {
+      if (bulkWeekdays.has(d.dow) || d.dow === '토') {
+        monthSchedules[d.id] = scheduleTemplate.map(s => ({ ...s }));
+      } else {
+        monthSchedules[d.id] = [];
+      }
+    });
+    localStorage.setItem(MONTH_SCHED_KEY, JSON.stringify(monthSchedules));
+  }
+
+  function getHoursUntilClass(dayOffset, timeStr) {
+    const now = new Date();
+    const cls = new Date();
+    cls.setDate(cls.getDate() + dayOffset);
+    const [hh, mm] = timeStr.split(':').map(Number);
+    cls.setHours(hh, mm, 0, 0);
+    return (cls - now) / (1000 * 60 * 60);
+  }
+
+  function formatHoursLabel(h) {
+    return h === 0.5 ? '30분' : `${h}시간`;
+  }
+
+  function renderBulkWeekdays() {
+    const strip = document.getElementById('bulk-wk-strip');
+    const order = ['월', '화', '수', '목', '금', '토', '일'];
+    strip.innerHTML = order.map(w => `
+      <button class="wk-btn ${bulkWeekdays.has(w) ? 'active' : ''}" data-bwk="${w}">
+        <span>${w}</span>
+      </button>
+    `).join('');
+    strip.querySelectorAll('.wk-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const w = b.dataset.bwk;
+        if (bulkWeekdays.has(w)) bulkWeekdays.delete(w);
+        else bulkWeekdays.add(w);
+        renderBulkWeekdays();
+      });
+    });
+
+    const totalClasses = days.reduce((sum, d) => sum + ((monthSchedules[d.id] || []).length), 0);
+    const activeDays = days.filter(d => (monthSchedules[d.id] || []).length > 0).length;
+    document.getElementById('bulk-status-text').textContent = `현재 한 달(30일) 중 ${activeDays}일 · 총 ${totalClasses}개 수업이 개설되어 있어요`;
+  }
+
+  document.getElementById('bulk-gen-btn').addEventListener('click', () => {
+    let dayCnt = 0;
+    let clsCnt = 0;
+    days.forEach(d => {
+      if (bulkWeekdays.has(d.dow)) {
+        monthSchedules[d.id] = scheduleTemplate.map(s => ({ ...s }));
+        dayCnt++;
+        clsCnt += scheduleTemplate.length;
+      } else {
+        monthSchedules[d.id] = [];
+      }
+    });
+    localStorage.setItem(MONTH_SCHED_KEY, JSON.stringify(monthSchedules));
+    renderBulkWeekdays();
+    renderClasses();
+    toast(`✅ ${dayCnt}일 치 총 ${clsCnt}개 수업이 한꺼번에 생성되었어요!`);
+  });
+
+  // Admin Sub-tabs
+  document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.admin-subtab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.admin-sec').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.asec).classList.add('active');
+      if (btn.dataset.asec === 'asec-prod') renderProducts();
+      if (btn.dataset.asec === 'asec-mem') renderMembers();
+      if (btn.dataset.asec === 'asec-lock') renderLockers();
+      if (btn.dataset.asec === 'asec-push') renderPushPanel();
+    });
+  });
+
+  // Products & Members CRM Data (DaGym Manager style)
+  const PROD_KEY = 'withpt_demo_products';
+  const MEM_KEY = 'withpt_demo_members';
+
+  const defaultProducts = [
+    { id: 'p1', name: '1년권 연말특가 (100회)', type: '횟수제 그룹PT', count: 100, days: 365, price: 1200000, active: true },
+    { id: 'p2', name: '수험생 30회권', type: '횟수제 그룹PT', count: 30, days: 90, price: 660000, active: true },
+    { id: 'p3', name: '그룹PT 20회권', type: '횟수제 그룹PT', count: 20, days: 60, price: 500000, active: true }
+  ];
+  let products = JSON.parse(localStorage.getItem(PROD_KEY) || JSON.stringify(defaultProducts));
+
+  function addDaysStr(daysToAdd) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysToAdd);
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function extendDateStr(dateStr, daysToAdd) {
+    const parts = (dateStr || '').split('.').map(Number);
+    const d = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
+    d.setDate(d.getDate() + daysToAdd);
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  const defaultMembers = [
+    { id: 'm1', name: '김회원', phone: '010-4821-3310', prodName: '1년권 연말특가 (100회)', remain: 84, total: 100, expire: '2027.12.31', pay: '카드' },
+    { id: 'm2', name: '이수진', phone: '010-9230-1142', prodName: '그룹PT 20회권', remain: 3, total: 20, expire: addDaysStr(5), pay: '계좌이체' },
+    { id: 'm3', name: '박민준', phone: '010-7712-8904', prodName: '수험생 30회권', remain: 26, total: 30, expire: addDaysStr(82), pay: '카드' }
+  ];
+  let members = JSON.parse(localStorage.getItem(MEM_KEY) || JSON.stringify(defaultMembers));
+
+  function renderProducts() {
+    document.getElementById('admin-prod-count').textContent = `${products.length}개`;
+    document.getElementById('admin-prod-list').innerHTML = products.map(p => `
+      <div class="log-item" style="cursor:default;align-items:flex-start;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+          <div>
+            <div class="log-ex">${p.name} ${p.active ? '' : '<span style="font-size:10px;color:#fda4af;">(판매중지)</span>'}</div>
+            <div class="log-sub">${p.type} · ${p.count}회 · ${p.days}일 · <span style="color:#4ade80;font-weight:700;">${Number(p.price).toLocaleString()}원</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;width:100%;justify-content:flex-end;">
+          <button class="mini-act-btn owner-only ${p.active ? 'warn' : ''}" data-toggle-prod="${p.id}">${p.active ? '판매중지' : '판매재개'}</button>
+          <button class="mini-act-btn danger owner-only" data-del-prod="${p.id}">삭제</button>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('[data-toggle-prod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = products.find(x => x.id === btn.dataset.toggleProd);
+        if (p) {
+          p.active = !p.active;
+          localStorage.setItem(PROD_KEY, JSON.stringify(products));
+          renderProducts();
+          toast(p.active ? `'${p.name}' 판매를 재개했어요` : `'${p.name}' 판매를 중지했어요`);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-del-prod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        products = products.filter(x => x.id !== btn.dataset.delProd);
+        localStorage.setItem(PROD_KEY, JSON.stringify(products));
+        renderProducts();
+        toast('상품이 삭제되었어요');
+      });
+    });
+  }
+
+  document.getElementById('add-prod-btn').addEventListener('click', () => {
+    const name = document.getElementById('prod-name').value.trim();
+    if (!name) { toast('상품명을 입력해 주세요'); return; }
+    const type = document.getElementById('prod-type').value;
+    const count = Number(document.getElementById('prod-count').value || 30);
+    const daysVal = Number(document.getElementById('prod-days').value || 90);
+    const price = Number(document.getElementById('prod-price').value || 0);
+    products.unshift({ id: 'p' + Date.now(), name, type, count, days: daysVal, price, active: true });
+    localStorage.setItem(PROD_KEY, JSON.stringify(products));
+    document.getElementById('prod-name').value = '';
+    renderProducts();
+    toast(`'${name}' 상품이 등록되었어요!`);
+  });
+
+  function renderMembers() {
+    const sel = document.getElementById('mem-prod-select');
+    const activeProds = products.filter(p => p.active);
+    sel.innerHTML = activeProds.map(p => `<option value="${p.id}">${p.name} (${Number(p.price).toLocaleString()}원)</option>`).join('');
+
+    const q = (document.getElementById('mem-search').value || '').trim().toLowerCase();
+    const filtered = members.filter(m => !q || m.name.toLowerCase().includes(q) || m.phone.includes(q));
+
+    const expSoonCnt = members.filter(m => m.remain <= 5).length;
+    document.getElementById('kpi-total-mem').textContent = `${members.length}명`;
+    document.getElementById('kpi-active-mem').textContent = `${members.filter(m => m.remain > 0).length}명`;
+    document.getElementById('kpi-exp-mem').textContent = `${expSoonCnt}명`;
+    document.getElementById('admin-mem-count').textContent = `${filtered.length}명`;
+
+    document.getElementById('admin-mem-list').innerHTML = filtered.map(m => `
+      <div class="log-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;${m.holding ? 'border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.06);' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="log-ex">
+              ${m.name}
+              ${m.contractSigned ? `<span style="font-size:10px;background:rgba(34,197,94,0.18);color:#4ade80;padding:1px 6px;border-radius:4px;margin-left:4px;">✅ 계약완료</span>` : ''}
+              ${m.holding ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">⏸️ 홀딩중 (${m.holdStart})</span>` : ''}
+              <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${m.phone}</span>
+            </div>
+            <div class="log-sub">${m.prodName} · ~${m.expire} (${m.pay})</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:15px;font-weight:800;color:${m.remain <= 5 ? '#fbbf24' : '#38bdf8'};">${m.remain}/${m.total}회</div>
+            ${m.remain <= 5 ? '<span style="font-size:10px;color:#fbbf24;">만료임박</span>' : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="mini-act-btn" data-mem-act="contract" data-id="${m.id}">✍️ 계약서</button>
+          <button class="mini-act-btn" data-mem-act="minus" data-id="${m.id}">출석 -1회</button>
+          <button class="mini-act-btn owner-only" data-mem-act="plus" data-id="${m.id}">서비스 +1회</button>
+          <button class="mini-act-btn owner-only" data-mem-act="ext" data-id="${m.id}">📅 기간연장</button>
+          <button class="mini-act-btn warn owner-only" data-mem-act="hold" data-id="${m.id}">${m.holding ? '▶️ 홀딩해제' : '⏸️ 홀딩'}</button>
+          <button class="mini-act-btn danger owner-only" data-mem-act="del" data-id="${m.id}">삭제</button>
+        </div>
+      </div>
+    `).join('');
+
+    function toIsoDate(dotStr) {
+      return (dotStr || '').replaceAll('.', '-');
+    }
+    function toDotDate(isoStr) {
+      return (isoStr || '').replaceAll('-', '.');
+    }
+
+    function openMemEditor(m, mode) {
+      const ed = document.getElementById('mem-date-editor');
+      const body = document.getElementById('mem-ed-body');
+      ed.style.display = 'block';
+
+      if (mode === 'hold') {
+        document.getElementById('mem-ed-title').textContent = `⏸️ ${m.name} 님 홀딩 기간 지정`;
+        const todayIso = toIsoDate(addDaysStr(0));
+        const weekIso = toIsoDate(addDaysStr(7));
+        body.innerHTML = `
+          <div class="form-row">
+            <label class="fld">
+              홀딩 시작일
+              <input type="date" id="ed-hold-start" value="${todayIso}" />
+            </label>
+            <label class="fld">
+              홀딩 종료일
+              <input type="date" id="ed-hold-end" value="${weekIso}" />
+            </label>
+          </div>
+          <div id="ed-hold-preview" style="font-size:12px;color:#fbbf24;margin-top:8px;font-weight:600;"></div>
+          <button class="btn btn-book" id="ed-hold-apply" style="width:100%;margin-top:10px;">선택한 날짜로 홀딩 적용</button>
+        `;
+        const updateHoldPreview = () => {
+          const s = new Date(document.getElementById('ed-hold-start').value);
+          const e = new Date(document.getElementById('ed-hold-end').value);
+          const diff = Math.max(1, Math.round((e - s) / 86400000) + 1);
+          const newExp = extendDateStr(m.expire, diff);
+          document.getElementById('ed-hold-preview').textContent = `총 ${diff}일간 정지 · 만료일 ${m.expire} → ${newExp} 자동 연장`;
+          return diff;
+        };
+        updateHoldPreview();
+        document.getElementById('ed-hold-start').addEventListener('change', updateHoldPreview);
+        document.getElementById('ed-hold-end').addEventListener('change', updateHoldPreview);
+        document.getElementById('ed-hold-apply').addEventListener('click', () => {
+          const diff = updateHoldPreview();
+          const sStr = document.getElementById('ed-hold-start').value.slice(5).replace('-', '.');
+          const eStr = document.getElementById('ed-hold-end').value.slice(5).replace('-', '.');
+          m.holding = true;
+          m.holdStart = `${sStr}~${eStr}`;
+          m.expire = extendDateStr(m.expire, diff);
+          localStorage.setItem(MEM_KEY, JSON.stringify(members));
+          pushMemberNotice(m.name, `⏸️ 회원권 홀딩(${m.holdStart}, ${diff}일)이 적용되어 만료일이 <b>${m.expire}</b>로 연장되었어요.`);
+          ed.style.display = 'none';
+          renderMembers();
+          toast(`⏸️ ${m.name} 님 ${m.holdStart} 홀딩 적용 (+${diff}일 연장)`);
+        });
+      } else {
+        document.getElementById('mem-ed-title').textContent = `📅 ${m.name} 님 만료일 직접 변경`;
+        body.innerHTML = `
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">현재 만료일: <b style="color:#fff;">${m.expire}</b></div>
+          <div class="form-row" style="grid-template-columns:1fr;">
+            <label class="fld">
+              새 만료일 선택
+              <input type="date" id="ed-exp-date" value="${toIsoDate(m.expire)}" />
+            </label>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button class="mini-act-btn" data-qext="7">+7일</button>
+            <button class="mini-act-btn" data-qext="14">+14일</button>
+            <button class="mini-act-btn" data-qext="30">+30일</button>
+          </div>
+          <button class="btn btn-book" id="ed-exp-apply" style="width:100%;margin-top:10px;">만료일 변경 저장</button>
+        `;
+        body.querySelectorAll('[data-qext]').forEach(qb => {
+          qb.addEventListener('click', () => {
+            const cur = toDotDate(document.getElementById('ed-exp-date').value);
+            document.getElementById('ed-exp-date').value = toIsoDate(extendDateStr(cur, Number(qb.dataset.qext)));
+          });
+        });
+        document.getElementById('ed-exp-apply').addEventListener('click', () => {
+          const picked = document.getElementById('ed-exp-date').value;
+          if (!picked) return;
+          m.expire = toDotDate(picked);
+          localStorage.setItem(MEM_KEY, JSON.stringify(members));
+          pushMemberNotice(m.name, `📅 회원권 기간이 연장되었어요! 새 만료일: <b>${m.expire}</b>`);
+          ed.style.display = 'none';
+          renderMembers();
+          toast(`📅 ${m.name} 님 만료일이 ${m.expire}로 변경되었어요!`);
+        });
+      }
+      ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('mem-ed-close').addEventListener('click', () => {
+      document.getElementById('mem-date-editor').style.display = 'none';
+    });
+
+    document.querySelectorAll('[data-mem-act]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const act = btn.dataset.memAct;
+        const m = members.find(x => x.id === id);
+        if (!m) return;
+        if (act === 'contract') {
+          openContractModal(m);
+          return;
+        } else if (act === 'minus') {
+          if (m.remain > 0) m.remain--;
+          toast(`${m.name} 님 출석 처리 (-1회)`);
+        } else if (act === 'plus') {
+          m.remain++;
+          m.total = Math.max(m.total, m.remain);
+          pushMemberNotice(m.name, `🎁 서비스 수업 1회가 추가되었어요! (현재 잔여 ${m.remain}회)`);
+          toast(`${m.name} 님 서비스 +1회 추가`);
+        } else if (act === 'ext') {
+          openMemEditor(m, 'ext');
+          return;
+        } else if (act === 'hold') {
+          if (!m.holding) {
+            openMemEditor(m, 'hold');
+            return;
+          } else {
+            m.holding = false;
+            delete m.holdStart;
+            pushMemberNotice(m.name, `▶️ 회원권 홀딩이 해제되었어요. 오늘부터 다시 수업 예약이 가능합니다!`);
+            toast(`▶️ ${m.name} 님 홀딩이 해제되었어요`);
+          }
+        } else if (act === 'del') {
+          members = members.filter(x => x.id !== id);
+          toast(`${m.name} 님 회원 목록에서 삭제됨`);
+        }
+        localStorage.setItem(MEM_KEY, JSON.stringify(members));
+        renderMembers();
+      });
+    });
+  }
+
+  document.getElementById('mem-search').addEventListener('input', renderMembers);
+  document.getElementById('add-mem-btn').addEventListener('click', () => {
+    const name = document.getElementById('mem-name').value.trim();
+    const phone = document.getElementById('mem-phone').value.trim() || '010-0000-0000';
+    const prodId = document.getElementById('mem-prod-select').value;
+    const pay = document.getElementById('mem-pay').value;
+    const prod = products.find(p => p.id === prodId) || products[0];
+    if (!name) { toast('회원 성함을 입력해 주세요'); return; }
+    if (!prod) { toast('먼저 상품을 등록해 주세요'); return; }
+
+    members.unshift({
+      id: 'm' + Date.now(),
+      name,
+      phone,
+      prodName: prod.name,
+      remain: prod.count,
+      total: prod.count,
+      expire: addDaysStr(prod.days),
+      pay
+    });
+    localStorage.setItem(MEM_KEY, JSON.stringify(members));
+    document.getElementById('mem-name').value = '';
+    document.getElementById('mem-phone').value = '';
+    renderMembers();
+    toast(`✅ ${name} 님 등록 완료! (${prod.name})`);
+  });
+
+  // Lockers Management (Dynamic count)
+  const LOCK_KEY = 'withpt_demo_lockers';
+  const LOCK_CNT_KEY = 'withpt_demo_locker_count';
+  let lockerTotalCount = Number(localStorage.getItem(LOCK_CNT_KEY) || 24);
+  const defaultLockers = {};
+  for (let i = 1; i <= 24; i++) {
+    defaultLockers[i] = null;
+  }
+  defaultLockers[1] = { member: '김회원', expire: '2026.12.31', soon: false };
+  defaultLockers[2] = { member: '이수진', expire: addDaysStr(3), soon: true };
+  defaultLockers[5] = { member: '박민준', expire: addDaysStr(28), soon: false };
+  defaultLockers[8] = { member: '최지훈', expire: addDaysStr(2), soon: true };
+
+  let lockers = JSON.parse(localStorage.getItem(LOCK_KEY) || JSON.stringify(defaultLockers));
+  let selectedLockerNum = null;
+
+  function openLockerEditor(num) {
+    selectedLockerNum = num;
+    const card = document.getElementById('locker-editor-card');
+    const info = lockers[num];
+    card.style.display = 'block';
+    document.getElementById('locker-ed-title').textContent = `🔐 ${String(num).padStart(2, '0')}번 락커`;
+
+    if (info) {
+      document.getElementById('locker-ed-body').innerHTML = `
+        <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">
+          사용자: <b style="color:#fff;">${info.member}</b> 님 · 만료일: <b style="color:${info.soon ? '#fbbf24' : '#38bdf8'};">${info.expire}</b>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-book" id="lock-ext-btn" style="flex:1;">+30일 연장</button>
+          <button class="btn btn-cancel" id="lock-free-btn" style="flex:1;">반납 (비우기)</button>
+        </div>
+      `;
+      document.getElementById('lock-ext-btn').addEventListener('click', () => {
+        lockers[num] = { member: info.member, expire: addDaysStr(30), soon: false };
+        localStorage.setItem(LOCK_KEY, JSON.stringify(lockers));
+        openLockerEditor(num);
+        renderLockers();
+        toast(`${num}번 락커 +30일 연장 완료!`);
+      });
+      document.getElementById('lock-free-btn').addEventListener('click', () => {
+        lockers[num] = null;
+        localStorage.setItem(LOCK_KEY, JSON.stringify(lockers));
+        card.style.display = 'none';
+        renderLockers();
+        toast(`${num}번 락커가 반납되었어요`);
+      });
+    } else {
+      const memOpts = members.map(m => `<option value="${m.name}">${m.name} (${m.phone.slice(-4)})</option>`).join('');
+      document.getElementById('locker-ed-body').innerHTML = `
+        <div class="form-row">
+          <label class="fld">
+            배정할 회원
+            <select id="lock-assign-mem">${memOpts}</select>
+          </label>
+          <label class="fld">
+            이용 기간 (일)
+            <input type="number" id="lock-assign-days" value="30" min="1" />
+          </label>
+        </div>
+        <button class="btn btn-book" id="lock-assign-btn" style="width:100%;margin-top:10px;">락커 배정하기</button>
+      `;
+      document.getElementById('lock-assign-btn').addEventListener('click', () => {
+        const memName = document.getElementById('lock-assign-mem').value || '신규회원';
+        const dVal = Number(document.getElementById('lock-assign-days').value || 30);
+        lockers[num] = { member: memName, expire: addDaysStr(dVal), soon: dVal <= 5 };
+        localStorage.setItem(LOCK_KEY, JSON.stringify(lockers));
+        openLockerEditor(num);
+        renderLockers();
+        toast(`${num}번 락커 → ${memName} 님 배정 완료!`);
+      });
+    }
+  }
+
+  document.getElementById('locker-ed-close').addEventListener('click', () => {
+    document.getElementById('locker-editor-card').style.display = 'none';
+  });
+
+  document.getElementById('locker-total-apply').addEventListener('click', () => {
+    const val = Math.max(4, Math.min(200, Number(document.getElementById('locker-total-input').value || 24)));
+    lockerTotalCount = val;
+    localStorage.setItem(LOCK_CNT_KEY, String(lockerTotalCount));
+    renderLockers();
+    toast(`총 락커 개수가 ${lockerTotalCount}개로 변경되었어요!`);
+  });
+
+  function renderLockers() {
+    document.getElementById('locker-total-input').value = lockerTotalCount;
+    let used = 0, soon = 0;
+    const nums = Array.from({ length: lockerTotalCount }, (_, i) => i + 1);
+    nums.forEach(n => {
+      if (lockers[n]) {
+        used++;
+        if (lockers[n].soon) soon++;
+      }
+    });
+    document.getElementById('kpi-lock-used').textContent = `${used}개`;
+    document.getElementById('kpi-lock-free').textContent = `${lockerTotalCount - used}개`;
+    document.getElementById('kpi-lock-soon').textContent = `${soon}개`;
+
+    document.getElementById('locker-grid').innerHTML = nums.map(n => {
+      const info = lockers[n];
+      const cls = !info ? '' : (info.soon ? 'soon' : 'used');
+      return `
+        <div class="locker-box ${cls}" data-lock="${n}">
+          <div class="locker-num">${String(n).padStart(2, '0')}</div>
+          <div class="locker-user">${info ? info.member : '비어있음'}</div>
+          <div class="locker-exp">${info ? info.expire.slice(5) : '-'}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.querySelectorAll('.locker-box[data-lock]').forEach(box => {
+      box.addEventListener('click', () => openLockerEditor(Number(box.dataset.lock)));
+    });
+  }
+
+  // Electronic Contract & Signature Pad
+  let currentContractMemberId = null;
+  let isSigning = false;
+  let hasSignedStroke = false;
+  const signCanvas = document.getElementById('sign-canvas');
+  const signCtx = signCanvas.getContext('2d');
+
+  function getSignPos(e) {
+    const rect = signCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (signCanvas.width / rect.width),
+      y: (clientY - rect.top) * (signCanvas.height / rect.height)
+    };
+  }
+  function startSign(e) {
+    isSigning = true;
+    hasSignedStroke = true;
+    const p = getSignPos(e);
+    signCtx.beginPath();
+    signCtx.moveTo(p.x, p.y);
+    signCtx.lineWidth = 2.6;
+    signCtx.lineCap = 'round';
+    signCtx.strokeStyle = '#0f172a';
+  }
+  function moveSign(e) {
+    if (!isSigning) return;
+    if (e.cancelable) e.preventDefault();
+    const p = getSignPos(e);
+    signCtx.lineTo(p.x, p.y);
+    signCtx.stroke();
+  }
+  function endSign() { isSigning = false; }
+
+  signCanvas.addEventListener('mousedown', startSign);
+  signCanvas.addEventListener('mousemove', moveSign);
+  window.addEventListener('mouseup', endSign);
+  signCanvas.addEventListener('touchstart', startSign, { passive: true });
+  signCanvas.addEventListener('touchmove', moveSign, { passive: false });
+  signCanvas.addEventListener('touchend', endSign);
+
+  document.getElementById('clear-sign-btn').addEventListener('click', () => {
+    signCtx.clearRect(0, 0, signCanvas.width, signCanvas.height);
+    hasSignedStroke = false;
+  });
+
+  function openContractModal(m) {
+    currentContractMemberId = m.id;
+    document.getElementById('contract-info-box').innerHTML = `
+      <div><b>회원 성함:</b> ${m.name} (${m.phone})</div>
+      <div><b>수강 상품:</b> ${m.prodName} (${m.total}회)</div>
+      <div><b>유효 기간:</b> ~ ${m.expire} · <b>결제수단:</b> ${m.pay}</div>
+    `;
+    if (m.contractSigned && m.signatureData) {
+      document.getElementById('contract-sign-area').style.display = 'none';
+      document.getElementById('contract-done-area').style.display = 'block';
+      document.getElementById('contract-done-date').textContent = `✅ 전자계약 체결 완료 (${m.contractDate})`;
+      document.getElementById('contract-done-emails').textContent = `수신: with-pt@naver.com${m.email ? ' · ' + m.email : ''}`;
+      document.getElementById('contract-done-img').src = m.signatureData;
+      const subj = encodeURIComponent(`[위드PT] ${m.name} 님 수강권 전자계약서 사본`);
+      const body = encodeURIComponent(`위드PT 그룹수업 수강권 계약이 체결되었습니다.\n\n- 회원명: ${m.name} (${m.phone})\n- 상품명: ${m.prodName} (${m.total}회)\n- 유효기간: ~${m.expire}\n- 체결일: ${m.contractDate}`);
+      const toList = m.email ? `with-pt@naver.com,${m.email}` : 'with-pt@naver.com';
+      document.getElementById('contract-mailto-btn').href = `mailto:${toList}?subject=${subj}&body=${body}`;
+      document.getElementById('contract-dl-btn').href = m.signatureData;
+    } else {
+      document.getElementById('contract-sign-area').style.display = 'block';
+      document.getElementById('contract-done-area').style.display = 'none';
+      document.getElementById('contract-mem-email').value = m.email || '';
+      signCtx.clearRect(0, 0, signCanvas.width, signCanvas.height);
+      hasSignedStroke = false;
+    }
+    document.getElementById('contract-modal').style.display = 'flex';
+  }
+
+  document.getElementById('close-contract-modal').addEventListener('click', () => {
+    document.getElementById('contract-modal').style.display = 'none';
+  });
+
+  document.getElementById('save-contract-btn').addEventListener('click', () => {
+    if (!hasSignedStroke) { toast('서명란에 서명을 해주세요!'); return; }
+    const m = members.find(x => x.id === currentContractMemberId);
+    if (!m) return;
+    m.email = document.getElementById('contract-mem-email').value.trim();
+    m.contractSigned = true;
+    m.contractDate = addDaysStr(0);
+    m.signatureData = signCanvas.toDataURL('image/png');
+    localStorage.setItem(MEM_KEY, JSON.stringify(members));
+    pushMemberNotice(m.name, `✍️ 위드PT 수강권 전자계약(${m.prodName})이 체결되었어요!`);
+    openContractModal(m);
+    renderMembers();
+    toast(`✅ 계약 완료! 사본 발송 버튼으로 바로 보낼 수 있어요`);
+  });
+
+  // Admin Role Toggle (Owner vs Trainer)
+  const roleOwnerBtn = document.getElementById('role-owner-btn');
+  const roleTrainerBtn = document.getElementById('role-trainer-btn');
+  function setAdminRole(role) {
+    if (role === 'trainer') {
+      document.body.classList.add('role-trainer');
+      roleTrainerBtn.classList.add('active');
+      roleOwnerBtn.classList.remove('active');
+      document.getElementById('admin-role-title').textContent = '🏋️ 김코치 · 트레이너 권한';
+      document.getElementById('admin-role-desc').textContent = '출석 체크와 조회만 가능하며, 삭제·설정 변경은 잠겨 있어요.';
+      toast('트레이너 제한 권한으로 전환됨');
+    } else {
+      document.body.classList.remove('role-trainer');
+      roleOwnerBtn.classList.add('active');
+      roleTrainerBtn.classList.remove('active');
+      document.getElementById('admin-role-title').textContent = '👑 박주용 대표 · 전체 권한';
+      document.getElementById('admin-role-desc').textContent = '모든 설정·상품·회원·삭제 권한을 사용할 수 있어요.';
+      toast('대표 전체 권한으로 전환됨');
+    }
+  }
+  roleOwnerBtn.addEventListener('click', () => setAdminRole('owner'));
+  roleTrainerBtn.addEventListener('click', () => setAdminRole('trainer'));
+
+  // Push & Notice Sender
+  document.querySelectorAll('.push-tpl').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById('push-title').value = chip.dataset.title;
+      document.getElementById('push-body').value = chip.dataset.body;
+    });
+  });
+
+  function renderPushPanel() {
+    const sel = document.getElementById('push-target');
+    sel.innerHTML = `<option value="ALL">📢 전체 회원 (공지사항)</option>` +
+      members.map(m => `<option value="${m.name}">👤 ${m.name} (${m.phone.slice(-4)})</option>`).join('');
+
+    document.getElementById('push-log-count').textContent = `${memberNotices.length}건`;
+    if (memberNotices.length === 0) {
+      document.getElementById('push-log-list').innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:12.5px;">아직 발송된 공지나 알림이 없어요.</div>`;
+    } else {
+      document.getElementById('push-log-list').innerHTML = memberNotices.map(n => `
+        <div class="log-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:700;color:${n.member === 'ALL' ? '#38bdf8' : '#fbbf24'};">${n.member === 'ALL' ? '📢 전체 공지' : '👤 ' + n.member + ' 님'}</span>
+            <span style="font-size:10.5px;color:#94a3b8;">${n.time}</span>
+          </div>
+          <div style="font-size:12.5px;color:#e2e8f0;line-height:1.45;">${n.msg}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  document.getElementById('send-push-btn').addEventListener('click', () => {
+    const target = document.getElementById('push-target').value;
+    const title = document.getElementById('push-title').value.trim();
+    const body = document.getElementById('push-body').value.trim();
+    if (!title && !body) { toast('제목이나 내용을 입력해 주세요'); return; }
+    const fullMsg = title ? `<b>[${title}]</b> ${body}` : body;
+    pushMemberNotice(target, `${target === 'ALL' ? '📢' : '💌'} ${fullMsg}`);
+    document.getElementById('push-title').value = '';
+    document.getElementById('push-body').value = '';
+    renderPushPanel();
+    toast(target === 'ALL' ? '📢 전체 회원에게 공지를 발송했어요!' : `💌 ${target} 님에게 푸쉬알림을 보냈어요!`);
+  });
+
+  function renderAdminPanel() {
+    document.getElementById('admin-res-hours').value = String(policy.resHours);
+    document.getElementById('admin-can-hours').value = String(policy.canHours);
+    document.getElementById('admin-max-concurrent').value = String(policy.maxConcurrent);
+    document.getElementById('admin-max-weekly').value = String(policy.maxWeekly);
+    document.getElementById('admin-advance-days').value = String(policy.advanceDays);
+    renderBulkWeekdays();
+    renderProducts();
+    renderMembers();
+    renderLockers();
+    renderPushPanel();
+
+    const sorted = [...scheduleTemplate].sort((a, b) => a.h.localeCompare(b.h));
+    document.getElementById('admin-cls-count').textContent = `기본 ${sorted.length}타임`;
+    document.getElementById('admin-cls-list').innerHTML = sorted.map(s => `
+      <div class="log-item" style="cursor:default;">
+        <div>
+          <div class="log-ex">${s.h} · ${s.name}</div>
+          <div class="log-sub">${s.coach} · 정원 ${s.max}명</div>
+        </div>
+        <button class="btn-del-cls owner-only" data-id="${s.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:8px;padding:6px 10px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.btn-del-cls').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        scheduleTemplate = scheduleTemplate.filter(s => s.id !== id);
+        localStorage.setItem(SCHED_KEY, JSON.stringify(scheduleTemplate));
+        renderAdminPanel();
+        toast('기본 시간표에서 삭제되었어요 (일괄 생성 시 전체 반영)');
+      });
+    });
+  }
+
+  document.getElementById('save-policy-btn').addEventListener('click', () => {
+    policy = {
+      resHours: Number(document.getElementById('admin-res-hours').value),
+      canHours: Number(document.getElementById('admin-can-hours').value),
+      maxConcurrent: Number(document.getElementById('admin-max-concurrent').value),
+      maxWeekly: Number(document.getElementById('admin-max-weekly').value),
+      advanceDays: Number(document.getElementById('admin-advance-days').value)
+    };
+    localStorage.setItem(POLICY_KEY, JSON.stringify(policy));
+    toast(`정책 저장됨! (${policy.advanceDays}일 오픈 · 동시 ${policy.maxConcurrent || '무제한'}회 · 주 ${policy.maxWeekly || '무제한'}회)`);
+  });
+
+  document.getElementById('add-cls-btn').addEventListener('click', () => {
+    const h = document.getElementById('admin-cls-time').value || '17:30';
+    const max = Number(document.getElementById('admin-cls-max').value || 6);
+    const name = document.getElementById('admin-cls-name').value.trim() || '오후 그룹피티 · 전신';
+    const coach = document.getElementById('admin-cls-coach').value.trim() || '박주용 대표';
+    scheduleTemplate.push({ id: 's' + Date.now(), h, name, coach, base: 0, max });
+    localStorage.setItem(SCHED_KEY, JSON.stringify(scheduleTemplate));
+    document.getElementById('admin-cls-name').value = '';
+    renderAdminPanel();
+    toast(`${h} '${name}' 기본 시간표에 추가! 위 일괄 생성을 눌러주세요.`);
+  });
+
+  function renderDates() {
+    const strip = document.getElementById('date-strip');
+    strip.innerHTML = days.map(d => `
+      <button class="date-btn ${d.id === selectedDay ? 'active' : ''}" data-day="${d.id}">
+        <div class="date-day">${d.label}</div>
+        <div class="date-num">${d.num}</div>
+      </button>
+    `).join('');
+    strip.querySelectorAll('.date-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        selectedDay = b.dataset.day;
+        renderDates();
+        renderClasses();
+      });
+    });
+    const cur = days.find(x => x.id === selectedDay) || days[0];
+    document.getElementById('selected-date-label').textContent = `${cur.full} 수업 시간표`;
+  }
+
+  function getWeekKey(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const diffToMon = (dt.getDay() + 6) % 7;
+    dt.setDate(dt.getDate() - diffToMon);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+
+  function renderClasses() {
+    const list = document.getElementById('class-list');
+    const curDay = days.find(x => x.id === selectedDay) || days[0];
+    const targetWeek = getWeekKey(curDay.id);
+    const weekCount = bookedIds.filter(bid => getWeekKey(bid.slice(0, 10)) === targetWeek).length;
+
+    renderMemberNotices();
+    const kimMem = (typeof members !== 'undefined' && members.find(m => m.name === '김회원')) || null;
+    document.getElementById('my-book-cnt').textContent = bookedIds.length;
+    document.getElementById('remain-cnt').textContent = kimMem ? Math.max(0, kimMem.remain - bookedIds.length) : (84 - bookedIds.length);
+    if (kimMem) {
+      document.getElementById('ticket-prod-name').textContent = kimMem.prodName;
+      document.getElementById('ticket-expire').textContent = `~${kimMem.expire}`;
+      const pill = document.getElementById('ticket-status-pill');
+      if (kimMem.holding) {
+        pill.textContent = `⏸️ 홀딩중 (${kimMem.holdStart})`;
+        pill.style.background = 'rgba(245,158,11,0.22)';
+        pill.style.color = '#fbbf24';
+      } else {
+        pill.textContent = '이용 중';
+        pill.style.background = '';
+        pill.style.color = '';
+      }
+    }
+
+    const concTxt = policy.maxConcurrent > 0 ? `동시 ${policy.maxConcurrent}회` : '동시 무제한';
+    const weekTxt = policy.maxWeekly > 0 ? `주 ${policy.maxWeekly}회` : '주 무제한';
+    document.getElementById('policy-note').textContent = `${policy.advanceDays}일 오픈 · ${concTxt} · ${weekTxt}`;
+
+    const daySlots = monthSchedules[curDay.id] || [];
+    if (daySlots.length === 0) {
+      list.innerHTML = `<div style="text-align:center;padding:30px 16px;color:#64748b;font-size:13px;background:var(--surface);border-radius:14px;border:1px solid var(--border);">${curDay.full}에는 개설된 그룹수업이 없어요.<br>(정기휴무 또는 미개설)</div>`;
+      return;
+    }
+
+    const isBeyondAdvance = curDay.offset > policy.advanceDays;
+    const noticeHtml = isBeyondAdvance
+      ? `<div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:10px;">🔒 예약은 오늘부터 <b>${policy.advanceDays}일 앞</b>까지만 가능해요. (${curDay.offset - policy.advanceDays}일 뒤 오픈)</div>`
+      : '';
+
+    const sorted = [...daySlots].sort((a, b) => a.h.localeCompare(b.h));
+    list.innerHTML = noticeHtml + sorted.map(slot => {
+      const id = `${selectedDay}-${slot.h.replace(':', '')}`;
+      const isBooked = bookedIds.includes(id);
+      const count = Math.min(slot.max, slot.base + (isBooked && slot.base < slot.max ? 1 : 0));
+      const isFull = !isBooked && slot.base >= slot.max;
+      const capClass = isFull ? 'full' : (slot.max - count <= 1 ? 'low' : '');
+
+      const hrsLeft = getHoursUntilClass(curDay.offset, slot.h);
+      const resClosed = hrsLeft < policy.resHours;
+      const canClosed = hrsLeft < policy.canHours;
+
+      let actionBtn = '';
+      if (isBooked) {
+        actionBtn = canClosed
+          ? `<button class="btn btn-disabled" disabled>취소마감</button>`
+          : `<button class="btn btn-cancel" data-id="${id}">예약 취소</button>`;
+      } else if (isBeyondAdvance) {
+        actionBtn = `<button class="btn btn-disabled" disabled>오픈 전</button>`;
+      } else if (resClosed) {
+        actionBtn = `<button class="btn btn-disabled" disabled>예약마감</button>`;
+      } else if (isFull) {
+        actionBtn = `<button class="btn btn-disabled" disabled>마감</button>`;
+      } else {
+        actionBtn = `<button class="btn btn-book" data-id="${id}">예약하기</button>`;
+      }
+
+      return `
+        <div class="card class-card ${isBooked ? 'booked' : ''}">
+          <div>
+            <div class="c-time">${slot.h} ${isBooked ? '<span style="font-size:11px;color:#4ade80;">✓ 예약됨</span>' : ''}</div>
+            <div class="c-title">${slot.name}</div>
+            <div class="c-meta">
+              <span>${slot.coach}</span>
+              <span class="cap-badge ${capClass}">${count}/${slot.max}명</span>
+            </div>
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('button[data-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        if (bookedIds.includes(id)) {
+          bookedIds = bookedIds.filter(x => x !== id);
+          toast('수업 예약이 취소되었어요');
+        } else {
+          if (policy.maxConcurrent > 0 && bookedIds.length >= policy.maxConcurrent) {
+            toast(`⚠️ 동시 예약은 최대 ${policy.maxConcurrent}회까지만 가능해요!`);
+            return;
+          }
+          if (policy.maxWeekly > 0 && weekCount >= policy.maxWeekly) {
+            toast(`⚠️ 주간 예약 한도(주 ${policy.maxWeekly}회)를 모두 채웠어요!`);
+            return;
+          }
+          bookedIds.push(id);
+          toast('수업 예약 완료! 시간 맞춰 봬요 💪');
+        }
+        localStorage.setItem(BOOK_KEY, JSON.stringify(bookedIds));
+        renderClasses();
+      });
+    });
+  }
+  renderDates();
+  renderClasses();
+
+  // 2. Weekday Workout Logs + Recall Previous + Volume & Overload Coach
+  const LOG_KEY = 'withpt_demo_logs_v2';
+  const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  const todayIdx = (new Date().getDay() + 6) % 7; // Mon=0 ... Sun=6
+  let selectedWk = WEEKDAYS[todayIdx];
+
+  const defaultLogs = [
+    { id: 1, day: '월', date: '11.30', ex: '바벨 백스쿼트', kg: 60, reps: 12, sets: 4, memo: '12회 4세트 깔끔하게 성공' },
+    { id: 2, day: '월', date: '11.30', ex: '루마니안 데드리프트', kg: 50, reps: 12, sets: 4, memo: '햄스트링 자극 좋음' },
+    { id: 3, day: '수', date: '12.02', ex: '바벨 백스쿼트', kg: 60, reps: 12, sets: 4, memo: '여유 있게 완주!' },
+    { id: 4, day: '수', date: '12.02', ex: '랫풀다운', kg: 45, reps: 15, sets: 4, memo: '어깨 내리고 등으로 당김' },
+    { id: 5, day: '금', date: '11.28', ex: '바벨 벤치프레스', kg: 45, reps: 10, sets: 4, memo: '마지막 2개 보조' }
+  ];
+  let logs = JSON.parse(localStorage.getItem(LOG_KEY) || JSON.stringify(defaultLogs));
+
+  function calcVol(l) {
+    return (Number(l.kg) || 0) * (Number(l.reps) || 0) * (Number(l.sets) || 0);
+  }
+
+  function getOverloadRecommendation(exName) {
+    const exLogs = logs.filter(l => l.ex === exName);
+    if (exLogs.length === 0) {
+      return {
+        prev: null,
+        ready: false,
+        msg: `💡 <b>${exName}</b> 첫 기록이에요! 12회 × 4세트가 안정적으로 가능한 무게부터 시작해 보세요.`
+      };
+    }
+    const latest = exLogs[0];
+    const latestVol = calcVol(latest);
+    // Check if same top weight was completed with >=12 reps * >=4 sets (or 2+ sessions at same weight)
+    const sameWeightSuccess = exLogs.filter(l => l.kg === latest.kg && l.reps >= 12 && l.sets >= 4).length;
+
+    if (sameWeightSuccess >= 2 || (latest.reps >= 15 && latest.sets >= 4)) {
+      return {
+        prev: latest,
+        ready: true,
+        msg: `🔥 <b>증량 타이밍이에요!</b> 현재 무게(${latest.kg}kg)를 충분히 소화했으니 다음 수업 때 무게를 올려보세요.`
+      };
+    } else {
+      return {
+        prev: latest,
+        ready: false,
+        msg: `💪 <b>안정화 구간</b>: 직전 기록(${latest.day} · ${latest.kg}kg, 볼륨 ${latestVol.toLocaleString()}kg) 기준, 12회×4세트 2회 성공 시 증량 타이밍이 표시됩니다.`
+      };
+    }
+  }
+
+  function updateFormPreview() {
+    const ex = document.getElementById('log-ex').value;
+    const kg = Number(document.getElementById('log-kg').value || 0);
+    const reps = Number(document.getElementById('log-reps').value || 0);
+    const sets = Number(document.getElementById('log-sets').value || 0);
+    const vol = kg * reps * sets;
+    document.getElementById('save-btn-text').textContent = `기록 저장하기 (예상 볼륨 ${vol.toLocaleString()} kg)`;
+
+    const rec = getOverloadRecommendation(ex);
+    const hintBox = document.getElementById('prev-hint-box');
+    const prevLine = rec.prev
+      ? `<div style="color:#94a3b8;margin-bottom:4px;">📌 <b>직전 기록 (${rec.prev.day} · ${rec.prev.date})</b>: <span style="color:#fff;font-weight:700;">${rec.prev.kg}kg × ${rec.prev.reps}회 × ${rec.prev.sets}세트</span> (볼륨 ${calcVol(rec.prev).toLocaleString()}kg)</div>`
+      : '';
+    hintBox.innerHTML = `${prevLine}<div class="overload-badge ${rec.ready ? 'ready' : 'build'}">${rec.msg}</div>`;
+  }
+
+  function loadPrevExerciseIntoForm(exName, specificLog = null) {
+    document.getElementById('log-ex').value = exName;
+    const target = specificLog || logs.find(l => l.ex === exName);
+    if (target) {
+      document.getElementById('log-kg').value = target.kg;
+      document.getElementById('log-reps').value = target.reps;
+      document.getElementById('log-sets').value = target.sets;
+      toast(`'${exName}' 예전 기록(${target.kg}kg)을 불러왔어요!`);
+    } else {
+      toast(`'${exName}' 선택됨`);
+    }
+    updateFormPreview();
+  }
+
+  function renderWeekdays() {
+    const strip = document.getElementById('weekday-strip');
+    strip.innerHTML = WEEKDAYS.map(w => {
+      const hasLog = logs.some(l => l.day === w);
+      return `
+        <button class="wk-btn ${w === selectedWk ? 'active' : ''} ${hasLog ? 'has-log' : ''}" data-wk="${w}">
+          <span>${w}</span>
+          <span class="wk-dot"></span>
+        </button>
+      `;
+    }).join('');
+    strip.querySelectorAll('.wk-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        selectedWk = b.dataset.wk;
+        renderWeekdays();
+        renderLogs();
+      });
+    });
+  }
+
+  function renderLogs() {
+    const dayLogs = logs.filter(l => l.day === selectedWk);
+    const totalVol = dayLogs.reduce((acc, l) => acc + calcVol(l), 0);
+
+    document.getElementById('vol-day-label').textContent = `${selectedWk}요일 총 운동 볼륨`;
+    document.getElementById('vol-day-total').textContent = `${totalVol.toLocaleString()} kg`;
+    document.getElementById('vol-day-count').textContent = `${dayLogs.length}종목 완료`;
+    document.getElementById('cur-log-day-badge').textContent = `${selectedWk}요일 기록 중`;
+    document.getElementById('log-list-title').textContent = `${selectedWk}요일 운동 기록`;
+    document.getElementById('log-count').textContent = `${dayLogs.length}건 · 클릭하면 불러와요`;
+
+    if (dayLogs.length === 0) {
+      document.getElementById('log-list').innerHTML = `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13px;">${selectedWk}요일에 아직 기록된 운동이 없어요.<br>위에서 종목을 골라 첫 기록을 남겨보세요!</div>`;
+    } else {
+      document.getElementById('log-list').innerHTML = dayLogs.map(l => {
+        const vol = calcVol(l);
+        const rec = getOverloadRecommendation(l.ex);
+        return `
+          <div class="log-item" data-recall-id="${l.id}">
+            <div>
+              <div class="log-ex">
+                ${l.ex}
+                <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${l.date}</span>
+                ${rec.ready ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">🔥증량추천</span>` : ''}
+              </div>
+              <div class="log-sub">${l.reps}회 × ${l.sets}세트 · <span style="color:#4ade80;font-weight:600;">볼륨 ${vol.toLocaleString()}kg</span>${l.memo ? ' · ' + l.memo : ''}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="log-wt">${l.kg}kg</div>
+              <button class="btn-del-log" data-del-id="${l.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:8px;padding:5px 8px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.log-item[data-recall-id]').forEach(item => {
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-del-log')) return;
+        const id = Number(item.dataset.recallId);
+        const found = logs.find(l => l.id === id);
+        if (found) loadPrevExerciseIntoForm(found.ex, found);
+      });
+    });
+
+    document.querySelectorAll('.btn-del-log').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(btn.dataset.delId);
+        logs = logs.filter(l => l.id !== id);
+        localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+        renderWeekdays();
+        renderLogs();
+        updateFormPreview();
+        toast('운동 기록이 삭제되었어요');
+      });
+    });
+  }
+
+  document.querySelectorAll('.ex-chip').forEach(chip => {
+    chip.addEventListener('click', () => loadPrevExerciseIntoForm(chip.dataset.ex));
+  });
+  document.getElementById('log-ex').addEventListener('change', (e) => loadPrevExerciseIntoForm(e.target.value));
+  ['log-kg', 'log-reps', 'log-sets'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateFormPreview);
+  });
+
+  document.getElementById('save-log-btn').addEventListener('click', () => {
+    const ex = document.getElementById('log-ex').value;
+    const kg = Number(document.getElementById('log-kg').value || 0);
+    const reps = Number(document.getElementById('log-reps').value || 12);
+    const sets = Number(document.getElementById('log-sets').value || 4);
+    const memo = document.getElementById('log-memo').value.trim();
+    const d = new Date();
+    const dt = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    logs.unshift({ id: Date.now(), day: selectedWk, date: dt, ex, kg, reps, sets, memo });
+    localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+    document.getElementById('log-memo').value = '';
+    renderWeekdays();
+    renderLogs();
+    updateFormPreview();
+    toast(`${selectedWk}요일 ${ex} (${(kg*reps*sets).toLocaleString()}kg 볼륨) 저장 완료!`);
+  });
+
+  renderWeekdays();
+  renderLogs();
+  loadPrevExerciseIntoForm(document.getElementById('log-ex').value);
+
+  // 3. AI Diet Analysis Engine
+  const DIET_KEY = 'withpt_demo_diets';
+  const defaultDiets = [
+    {
+      date: '12.02 점심',
+      menu: '닭가슴살 볶음밥 1팩 + 삶은 계란 2개',
+      cal: '약 540 kcal',
+      prot: '42g',
+      grade: '최상 (A+)',
+      advice: '목표 68kg 감량 속도에 아주 완벽한 클린 단백질 식단이에요! 저녁 수업 전 탄수화물 에너지도 충분합니다.'
+    }
+  ];
+  let diets = JSON.parse(localStorage.getItem(DIET_KEY) || JSON.stringify(defaultDiets));
+
+  document.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById('diet-input').value = chip.dataset.fill;
+    });
+  });
+
+  function renderDietHistory() {
+    document.getElementById('diet-history-count').textContent = diets.length + '건';
+    document.getElementById('diet-history-list').innerHTML = diets.map((d, idx) => `
+      <div class="diet-history-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;color:#7dd3fc;">${d.date}</strong>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(34,197,94,0.15);color:#4ade80;">${d.grade}</span>
+            <button class="btn-del-diet" data-idx="${idx}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
+          </div>
+        </div>
+        <div style="font-size:14px;font-weight:700;margin:4px 0 2px;">${d.menu}</div>
+        <div style="font-size:11px;color:#94a3b8;">열량: ${d.cal} · 단백질: ${d.prot}</div>
+        <div style="font-size:12px;color:#cbd5e1;background:rgba(15,23,42,0.6);padding:8px;border-radius:8px;margin-top:6px;line-height:1.45;">
+          💬 ${d.advice}
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.btn-del-diet').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        diets.splice(idx, 1);
+        localStorage.setItem(DIET_KEY, JSON.stringify(diets));
+        renderDietHistory();
+        toast('식단 기록이 삭제되었어요');
+      });
+    });
+  }
+  renderDietHistory();
+
+  document.getElementById('analyze-diet-btn').addEventListener('click', () => {
+    const raw = document.getElementById('diet-input').value.trim();
+    if (!raw) {
+      toast('식단 메뉴를 입력해 주세요!');
+      return;
+    }
+    const mealType = document.getElementById('diet-meal-type').value;
+    toast('🤖 AI가 목표체중(68kg) 기준으로 분석 중...');
+
+    setTimeout(() => {
+      let cal = 550, carbs = '65g', prot = '22g', fat = '보통', grade = '양호 (B+)';
+      let title = '🎯 목표 감량에 유효한 식사 구성입니다';
+      let analysis = '';
+      let coachAdvice = '';
+
+      const text = raw.toLowerCase();
+
+      if (text.includes('라면') || text.includes('짜장') || text.includes('짬뽕') || text.includes('피자') || text.includes('치킨')) {
+        cal = 850; carbs = '98g'; prot = '18g'; fat = '높음 (주의)'; grade = '주의 (C)';
+        title = '⚠️ 나트륨·단백질 비율 조정이 필요해요';
+        analysis = `목표 체중(68.0kg)까지 -4.4kg 감량 중이시라면 정제 탄수화물과 나트륨 비중이 다소 높은 편이에요. 체지방 연소를 방해하고 다음 날 붓기로 이어질 수 있습니다.`;
+        coachAdvice = `<b>박주용 대표 코칭</b>: 오늘 이미 드신 건 스트레스받지 마시고, <b>오늘 저녁 그룹피티 수업에서 고강도 하체 루틴</b>으로 칼로리를 다 태워버려요! 저녁 식사는 삶은 계란 2개+샐러드로 가볍게 넘겨주시면 오늘 총 칼로리 밸런스가 딱 맞습니다.`;
+      } else if (text.includes('닭가슴살') || text.includes('계란') || text.includes('두부') || text.includes('소고기') || text.includes('연어') || text.includes('서브웨이')) {
+        cal = 490; carbs = '48g'; prot = '38g'; fat = '적정'; grade = '최상 (A+)';
+        title = '🔥 근손실 방지 & 체지방 감량 완벽한 식단!';
+        analysis = `1회 식사 권장 단백질량(30~35g)을 훌륭하게 채우셨어요! 복합 탄수화물과 고단백 조합으로 근육 합성 스위치를 켜주면서도 목표 체중 감량 적자 칼로리를 안정적으로 유지합니다.`;
+        coachAdvice = `<b>박주용 대표 코칭</b>: 아주 모범적인 식단이에요! 이 패턴만 유지하시면 한 달 안에 <b>목표 68kg 진입</b> 충분히 가능합니다. 식후 물 300ml 한 잔 마셔주시고 오늘 저녁 수업 때 웨이트 파워 올려보세요!`;
+      } else if (text.includes('제육') || text.includes('백반') || text.includes('찌개') || text.includes('돈까스')) {
+        cal = 780; carbs = '85g'; prot = '28g'; fat = '약간 높음'; grade = '양호 (B+)';
+        title = '⚡ 에너지는 든든, 저녁 탄수화물만 조절해 주세요';
+        analysis = `한식 백반으로 고기 단백질(약 28g)은 준수하게 들어왔으나, 양념과 국물 때문에 나트륨과 탄수화물이 다소 높습니다.`;
+        coachAdvice = `<b>박주용 대표 코칭</b>: 운동 전 든든한 에너지원으로 적합해요! 단, 목표 감량을 위해 오늘 <b>저녁 식사는 탄수화물 밥을 반 공기만</b> 드시고 국물은 건더기 위주로 드시는 것을 추천합니다.`;
+      } else {
+        cal = 620; carbs = '72g'; prot = '24g'; fat = '보통'; grade = '양호 (B)';
+        title = '💡 전반적으로 무난한 식단 구성입니다';
+        analysis = `현재 체중 72.4kg 기준 기초대사량 범위 내에서 무난히 소화 가능한 식사입니다. 단백질 10g(계란 1~2개 or 두유)을 추가하면 감량 속도가 더 빨라집니다.`;
+        coachAdvice = `<b>박주용 대표 코칭</b>: 하루 단백질 목표 110g 채우는 게 감량 시 근손실을 막는 핵심이에요. 다음 끼니에 단백질 보충을 살짝만 더 신경 써주세요!`;
+      }
+
+      document.getElementById('ai-summary-title').textContent = title;
+      document.getElementById('m-cal').textContent = `약 ${cal} kcal`;
+      document.getElementById('m-carbs').textContent = carbs;
+      document.getElementById('m-prot').textContent = prot;
+      document.getElementById('m-fat').textContent = fat;
+      document.getElementById('ai-analysis-text').textContent = analysis;
+      document.getElementById('ai-coach-advice').innerHTML = coachAdvice;
+      document.getElementById('ai-result-box').style.display = 'block';
+
+      const d = new Date();
+      const dtStr = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${mealType}`;
+      diets.unshift({
+        date: dtStr,
+        menu: raw,
+        cal: `약 ${cal} kcal`,
+        prot: prot,
+        grade: grade,
+        advice: analysis + ' ' + coachAdvice.replace(/<[^>]+>/g, '')
+      });
+      localStorage.setItem(DIET_KEY, JSON.stringify(diets));
+      renderDietHistory();
+      toast('AI 영양 분석 완료!');
+    }, 450);
+  });
+
+  // 4. BurnFit Style Exercise Database & High-Res 3D Looping Animation
+  const exercises = {
+    squat: {
+      title: '바벨 백스쿼트',
+      tool: '바벨',
+      type: '무게 / 횟수',
+      primary: '대퇴사두근(허벅지 앞), 대둔근(엉덩이)',
+      synergist: '복사근·코어, 척추기립근, 비복근(종아리)',
+      imgUp: 'squat_color_up.png',
+      imgDown: 'squat_color_down.png',
+      steps: [
+        '다리를 어깨너비만큼 벌리고, 바벨을 등 뒤 승모근 위에 안정적으로 올려줍니다.',
+        '상체가 앞으로 과도하게 숙여지지 않도록 코어에 힘을 준 상태로 엉덩이를 뒤로 빼며 앉습니다.',
+        '발바닥 삼점 지지로 지면을 밀어내며 호흡을 뱉고 일어섭니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 무릎이 안쪽으로 모이지 않게 발끝 각도(약 15~30도)와 같은 방향으로 바깥쪽으로 열어주면서 앉아야 무릎 통증 없이 엉덩이 자극이 제대로 들어옵니다!'
+    },
+    latpulldown: {
+      title: '랫풀다운',
+      tool: '케이블 머신',
+      type: '무게 / 횟수',
+      primary: '광배근(등 하부·외측), 대원근',
+      synergist: '상완이두근, 전완근, 능형근, 승모근 중·하부',
+      imgUp: 'lat_color_up.png',
+      imgDown: 'lat_color_down.png',
+      steps: [
+        '허벅지 패드를 단단히 고정하고 바를 어깨너비 1.5배로 넓게 오버그립으로 잡습니다.',
+        '어깨를 귀에서 멀리 아래로 내리며 가슴을 살짝 위로 들어 올려 견갑을 세팅합니다.',
+        '팔꿈치를 옆구리 방향으로 강하게 찍어 누르며 쇄골 아래까지 바를 당겨줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 팔 힘으로만 확 당기면 승모근만 뻐근해요! 당기기 전 첫 1초, "어깨 내림" 먼저 만들고 팔꿈치로 당기세요.'
+    },
+    deadlift: {
+      title: '루마니안 데드리프트',
+      tool: '바벨',
+      type: '무게 / 횟수',
+      primary: '햄스트링(허벅지 뒤), 대둔근',
+      synergist: '척추기립근, 승모근, 전완근',
+      steps: [
+        '바벨을 골반 너비로 들고 가슴을 편 채 시선은 3~4m 앞 바닥을 바라봅니다.',
+        '무릎은 살짝 고정한 채 엉덩이를 뒤쪽 벽으로 찔러 넣듯 상체를 숙입니다.',
+        '바벨이 허벅지와 정강이를 스치며 내려갔다가, 둔근을 조이며 처음 자세로 올라옵니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 허리가 둥글게 말리면 부상 위험이 높습니다. 엉덩이를 뒤로 밀어내는 힙힌지 깊이까지만 내려가세요!'
+    },
+    press: {
+      title: '덤벨 숄더프레스',
+      tool: '덤벨',
+      type: '무게 / 횟수',
+      primary: '전면·측면 삼각근(어깨)',
+      synergist: '상완삼두근, 상부 승모근, 코어',
+      steps: [
+        '덤벨을 귀 높이에 위치시키고 팔꿈치 각도를 90도로 유지합니다.',
+        '코어에 긴장을 유지하며 정수리 위로 부드러운 포물선을 그리듯 밀어 올립니다.',
+        '어깨가 으쓱 올라가지 않게 통제하며 천천히 귀 높이까지 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 허리가 과도하게 꺾이지 않도록 복근에 힘을 꽉 주고 밀어주세요.'
+    }
+  };
+
+  // Preload high-res 3D images
+  const imgCache = {};
+  Object.entries(exercises).forEach(([k, v]) => {
+    if (v.imgUp && v.imgDown) {
+      const i1 = new Image(); i1.src = v.imgUp;
+      const i2 = new Image(); i2.src = v.imgDown;
+      imgCache[k] = { up: i1, down: i2 };
+    }
+  });
+
+  // Render BurnFit Cards
+  const bfGrid = document.getElementById('burnfit-grid');
+  bfGrid.innerHTML = Object.entries(exercises).map(([k, v]) => `
+    <div class="burnfit-card" data-ex="${k}">
+      <div class="burnfit-thumb" style="background:#fff;">
+        ${v.imgDown
+          ? `<img src="${v.imgDown}" style="width:100%;height:100%;object-fit:contain;" alt="${v.title}" />`
+          : `<canvas id="thumb-${k}" width="80" height="80"></canvas>`
+        }
+        <span class="bf-tag">3D모션</span>
+      </div>
+      <div class="bf-info">
+        <div class="bf-title">${v.title}</div>
+        <div class="bf-target" style="color:#f87171;">🔴 ${v.primary.split('(')[0]}</div>
+        <div class="bf-meta" style="color:#60a5fa;">🔵 ${v.synergist.split(',')[0]} · ${v.tool}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Looping Motion Canvas Engine
+  const bfModal = document.getElementById('bf-modal');
+  const bfCanvas = document.getElementById('bf-canvas');
+  const bfCtx = bfCanvas.getContext('2d');
+  let currentMotionEx = 'squat';
+  let animId = null;
+
+  function drawMotionFrame(ctx, w, h, exKey, phase) {
+    ctx.clearRect(0, 0, w, h);
+
+    // High-Res 3D Image Cross-Fade Loop if available
+    const cache = imgCache[exKey];
+    if (cache && cache.up.complete && cache.down.complete) {
+      const p = (1 - Math.cos(phase * Math.PI * 2)) / 2; // smooth 0 -> 1 -> 0
+      const drawContain = (img, alpha) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight) * 0.96;
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        ctx.restore();
+      };
+      drawContain(cache.up, 1 - p);
+      drawContain(cache.down, p);
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+
+    const sinP = Math.sin(phase * Math.PI); // 0 -> 1 -> 0
+
+    if (exKey === 'squat') {
+      // Barbell Back Squat
+      const hipDrop = sinP * 34;
+      const kneeBend = sinP * 24;
+
+      // Floor
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-70, 85); ctx.lineTo(70, 85);
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(0, -68 + hipDrop * 0.85, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Torso
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.roundRect(-14, -54 + hipDrop * 0.85, 28, 44, 6);
+      ctx.fill();
+
+      // Barbell across back
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-56, -56 + hipDrop * 0.85);
+      ctx.lineTo(56, -56 + hipDrop * 0.85);
+      ctx.stroke();
+
+      // Barbell Plates
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-58, -72 + hipDrop * 0.85, 8, 32);
+      ctx.fillRect(50, -72 + hipDrop * 0.85, 8, 32);
+
+      // Thighs (TARGET MUSCLES: BLUE GLOW!)
+      const blueAlpha = 0.85 + sinP * 0.15;
+      ctx.fillStyle = `rgba(37, 99, 235, ${blueAlpha})`;
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 10 * sinP + 4;
+
+      // Left Thigh
+      ctx.beginPath();
+      ctx.ellipse(-14 - kneeBend * 0.35, -2 + hipDrop, 9, 18, (0.2 + sinP * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Right Thigh
+      ctx.beginPath();
+      ctx.ellipse(14 + kneeBend * 0.35, -2 + hipDrop, 9, 18, -(0.2 + sinP * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Calves & Feet
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.ellipse(-18 - kneeBend * 0.2, 38 + hipDrop * 0.45, 7, 20, -0.05, 0, Math.PI * 2);
+      ctx.ellipse(18 + kneeBend * 0.2, 38 + hipDrop * 0.45, 7, 20, 0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Shoes
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-27, 76, 18, 9);
+      ctx.fillRect(9, 76, 18, 9);
+
+    } else if (exKey === 'latpulldown') {
+      // Lat Pulldown
+      const pullDown = sinP * 32;
+
+      // Overhead Cable Pulley & Bar
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -95); ctx.lineTo(0, -70 + pullDown);
+      ctx.stroke();
+
+      // Lat Bar
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-54, -70 + pullDown); ctx.lineTo(54, -70 + pullDown);
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(0, -25, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Torso & Back
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.roundRect(-16, -10, 32, 46, 6);
+      ctx.fill();
+
+      // LATS (TARGET MUSCLE: BLUE GLOW!)
+      ctx.fillStyle = `rgba(37, 99, 235, ${0.75 + sinP * 0.25})`;
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12 * sinP + 3;
+      ctx.beginPath();
+      ctx.ellipse(-18, -4 + pullDown * 0.15, 8, 16, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(18, -4 + pullDown * 0.15, 8, 16, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Arms pulling down
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-16, -12); ctx.lineTo(-32 - (1 - sinP) * 12, -40 + pullDown); ctx.lineTo(-46, -70 + pullDown);
+      ctx.moveTo(16, -12); ctx.lineTo(32 + (1 - sinP) * 12, -40 + pullDown); ctx.lineTo(46, -70 + pullDown);
+      ctx.stroke();
+
+      // Seat & Legs
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-24, 38, 48, 10);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(-18, 48, 12, 34);
+      ctx.fillRect(6, 48, 12, 34);
+
+    } else if (exKey === 'deadlift') {
+      // Romanian Deadlift
+      const hinge = sinP * 36;
+
+      // Floor
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-70, 85); ctx.lineTo(70, 85); ctx.stroke();
+
+      // Legs / Hamstrings (PRIMARY RED, CALVES/CORE BLUE)
+      ctx.fillStyle = `rgba(239, 68, 68, ${0.75 + sinP * 0.25})`;
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 10 * sinP + 2;
+      ctx.beginPath();
+      ctx.ellipse(-12, 30, 8, 22, -sinP * 0.15, 0, Math.PI * 2);
+      ctx.ellipse(12, 30, 8, 22, sinP * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Torso Hinged (Synergist Blue)
+      ctx.save();
+      ctx.translate(0, 8);
+      ctx.rotate(sinP * 0.6);
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath(); ctx.roundRect(-14, -48, 28, 44, 6); ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath(); ctx.arc(0, -62, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Barbell moving along shins
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-50, 10 + hinge * 1.2); ctx.lineTo(50, 10 + hinge * 1.2);
+      ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-52, 0 + hinge * 1.2, 8, 20);
+      ctx.fillRect(44, 0 + hinge * 1.2, 8, 20);
+
+    } else {
+      // Shoulder Press
+      const pressUp = sinP * 38;
+      // Head & Torso
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath(); ctx.arc(0, -25, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.roundRect(-16, -10, 32, 48, 6); ctx.fill();
+
+      // Shoulders (PRIMARY RED)
+      ctx.fillStyle = `rgba(239, 68, 68, ${0.8 + sinP * 0.2})`;
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 10 * sinP + 3;
+      ctx.beginPath();
+      ctx.arc(-18, -8, 8, 0, Math.PI * 2);
+      ctx.arc(18, -8, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Dumbbells
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-36, -30 - pressUp, 16, 8);
+      ctx.fillRect(20, -30 - pressUp, 16, 8);
+    }
+
+    ctx.restore();
+  }
+
+  function startMotionLoop() {
+    cancelAnimationFrame(animId);
+    function loop() {
+      const phase = (Date.now() / 1600) % 1;
+      drawMotionFrame(bfCtx, 300, 230, currentMotionEx, phase);
+      if (bfModal.classList.contains('open')) {
+        animId = requestAnimationFrame(loop);
+      }
+    }
+    loop();
+  }
+
+  // Draw static previews on fallback cards
+  setTimeout(() => {
+    Object.keys(exercises).forEach(k => {
+      const cv = document.getElementById('thumb-' + k);
+      if (cv) {
+        const c = cv.getContext('2d');
+        drawMotionFrame(c, 80, 80, k, 0.45);
+      }
+    });
+  }, 100);
+
+  function openBurnFitModal(exKey) {
+    const data = exercises[exKey] || exercises.squat;
+    currentMotionEx = exKey;
+    document.getElementById('bf-title').textContent = data.title;
+    document.getElementById('bf-tool').textContent = data.tool;
+    document.getElementById('bf-type').textContent = data.type;
+    document.getElementById('bf-primary').textContent = data.primary;
+    document.getElementById('bf-synergist').textContent = data.synergist;
+    document.getElementById('bf-coach-tip').innerHTML = data.tip;
+
+    document.getElementById('bf-steps').innerHTML = data.steps.map((st, i) => `
+      <div class="bf-step-item">
+        <span class="bf-step-num">${String(i + 1).padStart(2, '0')}</span>
+        <span>${st}</span>
+      </div>
+    `).join('');
+
+    bfModal.classList.add('open');
+    startMotionLoop();
+  }
+
+  document.querySelectorAll('.burnfit-card').forEach(c => {
+    c.addEventListener('click', () => openBurnFitModal(c.dataset.ex));
+  });
+
+  document.querySelectorAll('.wod-item-link').forEach(link => {
+    link.addEventListener('click', () => openBurnFitModal(link.dataset.ex));
+  });
+
+  document.getElementById('bf-close').addEventListener('click', () => {
+    bfModal.classList.remove('open');
+    cancelAnimationFrame(animId);
+  });
+  bfModal.addEventListener('click', (e) => {
+    if (e.target === bfModal) {
+      bfModal.classList.remove('open');
+      cancelAnimationFrame(animId);
+    }
+  });
+
+  // 5. InBody Chart
+  function drawChart() {
+    const cv = document.getElementById('inbody-chart');
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(280, rect.width || 320);
+    const h = 170;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+
+    const labels = ['9월', '10월', '11초', '11말'];
+    const muscle = [32.1, 32.5, 32.9, 33.8];
+    const fatPct = [21.8, 20.9, 20.6, 18.2];
+
+    const padL = 32, padR = 26, padT = 22, padB = 26;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    c.strokeStyle = 'rgba(148,163,184,0.14)';
+    c.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (plotH / 3) * i;
+      c.beginPath(); c.moveTo(padL, y); c.lineTo(w - padR, y); c.stroke();
+    }
+
+    function plotLine(arr, minV, maxV, color, yOff) {
+      c.strokeStyle = color;
+      c.lineWidth = 2.5;
+      c.beginPath();
+      const pts = arr.map((v, i) => ({
+        x: padL + (plotW / (arr.length - 1)) * i,
+        y: padT + plotH - ((v - minV) / (maxV - minV)) * plotH
+      }));
+      pts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
+      c.stroke();
+
+      pts.forEach((p, i) => {
+        c.fillStyle = color;
+        c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#e2e8f0';
+        c.font = '10px sans-serif';
+        c.textAlign = 'center';
+        c.fillText(arr[i], p.x, p.y + yOff);
+      });
+    }
+
+    plotLine(muscle, 30, 36, '#22c55e', -9);
+    plotLine(fatPct, 16, 24, '#38bdf8', 15);
+
+    labels.forEach((lb, i) => {
+      const x = padL + (plotW / (labels.length - 1)) * i;
+      c.fillStyle = '#94a3b8';
+      c.font = '11px sans-serif';
+      c.textAlign = 'center';
+      c.fillText(lb, x, h - 6);
+    });
+  }
+})();
+</script>
+</body>
+</html>
