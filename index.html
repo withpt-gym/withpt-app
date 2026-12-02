@@ -3393,7 +3393,7 @@
     const bodyReps = dayLogs.filter(l => metricOf(l) !== 'kg').reduce((acc, l) => acc + calcReps(l), 0);
 
     document.getElementById('vol-day-label').textContent = `${selectedWk}요일 총 운동 볼륨`;
-    document.getElementById('vol-day-total').textContent = `${totalVol.toLocaleString()} kg`;
+    document.getElementById('vol-day-total').textContent = totalVol > 0 ? `${totalVol.toLocaleString()} kg` : (bodyReps ? '맨몸' : '0 kg');
     document.getElementById('vol-day-count').textContent = `${dayLogs.length}종목 완료`;
     document.getElementById('vol-day-extra').textContent = bodyReps ? `맨몸·칸수 ${bodyReps}회 포함` : '';
     document.getElementById('cur-log-day-badge').textContent = `${selectedWk}요일 기록 중`;
