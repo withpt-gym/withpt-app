@@ -1731,6 +1731,12 @@
             <textarea id="mem-memo" rows="2" placeholder="예: 허리 디스크 주의, 저녁 8시 타임 선호"></textarea>
           </label>
         </div>
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            회원 비밀번호 (숫자 4~8자리 · 선택)
+            <input type="text" id="mem-pin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="비우면 휴대폰 번호 뒤 4자리로 시작" />
+          </label>
+        </div>
         <button class="btn btn-book owner-only" id="add-mem-btn" style="width:100%;margin-top:12px;">회원 등록하기</button>
       </div>
 
@@ -1839,7 +1845,7 @@
     <div class="mlogin-card">
       <div class="mlogin-logo">W</div>
       <div class="mlogin-title">위드PT 회원 로그인</div>
-      <div class="mlogin-sub">센터에 등록된 <b style="color:#cbd5e1;">이름</b>과 <b style="color:#cbd5e1;">휴대폰 번호</b>로 입장해 주세요.</div>
+      <div class="mlogin-sub">센터에 등록된 <b style="color:#cbd5e1;">이름</b>·<b style="color:#cbd5e1;">휴대폰 번호</b>와 <b style="color:#cbd5e1;">비밀번호</b>로 입장해 주세요.</div>
       <div class="form-row" style="grid-template-columns:1fr;">
         <label class="fld">
           이름
@@ -1850,6 +1856,12 @@
         <label class="fld">
           휴대폰 번호
           <input type="tel" id="login-phone" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678" />
+        </label>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr;">
+        <label class="fld">
+          비밀번호
+          <input type="password" id="login-pin" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="초기 비밀번호: 휴대폰 번호 뒤 4자리" />
         </label>
       </div>
       <div class="mlogin-err" id="login-err"></div>
@@ -1898,6 +1910,19 @@
         <div id="my-profile-address" style="font-size:11.5px;color:#cbd5e1;margin-top:9px;display:none;line-height:1.5;overflow-wrap:anywhere;"></div>
         <div id="my-profile-memo" class="mem-memo" style="display:none;"></div>
         <button id="my-contract-view-btn" class="mini-act-btn" style="display:none;width:100%;margin-top:10px;justify-content:center;">✅ 전자계약서 완료 · 사본 보기</button>
+        <button id="my-pin-open" class="mini-act-btn" style="width:100%;margin-top:8px;justify-content:center;">🔑 비밀번호 변경</button>
+        <div id="my-pin-box" style="display:none;margin-top:10px;border-top:1px dashed var(--border);padding-top:10px;">
+          <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-bottom:8px;">새 비밀번호(숫자 4~8자리)를 두 번 입력해 주세요.</div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr;">
+            <label class="fld">새 비밀번호<input type="password" id="my-pin-new" inputmode="numeric" maxlength="8" autocomplete="new-password" /></label>
+            <label class="fld">한 번 더<input type="password" id="my-pin-new2" inputmode="numeric" maxlength="8" autocomplete="new-password" /></label>
+          </div>
+          <div id="my-pin-err" style="font-size:11.5px;color:#fda4af;min-height:16px;line-height:1.4;"></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-book" id="my-pin-save" style="flex:1;">변경하기</button>
+            <button class="btn btn-cancel" id="my-pin-cancel" style="flex:0 0 auto;background:var(--surface-2);color:#cbd5e1;border-color:var(--border);">취소</button>
+          </div>
+        </div>
       </div>
 
       <div class="date-strip" id="date-strip"></div>
@@ -2212,16 +2237,21 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- ===== Supabase 클라우드 동기화 (withpt_store) — 앱 코드보다 먼저 실행 ===== -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- ===== 위드PT 보안 API(withpt-api) 데이터 계층 — 앱 코드보다 먼저 실행 ===== -->
+<!-- DB(withpt_store)는 anon 접근이 차단돼 있고, 모든 읽기·쓰기는 이 API의 서명 토큰으로만 이뤄진다. -->
 <script>
 window.WITHPT_CLOUD = {
-  url: 'https://smufzhtclhakfoyafjnr.supabase.co',
-  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtdWZ6aHRjbGhha2ZveWFmam5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjI5NjAsImV4cCI6MjExMTgzODk2MH0.n7as3yhmcIvKpP9K729KPoFA9eyAtHnFW7qL74La2Vs'
+  url: 'https://smufzhtclhakfoyafjnr.supabase.co/functions/v1/withpt-api'
 };
 (function () {
   var CFG = window.WITHPT_CLOUD;
-  if (!CFG || !CFG.url || !CFG.key) { window.WithptCloud = { enabled: false, start: function () {} }; return; }
+  if (!CFG || !CFG.url) { window.WithptCloud = { enabled: false, start: function () {} }; return; }
+
+  // 피클 미니앱 안에서는 바깥 네트워크가 막혀 있어 같은 폴더의 app.py(중계)를 거친다.
+  var MODE = (window.initialData && window.initialData.withptCloud) ? 'backend' : 'direct';
+  var API = MODE === 'backend' ? 'api/withpt' : CFG.url;
+  var AUTH_KEY = 'withpt_auth';
+  var BOOK_KEY = 'withpt_demo_bookings';
 
   var KEYS = [
     'withpt_demo_members', 'withpt_demo_products', 'withpt_demo_bookings', 'withpt_demo_policy',
@@ -2230,14 +2260,12 @@ window.WITHPT_CLOUD = {
   ];
   var KEYMAP = {}; KEYS.forEach(function (k) { KEYMAP[k] = 1; });
 
-  // 피클 미니앱 안에서는 바깥 네트워크가 막혀 있어 같은 폴더의 app.py(중계)를 거친다.
-  var MODE = (window.initialData && window.initialData.withptCloud) ? 'backend' : 'direct';
-
   var ls = window.localStorage;
   var proto = window.Storage.prototype;
   var origGet = proto.getItem, origSet = proto.setItem, origRemove = proto.removeItem;
   function readLocal(k) { try { return origGet.call(ls, k); } catch (e) { return null; } }
   function writeLocal(k, v) { try { origSet.call(ls, k, v); } catch (e) {} }
+  function dropLocal(k) { try { origRemove.call(ls, k); } catch (e) {} }
 
   var deviceId = (function () {
     var d = readLocal('withpt_device_id');
@@ -2245,52 +2273,64 @@ window.WITHPT_CLOUD = {
     return d;
   })();
 
-  var store = {};        // key -> 로컬스토리지와 같은 JSON 문자열 (클라우드 기준)
-  var meta = {};         // key -> updated_at
-  var hasRow = {};       // key -> 클라우드에 행이 있는지
+  var auth = null;          // { role, token, memberId, name, exp }
+  var store = {};           // key -> 로컬스토리지와 같은 JSON 문자열
+  var meta = {};            // key -> updated_at
+  var hasRow = {};          // key -> 서버에 행이 있는지
   var rowCount = 0;
-  var ready = false;     // 클라우드에서 이미 읽어왔는가
-  var started = false;   // 앱 초기화가 끝나고 start()가 불렸는가
-  var dirtyKeys = {};    // start() 이전에 바뀐 키 (최초 시드 판단용)
+  var ready = false;        // 서버에서 이미 읽어왔는가
+  var started = false;
+  var dirtyKeys = {};
   var lastState = 'connecting', lastDetail = '';
+  var bookingCounts = {};   // 회원: 수업별 예약 인원수
+  var pending = {}, pushTimer = null, retryTimer = null;
 
-  function url(path) { return CFG.url + '/rest/v1/' + path; }
-  function hdr(extra) {
-    var h = {};
-    if (MODE === 'direct') { h.apikey = CFG.key; h.Authorization = 'Bearer ' + CFG.key; }
-    if (extra) for (var k in extra) h[k] = extra[k];
-    return h;
+  // ── 세션 토큰 보관 ────────────────────────────────────────────────
+  function readAuth() {
+    try {
+      var a = JSON.parse(readLocal(AUTH_KEY) || 'null');
+      if (a && a.token && a.exp && a.exp * 1000 > Date.now() + 5000) return a;
+    } catch (e) {}
+    return null;
   }
-  function parseSafe(t) { try { return JSON.parse(t); } catch (e) { return { __withpt_raw: String(t) }; } }
-  function toText(v) {
-    if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.__withpt_raw === 'string') return v.__withpt_raw;
-    return JSON.stringify(v);
+  function saveAuth(a) { try { origSet.call(ls, AUTH_KEY, JSON.stringify(a)); } catch (e) {} }
+  function clearAuth() { try { origRemove.call(ls, AUTH_KEY); } catch (e) {} auth = null; ready = false; }
+  function clearDataKeys() {
+    KEYS.forEach(function (k) { delete store[k]; delete meta[k]; delete hasRow[k]; dropLocal(k); });
+    bookingCounts = {}; rowCount = 0;
   }
-  function epRows(keys) {
-    if (MODE === 'backend') return 'api/cloud/rows' + (keys && keys.length ? '?keys=' + keys.map(encodeURIComponent).join(',') : '');
-    return url('withpt_store?select=key,value,updated_at' + (keys && keys.length ? '&key=in.(' + keys.map(encodeURIComponent).join(',') + ')' : ''));
-  }
-  function epMeta() {
-    return MODE === 'backend' ? 'api/cloud/meta' : url('withpt_store?select=key,updated_at,updated_by');
-  }
-  function epUpsert() {
-    return MODE === 'backend' ? 'api/cloud/upsert' : url('withpt_store?on_conflict=key');
-  }
-  function epDelete(k) {
-    return MODE === 'backend' ? 'api/cloud/row?key=' + encodeURIComponent(k) : url('withpt_store?key=eq.' + encodeURIComponent(k));
-  }
-  function getJSON(u) {
-    return fetch(u, { headers: hdr() }).then(function (r) {
+
+  // ── API 호출 ─────────────────────────────────────────────────────
+  function apiFetch(path, opts) {
+    opts = opts || {};
+    var headers = opts.headers || {};
+    if (auth && auth.token) headers.Authorization = 'Bearer ' + auth.token;
+    opts.headers = headers;
+    return fetch(API + path, opts).then(function (r) {
+      if (r.status === 401) { onAuthLost(); throw new Error('세션 만료'); }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     });
   }
+  function apiGet(path) { return apiFetch(path, { method: 'GET' }); }
+  function apiPost(path, body) {
+    return apiFetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  }
+  function onAuthLost() {
+    clearAuth();
+    setStatus('error', '세션 만료 · 다시 로그인');
+    if (typeof window.__withptAuthLost === 'function') { try { window.__withptAuthLost(); } catch (e) {} }
+  }
 
-  // ── 상단 상태 표시 (콘솔 + 우상단 점) ──────────────────────────────
+  // ── 상단 상태 표시 ────────────────────────────────────────────────
   var badge = document.createElement('div');
   badge.id = 'cloud-status';
   badge.style.cssText = 'position:fixed;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#64748b;z-index:9999;opacity:.75;box-shadow:0 0 0 2px rgba(15,23,42,.45);transition:background .3s';
-  badge.title = '클라우드 연결 확인 중…';
+  badge.title = '위드PT 연결 확인 중…';
   function mountBadge() { if (document.body && !document.getElementById('cloud-status')) document.body.appendChild(badge); }
   if (document.body) mountBadge(); else document.addEventListener('DOMContentLoaded', mountBadge);
 
@@ -2298,17 +2338,28 @@ window.WITHPT_CLOUD = {
     lastState = state; lastDetail = msg || '';
     var color = (state === 'ok' || state === 'live') ? '#22c55e' : (state === 'error' ? '#ef4444' : (state === 'off' ? '#94a3b8' : '#f59e0b'));
     badge.style.background = color;
-    badge.title = '위드PT 클라우드 · ' + (msg || state);
-    try { console.log('[withpt-cloud]', state, msg || ''); } catch (e) {}
+    badge.title = '위드PT 연결 · ' + (msg || state);
+    try { console.log('[withpt-api]', state, msg || ''); } catch (e) {}
   }
   window.WithptCloudStatus = function () { return lastState + (lastDetail ? ' · ' + lastDetail : ''); };
 
-  // ── 1) 클라우드 값 불러오기 (브라우저는 동기 프리로드) ────────────
+  // ── 값 변환: 서버 값 → 이 기기의 로컬 값 ─────────────────────────
+  // 회원의 예약은 서버가 { own: [...], counts: {slot: n} } 로 주고, 앱은 예약 id 배열을 쓴다.
+  function toLocal(key, value) {
+    if (key === BOOK_KEY && value && typeof value === 'object' && !Array.isArray(value)) {
+      bookingCounts = value.counts && typeof value.counts === 'object' ? value.counts : {};
+      return JSON.stringify(Array.isArray(value.own) ? value.own : []);
+    }
+    if (key === BOOK_KEY) { bookingCounts = {}; return JSON.stringify(Array.isArray(value) ? value : []); }
+    return JSON.stringify(value);
+  }
+  function parseSafe(t) { try { return JSON.parse(t); } catch (e) { return { __withpt_raw: String(t) }; } }
+
   function applyRows(rows, quiet) {
     var changed = [];
     (rows || []).forEach(function (r) {
       if (!r || !KEYMAP[r.key]) return;
-      var text = toText(r.value);
+      var text = toLocal(r.key, r.value);
       var prev = store[r.key];
       store[r.key] = text; meta[r.key] = r.updated_at; hasRow[r.key] = 1;
       if (prev !== text) { writeLocal(r.key, text); changed.push(r.key); }
@@ -2318,37 +2369,7 @@ window.WITHPT_CLOUD = {
     return changed;
   }
 
-  function preloadSync() {
-    try {
-      var xhr = new XMLHttpRequest();
-      xhr.open('GET', epRows(), false);
-      var h0 = hdr();
-      for (var hk in h0) xhr.setRequestHeader(hk, h0[hk]);
-      xhr.send(null);
-      if (xhr.status >= 200 && xhr.status < 300) {
-        var rows = JSON.parse(xhr.responseText || '[]');
-        rows.forEach(function (r) {
-          if (!KEYMAP[r.key]) return;
-          var text = toText(r.value);
-          store[r.key] = text; meta[r.key] = r.updated_at; hasRow[r.key] = 1;
-          writeLocal(r.key, text);
-        });
-        rowCount = Object.keys(hasRow).length;
-        ready = true;
-        setStatus('ok', '클라우드 연결됨 · ' + rowCount + '항목');
-      } else {
-        setStatus('error', 'HTTP ' + xhr.status);
-      }
-    } catch (e) {
-      setStatus('off', '오프라인 · 이 기기 데이터로 동작');
-    }
-  }
-
-  if (MODE === 'direct') {
-    preloadSync();
-  }
-
-  // ── 2) localStorage 읽기/쓰기 가로 채기 ──────────────────────────
+  // ── localStorage 읽기/쓰기 가로 채기 ─────────────────────────────
   proto.getItem = function (k) {
     if (this === ls && KEYMAP[k] && ready) {
       return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null;
@@ -2370,46 +2391,35 @@ window.WITHPT_CLOUD = {
     if (started && ready) queueDelete(k); else dirtyKeys[k] = 1;
   };
 
-  // ── 3) 쓰기 큐 (디바운스 후 upsert / delete) ───────────────────────
-  var pending = {}, pushTimer = null, retryTimer = null;
+  // ── 쓰기 큐 ───────────────────────────────────────────────────────
   function queuePush(k) { pending[k] = 'upsert'; clearTimeout(pushTimer); pushTimer = setTimeout(flush, 400); }
   function queueDelete(k) { pending[k] = 'delete'; clearTimeout(pushTimer); pushTimer = setTimeout(flush, 400); }
 
   function flush() {
-    if (!ready) return;
+    if (!ready || !auth) return;
     var keys = Object.keys(pending);
     if (!keys.length) return;
     var jobs = keys.map(function (k) { return { k: k, op: pending[k] }; });
     pending = {};
-
-    var upsertRows = jobs.filter(function (j) { return j.op !== 'delete' && store[j.k] !== undefined; })
-      .map(function (j) { return { key: j.k, value: parseSafe(store[j.k]), updated_by: deviceId }; });
-    var deleteKeys = jobs.filter(function (j) { return j.op === 'delete'; }).map(function (j) { return j.k; });
     var failed = [];
     var tasks = [];
 
+    var upsertRows = jobs.filter(function (j) { return j.op !== 'delete' && store[j.k] !== undefined; })
+      .map(function (j) { return { key: j.k, value: parseSafe(store[j.k]), updated_by: deviceId }; });
     if (upsertRows.length) {
-      tasks.push(fetch(epUpsert(), {
-        method: 'POST',
-        headers: hdr({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }),
-        body: JSON.stringify(MODE === 'backend' ? { rows: upsertRows } : upsertRows),
-        keepalive: true
-      }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (out) {
-        var rows = (out && out.rows) ? out.rows : out;
-        (rows || []).forEach(function (r) { if (r && r.key) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; } });
-        setStatus('ok', '저장 완료 · ' + upsertRows.length + '항목');
+      tasks.push(apiPost('/action', { action: 'upsert-rows', rows: upsertRows }).then(function (out) {
+        (out && out.rows ? out.rows : []).forEach(function (r) { if (r && r.key) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; } });
+        if (out && out.rejected && out.rejected.length) setStatus('error', '저장 거부 · ' + out.rejected.join(','));
+        else setStatus('ok', '저장 완료 · ' + upsertRows.length + '항목');
       }).catch(function (e) {
         failed = failed.concat(upsertRows.map(function (u) { return u.key; }));
         throw e;
       }));
     }
-    deleteKeys.forEach(function (k) {
-      tasks.push(fetch(epDelete(k), { method: 'DELETE', headers: hdr() })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); delete hasRow[k]; delete meta[k]; })
-        .catch(function (e) { throw e; }));
+    jobs.filter(function (j) { return j.op === 'delete'; }).forEach(function (j) {
+      tasks.push(apiPost('/action', { action: 'delete-row', key: j.k }).then(function () {
+        delete hasRow[j.k]; delete meta[j.k];
+      }).catch(function (e) { throw e; }));
     });
     if (!tasks.length) return;
 
@@ -2421,7 +2431,7 @@ window.WITHPT_CLOUD = {
     });
   }
 
-  // ── 4) 다른 기기 변경 반영 (Realtime + 5초 폴링) ──────────────────
+  // ── 다른 기기 변경 반영 (5초 폴링 — Realtime 은 꺼져 있다) ────────
   var applyKeys = {}, applyTimer = null;
   function scheduleApply(k) {
     applyKeys[k] = 1;
@@ -2430,64 +2440,69 @@ window.WITHPT_CLOUD = {
       var keys = Object.keys(applyKeys); applyKeys = {};
       if (typeof window.__withptApplyRemote === 'function') {
         try { window.__withptApplyRemote(keys); }
-        catch (e) { try { console.warn('[withpt-cloud] 화면 반영 실패', e); } catch (e2) {} }
+        catch (e) { try { console.warn('[withpt-api] 화면 반영 실패', e); } catch (e2) {} }
       }
     }, 250);
   }
 
-  function applyRow(row) {
-    if (!row || !row.key || !KEYMAP[row.key]) return;
-    if (row.updated_by === deviceId) { meta[row.key] = row.updated_at; return; }
-    var text = toText(row.value);
-    meta[row.key] = row.updated_at; hasRow[row.key] = 1;
-    if (store[row.key] === text) return;
-    store[row.key] = text;
-    writeLocal(row.key, text);
-    scheduleApply(row.key);
-  }
-
-  var sbClient = null;
-  function startRealtime() {
-    if (MODE !== 'direct' || !window.supabase || !window.supabase.createClient) { setStatus('ok', '자동 동기화(5초)'); return; }
-    try {
-      sbClient = window.supabase.createClient(CFG.url, CFG.key);
-      sbClient.channel('withpt_store_sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'withpt_store' }, function (p) {
-          if (p && p.new) applyRow(p.new);
-        })
-        .subscribe(function (st) {
-          if (st === 'SUBSCRIBED') setStatus('live', '실시간 연결됨');
-          else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setStatus('error', '실시간 끊김 · 5초 동기화로 동작');
-        });
-    } catch (e) { setStatus('ok', '자동 동기화(5초)'); }
-  }
-
   function poll() {
-    if (!ready || document.visibilityState !== 'visible') return;
-    getJSON(epMeta()).then(function (rows) {
+    if (!ready || !auth || document.visibilityState !== 'visible') return;
+    apiGet('/state?meta=1').then(function (out) {
       var targets = [];
-      (rows || []).forEach(function (r) {
+      (out && out.meta ? out.meta : []).forEach(function (r) {
         if (!KEYMAP[r.key] || r.updated_by === deviceId) return;
         if (hasRow[r.key] && meta[r.key] === r.updated_at) return;
         targets.push(r.key);
       });
       if (!targets.length) return;
-      return getJSON(epRows(targets)).then(function (full) { (full || []).forEach(applyRow); });
+      return apiGet('/state?keys=' + targets.map(encodeURIComponent).join(',')).then(function (full) {
+        applyRows(full && full.rows ? full.rows : [], false);
+      });
     }).catch(function () {});
   }
   setInterval(poll, 5000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') poll(); });
 
-  // ── 5) 앱 초기화가 끝난 뒤 호출: 최초 시드 + 실시간 시작 ────────────
+  // ── 서버에서 전체 상태 읽기 ───────────────────────────────────────
+  // 응답이 커서 한 번에 못 받으면(중계 서버 192KB 제한 등) 키별로 나눠 받는다
+  function loadEachKey() {
+    return Promise.all(KEYS.map(function (k) {
+      return apiGet('/state?keys=' + encodeURIComponent(k))
+        .then(function (out) { return (out && out.rows) || []; })
+        .catch(function () { return []; });
+    })).then(function (lists) { return lists.reduce(function (a, b) { return a.concat(b); }, []); });
+  }
+
+  function loadState() {
+    setStatus('connecting', '서버에서 데이터 받는 중…');
+    return apiGet('/state').catch(function () { return loadEachKey(); }).then(function (out) {
+      var rows = (out && out.rows) || [];
+      if (auth && auth.role === 'member') {
+        // 회원 화면에는 본인 데이터만 오므로, 이전 세션의 잔재를 먼저 지운다.
+        KEYS.forEach(function (k) { delete store[k]; delete meta[k]; delete hasRow[k]; dropLocal(k); });
+        bookingCounts = {};
+      }
+      ready = true;
+      applyRows(rows, true);
+      var all = KEYS.slice();
+      if (typeof window.__withptApplyRemote === 'function') {
+        try { window.__withptApplyRemote(all); } catch (e) {}
+      }
+      setStatus('ok', (auth && auth.role === 'member' ? '내 정보 연결됨' : '관리자 연결됨') + ' · ' + rowCount + '항목');
+      return rows;
+    });
+  }
+
+  // ── 앱 초기화가 끝난 뒤 호출 ──────────────────────────────────────
   function doStart(opts) {
     var touched = Object.keys(dirtyKeys);
     dirtyKeys = {};
     var snapshot = opts.snapshot || {};
     var toUpload = {};
+    var isAdmin = auth && (auth.role === 'admin' || auth.role === 'trainer');
 
     if (rowCount === 0) {
-      if (opts.allowSeed) {
-        // 이 기기에 실제 데이터가 있는 상태 → 클라우드 최초 업로드
+      if (opts.allowSeed && isAdmin && auth.role === 'admin') {
         Object.keys(snapshot).forEach(function (k) { if (KEYMAP[k] && snapshot[k] != null) toUpload[k] = 1; });
         touched.forEach(function (k) { toUpload[k] = 1; });
         setStatus('ok', '클라우드 최초 업로드 중…');
@@ -2495,11 +2510,10 @@ window.WITHPT_CLOUD = {
         setStatus('ok', '클라우드 비어 있음 · 변경하면 자동 저장');
       }
     } else {
-      // 클라우드에 이미 데이터가 있음 → 실제 데이터가 있는 기기만 빈 키를 채운다(덮어쓰지 않음)
-      if (opts.allowSeed) {
+      if (opts.allowSeed && isAdmin && auth.role === 'admin') {
         Object.keys(snapshot).forEach(function (k) { if (KEYMAP[k] && snapshot[k] != null && !hasRow[k]) toUpload[k] = 1; });
       }
-      setStatus('ok', '클라우드 연결됨 · ' + rowCount + '항목');
+      setStatus('ok', '연결됨 · ' + rowCount + '항목');
     }
     Object.keys(toUpload).forEach(function (k) {
       var v = snapshot[k] != null ? String(snapshot[k]) : store[k];
@@ -2509,54 +2523,89 @@ window.WITHPT_CLOUD = {
       pending[k] = 'upsert';
     });
     if (Object.keys(pending).length) flush();
-    startRealtime();
     poll();
-  }
-
-  // 응답이 커서 한 번에 못 받으면 키별로 나눠 받는다(중계 서버 응답 크기 제한 대비)
-  function loadEachKey() {
-    return Promise.all(KEYS.map(function (k) {
-      return getJSON(epRows([k])).catch(function () { return []; });
-    })).then(function (lists) {
-      return lists.reduce(function (a, b) { return a.concat(b || []); }, []);
-    });
   }
 
   function start(opts) {
     opts = opts || {};
     started = true;
+    auth = readAuth();
+    if (!auth) { setStatus('off', '로그인 필요'); return; }
     if (ready) { doStart(opts); return; }
+    loadState().then(function () { doStart(opts); }).catch(function (e) {
+      setStatus('error', '서버 연결 실패 · ' + (e && e.message ? e.message : e));
+    });
+  }
 
-    if (MODE === 'backend') {
-      setStatus('connecting', '클라우드에서 데이터 받는 중…');
-      getJSON(epRows()).catch(function () { return loadEachKey(); }).then(function (rows) {
-        ready = true;
-        applyRows(rows, true);
-        // 처음 받아온 값은 화면에도 반영
-        if (Object.keys(store).length) {
-          var all = Object.keys(store);
-          if (typeof window.__withptApplyRemote === 'function') {
-            try { window.__withptApplyRemote(all); } catch (e) {}
-          }
-        }
-        doStart(opts);
-      }).catch(function (e) {
-        setStatus('off', '클라우드 연결 실패 · 이 기기 데이터로 동작');
-        startRealtime();
-      });
-      return;
-    }
-    setStatus('off', '오프라인 · 이 기기 데이터로 동작(변경은 이 기기에만 저장)');
+  // ── 로그인 / 로그아웃 ─────────────────────────────────────────────
+  function postLogin(path, body) {
+    return fetch(API + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j || {} }; });
+    }).catch(function (e) { return { status: 0, body: { error: '연결 실패: ' + e.message } }; });
+  }
+
+  function afterLogin(result, role, extra) {
+    clearDataKeys();
+    auth = { role: role === 'member' ? 'member' : result.role, token: result.token, memberId: result.memberId || null, name: result.name || '', exp: result.exp };
+    if (role !== 'member') auth.role = result.role; // admin | trainer
+    saveAuth(auth);
+    started = true;
+    return loadState().then(function () {
+      if (typeof window.__withptAfterLogin === 'function') { try { window.__withptAfterLogin(); } catch (e) {} }
+      return Object.assign({ ok: true, role: auth.role, name: auth.name, memberId: auth.memberId, rows: rowCount }, extra || {});
+    }).catch(function (e) {
+      return { ok: false, error: (e && e.message) || '데이터를 불러오지 못했어요' };
+    });
+  }
+
+  function loginMember(name, phone, pin) {
+    return postLogin('/login-member', { name: name, phone: phone, pin: pin }).then(function (res) {
+      if (res.status !== 200 || !res.body.ok) return { ok: false, status: res.status, error: res.body.error || '로그인하지 못했어요' };
+      return afterLogin(res.body, 'member');
+    });
+  }
+
+  function loginAdmin(pin) {
+    return postLogin('/login-admin', { pin: pin }).then(function (res) {
+      if (res.status !== 200 || !res.body.ok) return { ok: false, status: res.status, error: res.body.error || 'PIN이 맞지 않습니다' };
+      var role = res.body.role === 'trainer' ? 'trainer' : 'admin';
+      return afterLogin(res.body, role);
+    });
+  }
+
+  function logout() {
+    clearAuth();
+    clearDataKeys();
+    started = false;
+  }
+
+  function changePin(pin) {
+    if (!auth || auth.role !== 'member') return Promise.resolve({ ok: false, error: '회원 로그인 상태에서만 바꿀 수 있어요' });
+    return apiPost('/action', { action: 'change-pin', pin: pin }).then(function (out) {
+      return { ok: !!(out && out.ok), error: out && out.error };
+    }).catch(function (e) { return { ok: false, error: e.message }; });
   }
 
   window.WithptCloud = {
     enabled: true,
     mode: MODE,
+    api: API,
     deviceId: deviceId,
     start: start,
     refresh: poll,
     status: window.WithptCloudStatus,
-    keys: KEYS.slice()
+    keys: KEYS.slice(),
+    auth: function () { return auth; },
+    bookingCounts: function () { return bookingCounts; },
+    loginMember: loginMember,
+    loginAdmin: loginAdmin,
+    logout: logout,
+    changePin: changePin,
+    reload: loadState
   };
 })();
 </script>
@@ -2975,15 +3024,24 @@ window.WITHPT_CLOUD = {
       renderClasses();
     }
   }
+  function isAdminSession() {
+    const a = window.WithptCloud && window.WithptCloud.auth ? window.WithptCloud.auth() : null;
+    return !!a && (a.role === 'admin' || a.role === 'trainer');
+  }
+  function requestAdminMode() {
+    if (isAdminSession()) { setMode('admin'); adminExitBtn.style.display = 'block'; return; }
+    pinGate.classList.add('open');
+    document.getElementById('pin-err').textContent = '';
+    setTimeout(() => document.getElementById('pin-input').focus(), 120);
+  }
   modeMemberBtn.addEventListener('click', () => setMode('member'));
-  modeAdminBtn.addEventListener('click', () => setMode('admin'));
+  modeAdminBtn.addEventListener('click', requestAdminMode);
 
   // ===== 회원용 / 관리자용 화면 분리 =====
   //  · 외부 웹(github.io) 배포본: 회원 화면만 노출, 관리자 진입은 ?admin + PIN
   //  · 피클 미니앱 내부(대표님 전용): 기존처럼 상단 전환 스위치 유지
   const IS_WEB_DEPLOY = location.hostname.indexOf('github.io') !== -1;
-  // PIN을 바꾸려면 새 4자리를 base64로 바꿔 아래 문자열에 넣으면 됩니다. (기본 7391 → NzM5MQ==)
-  const ADMIN_PIN = atob('NzM5MQ==');
+  // 관리자 PIN은 서버(Edge Function)가 검증한다. 화면에는 어떤 PIN도 두지 않는다.
   const pinGate = document.getElementById('pin-gate');
   const adminExitBtn = document.getElementById('admin-exit-btn');
 
@@ -3009,11 +3067,43 @@ window.WITHPT_CLOUD = {
   }
 
   function tryPin() {
-    const v = document.getElementById('pin-input').value.trim();
-    if (v === ADMIN_PIN) { unlockAdmin(); return; }
-    document.getElementById('pin-err').textContent = 'PIN이 맞지 않아요. 다시 확인해 주세요.';
-    document.getElementById('pin-input').value = '';
-    document.getElementById('pin-input').focus();
+    const input = document.getElementById('pin-input');
+    const errEl = document.getElementById('pin-err');
+    const btn = document.getElementById('pin-submit');
+    const v = input.value.trim();
+    if (!/^[0-9]{4,8}$/.test(v)) { errEl.textContent = 'PIN을 입력해 주세요.'; return; }
+    if (!window.WithptCloud || !window.WithptCloud.loginAdmin) {
+      errEl.textContent = '관리자 로그인 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
+      return;
+    }
+    errEl.textContent = '확인 중…';
+    btn.disabled = true;
+    window.WithptCloud.loginAdmin(v).then(res => {
+      btn.disabled = false;
+      if (!res.ok) {
+        errEl.textContent = res.status === 429 ? '시도가 너무 많아요. 잠시 후 다시 시도해 주세요.' : (res.error || 'PIN이 맞지 않아요. 다시 확인해 주세요.');
+        input.value = '';
+        input.focus();
+        return;
+      }
+      document.body.classList.toggle('role-trainer', res.role === 'trainer');
+      const titleEl = document.getElementById('admin-role-title');
+      if (titleEl) titleEl.textContent = res.role === 'trainer'
+        ? `🏋️ ${res.name || '트레이너'} · 조회·출석 권한`
+        : '👑 박주용 대표 · 전체 권한';
+      unlockAdmin();
+      toast(res.role === 'trainer' ? '🏋️ 트레이너 모드로 들어왔어요' : '👑 관리자 모드로 들어왔어요');
+    }).catch(() => {
+      btn.disabled = false;
+      errEl.textContent = '연결이 불안정해 로그인하지 못했어요.';
+    });
+  }
+
+  function resetLoginForm() {
+    ['login-name', 'login-phone', 'login-pin', 'pin-input'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
   }
 
   document.getElementById('pin-submit').addEventListener('click', tryPin);
@@ -3932,17 +4022,35 @@ window.WITHPT_CLOUD = {
               <textarea id="ed-memo" rows="2" placeholder="예: 허리 디스크 주의, 저녁 8시 타임 선호">${escHtml(m.memo || '')}</textarea>
             </label>
           </div>
+          <div class="form-row" style="grid-template-columns:1fr;">
+            <label class="fld">
+              회원 비밀번호
+              <input type="text" id="ed-pin" inputmode="numeric" maxlength="8" autocomplete="off" value="${escHtml(m.memberPin || '')}" placeholder="미설정 · 휴대폰 번호 뒤 4자리로 로그인" />
+            </label>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:4px;">
+            <button class="mini-act-btn" id="ed-pin-reset" style="flex:1;justify-content:center;">🔁 휴대폰 뒤 4자리로 초기화</button>
+          </div>
           <button class="btn btn-book" id="ed-info-apply" style="width:100%;margin-top:10px;">회원 정보 저장</button>
         `;
+        document.getElementById('ed-pin-reset').addEventListener('click', () => {
+          document.getElementById('ed-pin').value = '';
+          document.getElementById('ed-pin').placeholder = '저장하면 휴대폰 번호 뒤 4자리로 초기화됩니다';
+          toast('저장하면 회원 비밀번호가 휴대폰 번호 뒤 4자리로 초기화돼요');
+        });
         document.getElementById('ed-info-apply').addEventListener('click', () => {
           const newName = document.getElementById('ed-name').value.trim();
           if (!newName) { toast('회원 성함을 입력해 주세요'); return; }
+          const newPin = onlyDigits(document.getElementById('ed-pin').value).trim();
+          if (newPin && newPin.length < 4) { toast('회원 비밀번호는 숫자 4자리 이상으로 정해 주세요'); return; }
           m.name = newName;
           m.phone = document.getElementById('ed-phone').value.trim() || m.phone;
           m.gender = document.getElementById('ed-gender').value;
           m.birth = document.getElementById('ed-birth').value;
           m.address = document.getElementById('ed-address').value.trim();
           m.memo = document.getElementById('ed-memo').value.trim();
+          if (newPin) { m.memberPin = newPin; m.memberPinSetAt = new Date().toISOString(); }
+          else { delete m.memberPin; delete m.memberPinSetAt; }
           localStorage.setItem(MEM_KEY, JSON.stringify(members));
           ed.style.display = 'none';
           renderMembers();
@@ -4052,10 +4160,12 @@ window.WITHPT_CLOUD = {
     const prodId = document.getElementById('mem-prod-select').value;
     const pay = document.getElementById('mem-pay').value;
     const prod = products.find(p => p.id === prodId) || products[0];
+    const memberPin = onlyDigits(document.getElementById('mem-pin').value).trim();
     if (!name) { toast('회원 성함을 입력해 주세요'); return; }
     if (!prod) { toast('먼저 상품을 등록해 주세요'); return; }
+    if (memberPin && memberPin.length < 4) { toast('회원 비밀번호는 숫자 4자리 이상으로 정해 주세요'); return; }
 
-    members.unshift({
+    const newMember = {
       id: 'm' + Date.now(),
       name,
       phone,
@@ -4068,7 +4178,9 @@ window.WITHPT_CLOUD = {
       total: prod.count,
       expire: addDaysStr(prod.days),
       pay
-    });
+    };
+    if (memberPin) { newMember.memberPin = memberPin; newMember.memberPinSetAt = new Date().toISOString(); }
+    members.unshift(newMember);
     localStorage.setItem(MEM_KEY, JSON.stringify(members));
     document.getElementById('mem-name').value = '';
     document.getElementById('mem-phone').value = '';
@@ -4076,21 +4188,17 @@ window.WITHPT_CLOUD = {
     document.getElementById('mem-birth').value = '';
     document.getElementById('mem-address').value = '';
     document.getElementById('mem-memo').value = '';
+    document.getElementById('mem-pin').value = '';
     renderMembers();
-    toast(`✅ ${name} 님 등록 완료! (${prod.name})`);
+    toast(`✅ ${name} 님 등록 완료! (${prod.name}) · 초기 비밀번호 ${memberPin || '휴대폰 뒤 4자리'}`);
   });
 
   // ===== 회원 로그인 게이트 동작 =====
   function renderLoginHint() {
     const hint = document.getElementById('login-hint');
     if (!hint) return;
-    const demo = members.find(m => m.id === 'm1') || members[0];
-    if (demo) {
-      hint.innerHTML = `테스트 계정: <b>${escHtml(demo.name)}</b> / <b>${escHtml(demo.phone)}</b><br>`
-        + `관리자 ‘👥 회원’ 탭에서 새 회원을 등록하면 바로 로그인할 수 있어요.`;
-    } else {
-      hint.textContent = '위드PT에 등록된 회원만 입장할 수 있어요. 등록 문의는 센터 코치에게 말씀해 주세요.';
-    }
+    hint.innerHTML = '위드PT에 등록된 회원만 입장할 수 있어요.<br>'
+      + '비밀번호를 잊으셨다면 센터 코치에게 말씀해 주세요. (초기 비밀번호: 휴대폰 번호 뒤 4자리)';
   }
 
   function renderMyProfile() {
@@ -4138,7 +4246,8 @@ window.WITHPT_CLOUD = {
   }
 
   function applyMemberSession() {
-    const m = currentMember();
+    const cloudAuth = (window.WithptCloud && window.WithptCloud.auth) ? window.WithptCloud.auth() : null;
+    const m = (cloudAuth && cloudAuth.role === 'member') ? currentMember() : null;
     const loginEl = document.getElementById('member-login');
     const sessionEl = document.getElementById('member-session');
     const nameEl = document.getElementById('session-name');
@@ -4172,24 +4281,47 @@ window.WITHPT_CLOUD = {
   function tryMemberLogin() {
     const nameEl = document.getElementById('login-name');
     const phoneEl = document.getElementById('login-phone');
+    const pinEl = document.getElementById('login-pin');
     const errEl = document.getElementById('login-err');
+    const btn = document.getElementById('login-btn');
     const name = nameEl.value.trim();
     const phone = phoneEl.value.trim();
+    const pin = pinEl ? pinEl.value.trim() : '';
     if (!name) { errEl.textContent = '이름을 입력해 주세요.'; nameEl.focus(); return; }
     if (onlyDigits(phone).length < 4) { errEl.textContent = '휴대폰 번호를 입력해 주세요.'; phoneEl.focus(); return; }
-    const found = findMemberForLogin(name, phone);
-    if (!found) {
-      errEl.textContent = '등록된 회원 정보를 찾을 수 없습니다. 위드PT 센터에 등록 여부를 확인해 주세요.';
+    if (onlyDigits(pin).length < 4) {
+      errEl.textContent = '비밀번호 4자리를 입력해 주세요. (처음에는 휴대폰 번호 뒤 4자리)';
+      if (pinEl) pinEl.focus();
       return;
     }
-    try { localStorage.setItem(LOGIN_KEY, found.id); } catch (e) {}
-    errEl.textContent = '';
-    nameEl.value = '';
-    phoneEl.value = '';
-    applyMemberSession();
-    renderClasses();
-    toast(`👋 ${found.name} 님, 어서오세요!`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!window.WithptCloud || !window.WithptCloud.loginMember) {
+      errEl.textContent = '로그인 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
+      return;
+    }
+    errEl.textContent = '확인 중…';
+    btn.disabled = true;
+    window.WithptCloud.loginMember(name, phone, pin).then(res => {
+      btn.disabled = false;
+      if (!res.ok) {
+        errEl.textContent = res.status === 429
+          ? '로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.'
+          : (res.error || '이름·휴대폰 번호 또는 비밀번호가 맞지 않습니다.');
+        if (pinEl) { pinEl.value = ''; pinEl.focus(); }
+        return;
+      }
+      try { localStorage.setItem(LOGIN_KEY, res.memberId); } catch (e) {}
+      errEl.textContent = '';
+      nameEl.value = '';
+      phoneEl.value = '';
+      if (pinEl) pinEl.value = '';
+      applyMemberSession();
+      renderClasses();
+      toast(`👋 ${res.name || name} 님, 어서오세요!`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }).catch(() => {
+      btn.disabled = false;
+      errEl.textContent = '연결이 불안정해 로그인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    });
   }
 
   document.getElementById('login-btn').addEventListener('click', tryMemberLogin);
@@ -4197,14 +4329,58 @@ window.WITHPT_CLOUD = {
     if (e.key === 'Enter') document.getElementById('login-phone').focus();
   });
   document.getElementById('login-phone').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('login-pin').focus();
+  });
+  document.getElementById('login-pin').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') tryMemberLogin();
   });
+
+  // ===== 회원: 비밀번호 변경 =====
+  (function () {
+    const openBtn = document.getElementById('my-pin-open');
+    const box = document.getElementById('my-pin-box');
+    const saveBtn = document.getElementById('my-pin-save');
+    const cancelBtn = document.getElementById('my-pin-cancel');
+    const errEl = document.getElementById('my-pin-err');
+    if (!openBtn || !box) return;
+    openBtn.addEventListener('click', () => {
+      const showing = box.style.display === 'block';
+      box.style.display = showing ? 'none' : 'block';
+      document.getElementById('my-pin-new').value = '';
+      document.getElementById('my-pin-new2').value = '';
+      errEl.textContent = '';
+      if (!showing) document.getElementById('my-pin-new').focus();
+    });
+    cancelBtn.addEventListener('click', () => { box.style.display = 'none'; errEl.textContent = ''; });
+    saveBtn.addEventListener('click', () => {
+      const a = onlyDigits(document.getElementById('my-pin-new').value);
+      const b = onlyDigits(document.getElementById('my-pin-new2').value);
+      errEl.style.color = '#fda4af';
+      if (a.length < 4 || a.length > 8) { errEl.textContent = '숫자 4~8자리로 정해 주세요.'; return; }
+      if (a !== b) { errEl.textContent = '두 번 입력한 비밀번호가 달라요.'; return; }
+      if (!window.WithptCloud || !window.WithptCloud.changePin) { errEl.textContent = '연결할 수 없어요. 잠시 후 다시 시도해 주세요.'; return; }
+      saveBtn.disabled = true;
+      window.WithptCloud.changePin(a).then(res => {
+        saveBtn.disabled = false;
+        if (!res.ok) { errEl.textContent = res.error || '비밀번호를 바꾸지 못했어요.'; return; }
+        errEl.style.color = '#4ade80';
+        errEl.textContent = '✅ 비밀번호가 바뀌었어요. 다음 로그인부터 새 비밀번호를 써 주세요.';
+        document.getElementById('my-pin-new').value = '';
+        document.getElementById('my-pin-new2').value = '';
+        toast('🔑 비밀번호 변경 완료');
+      });
+    });
+  })();
   document.getElementById('logout-btn').addEventListener('click', () => {
     const m = currentMember();
+    const name = m ? m.name : '';
+    if (window.WithptCloud && window.WithptCloud.logout) window.WithptCloud.logout();
     try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
     applyMemberSession();
-    toast(m ? `${m.name} 님 로그아웃되었습니다` : '로그아웃되었습니다');
+    resetLoginForm();
+    if (name) toast(`${name} 님 로그아웃되었습니다`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => { try { location.reload(); } catch (e) {} }, 500);
   });
 
   // Lockers Management (Dynamic count)
@@ -4922,6 +5098,7 @@ window.WITHPT_CLOUD = {
     const curDay = days.find(x => x.id === selectedDay) || days[0];
     const targetWeek = getWeekKey(curDay.id);
     const weekCount = bookedIds.filter(bid => getWeekKey(bid.slice(0, 10)) === targetWeek).length;
+    const bookedCounts = (window.WithptCloud && window.WithptCloud.bookingCounts) ? (window.WithptCloud.bookingCounts() || {}) : {};
 
     renderMemberNotices();
     const kimMem = currentMember()
@@ -4968,8 +5145,9 @@ window.WITHPT_CLOUD = {
     list.innerHTML = noticeHtml + sorted.map(slot => {
       const id = `${selectedDay}-${slot.h.replace(':', '')}`;
       const isBooked = bookedIds.includes(id);
-      const count = Math.min(slot.max, slot.base + (isBooked && slot.base < slot.max ? 1 : 0));
-      const isFull = !isBooked && slot.base >= slot.max;
+      const bookedN = Number(bookedCounts[id] || 0);
+      const count = Math.min(slot.max, slot.base + bookedN);
+      const isFull = !isBooked && count >= slot.max;
       const capClass = isFull ? 'full' : (slot.max - count <= 1 ? 'low' : '');
 
       const hrsLeft = getHoursUntilClass(curDay.offset, slot.h);
@@ -6466,13 +6644,15 @@ window.WITHPT_CLOUD = {
     if (touched[DIET_KEY]) { diets = read(DIET_KEY, defaultDiets); renderDietHistory(); }
   };
 
-  // 최초 시드 + 실시간 동기화 시작 (이 기기에 실제 데이터가 있으면 클라우드로 1회 업로드)
-  if (window.WithptCloud && window.WithptCloud.enabled) {
-    let looksRealData = false;
-    try {
-      looksRealData = JSON.stringify(members) !== JSON.stringify(defaultMembers)
-        || JSON.stringify(products) !== JSON.stringify(defaultProducts);
-    } catch (e) { looksRealData = false; }
+  // 최초 시드 + 동기화 시작 (이 기기에 실제 데이터가 있으면 관리자 로그인 후 1회 업로드)
+  let looksRealData = false;
+  try {
+    looksRealData = JSON.stringify(members) !== JSON.stringify(defaultMembers)
+      || JSON.stringify(products) !== JSON.stringify(defaultProducts);
+  } catch (e) { looksRealData = false; }
+
+  function bootCloud() {
+    if (!window.WithptCloud || !window.WithptCloud.enabled) return;
     window.WithptCloud.start({
       allowSeed: looksRealData,
       snapshot: {
@@ -6492,9 +6672,33 @@ window.WITHPT_CLOUD = {
       }
     });
   }
+  // 로그인에 성공하면 그 세션으로 데이터를 읽고(관리자면 최초 시드까지) 다시 시작한다
+  window.__withptAfterLogin = bootCloud;
+  bootCloud();
 
-  // ===== 초기 실행: 회원 로그인 세션 복원 (등록된 회원만 회원 화면 표시) =====
+  // ===== 초기 실행: 저장된 세션 복원 =====
+  //  · 관리자/트레이너 토큰이 남아 있으면 관리자 화면으로, 회원은 회원 화면으로
+  (function restoreSession() {
+    const a = window.WithptCloud && window.WithptCloud.auth ? window.WithptCloud.auth() : null;
+    if (a && (a.role === 'admin' || a.role === 'trainer')) {
+      document.body.classList.toggle('role-trainer', a.role === 'trainer');
+      const titleEl = document.getElementById('admin-role-title');
+      if (titleEl && a.role === 'trainer') titleEl.textContent = `🏋️ ${a.name || '트레이너'} · 조회·출석 권한`;
+      setMode('admin');
+      adminExitBtn.style.display = 'block';
+    }
+  })();
   applyMemberSession();
+
+  // 세션이 만료되면 로그인 화면으로 돌려보낸다
+  window.__withptAuthLost = function () {
+    try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+    document.body.classList.remove('role-trainer');
+    setMode('member');
+    adminExitBtn.style.display = 'none';
+    applyMemberSession();
+    toast('세션이 만료되었어요. 다시 로그인해 주세요.');
+  };
 })();
 </script>
 </body>
