@@ -2325,9 +2325,24 @@
   const NOTICE_KEY = 'withpt_demo_notices';
 
   let memberNotices = JSON.parse(localStorage.getItem(NOTICE_KEY) || '[]');
+  const WD_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  function fmtNoticeTime(d) {
+    if (!d || isNaN(d.getTime())) d = new Date();
+    return `${d.getMonth() + 1}/${d.getDate()}(${WD_KR[d.getDay()]}) ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  // 날짜가 비어 있거나 예전 형식(예: "12.03 11:00")인 저장 항목도 "12/3(목) 11:00" 형태로 보정
+  function normalizeNoticeTime(n) {
+    const d = n.id ? new Date(Number(n.id)) : null;
+    if (!n.time || /^\d{2}\.\d{2} \d{2}:\d{2}$/.test(n.time)) {
+      n.time = fmtNoticeTime(d && !isNaN(d.getTime()) ? d : new Date());
+    }
+    return n;
+  }
+  memberNotices.forEach(normalizeNoticeTime);
+  if (memberNotices.length) localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices));
   function pushMemberNotice(memberName, msg) {
     const d = new Date();
-    const tm = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const tm = fmtNoticeTime(d);
     memberNotices.unshift({ id: Date.now(), member: memberName, msg, time: tm, read: false });
     localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices));
     renderMemberNotices();
@@ -2354,9 +2369,9 @@
       } else {
         listEl.innerHTML = myNotices.map(n => `
           <div style="background:${n.read ? 'var(--surface)' : 'rgba(56,189,248,0.1)'};border:1px solid ${n.read ? 'var(--border)' : 'rgba(56,189,248,0.4)'};border-radius:12px;padding:10px 12px;margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <span style="font-size:10.5px;font-weight:700;color:${n.read ? '#94a3b8' : '#38bdf8'};">${n.read ? '읽음' : '● 새 알림'}</span>
-              <span style="font-size:10.5px;color:#94a3b8;">${n.time}</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
+              <span style="font-size:11px;font-weight:800;color:#7dd3fc;">📅 ${n.time}</span>
+              <span style="font-size:10.5px;font-weight:700;color:${n.read ? '#94a3b8' : '#38bdf8'};flex-shrink:0;">${n.read ? '읽음' : '● 새 알림'}</span>
             </div>
             <div style="font-size:13px;color:#f1f5f9;line-height:1.45;">${n.msg}</div>
           </div>
