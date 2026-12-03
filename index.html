@@ -385,7 +385,7 @@
   .sets-unit { font-size: 10.5px; color: var(--muted); text-align: right; }
   .set-row {
     display: grid;
-    grid-template-columns: 44px 1fr 1fr 30px;
+    grid-template-columns: 50px 1fr 1fr 30px;
     gap: 6px;
     align-items: center;
     margin-bottom: 6px;
@@ -398,8 +398,15 @@
     background: rgba(56, 189, 248, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.3);
     border-radius: 8px;
-    padding: 9px 0;
+    padding: 6px 0;
     white-space: nowrap;
+  }
+  .set-target {
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-top: 1px;
   }
   .set-row input { padding: 9px 6px; font-size: 14px; text-align: center; }
   .set-body-tag {
@@ -1856,7 +1863,7 @@
           <span class="sec-title">✍️ 운동 기록 &amp; 예전 기록 불러오기</span>
           <span style="font-size:11px;color:#38bdf8;" id="cur-log-day-badge">수요일</span>
         </div>
-        <div class="sec-note">세트마다 무게(칸수)와 횟수를 다르게 입력할 수 있어요. 종목을 고르면 직전 기록을 자동으로 불러와 증량 타이밍을 알려줘요!</div>
+        <div class="sec-note">세트마다 무게(칸수)와 횟수를 다르게 입력할 수 있어요. 종목을 고르면 직전 기록을 자동으로 불러와 증량 타이밍을 알려줘요! (위드PT 기준: 4세트 이상 · 1·2세트 15회↑ · 3·4세트 10회↑ · 같은 무게 2회 연속 성공 시 증량)</div>
 
         <div class="cat-strip" id="log-cat-strip" style="margin-top:10px;"></div>
         <div style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;" id="log-quick-chips"></div>
@@ -2205,7 +2212,7 @@
         '팔꿈치를 옆구리 쪽으로 접으며 가슴이 손 높이까지 내려갑니다.',
         '바닥을 밀어 올라오며 마지막에 견갑을 살짝 벌려 가슴을 짜줍니다.'
       ],
-      tip: '💡 <b>박주용 대표 팁</b>: 칸수가 높을수록 손이 올라가 쉬워져요. 힘들면 2~3칸부터, 12회×4세트가 편해지면 한 칸씩 낮춰 난이도를 올리세요.'
+      tip: '💡 <b>박주용 대표 팁</b>: 칸수가 높을수록 손이 올라가 쉬워져요. 힘들면 2~3칸부터, 1·2세트 15회·3·4세트 10회가 편해지면 한 칸씩 낮춰 난이도를 올리세요.'
     },
     {
       key: 'latpulldown', title: '랫풀다운', cat: '등', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
@@ -4289,39 +4296,73 @@
     return `${calcReps(l)}<span style="font-size:10px;font-weight:600;">회</span>`;
   }
 
+  // ── 위드PT 증량 판정 기준 ──
+  //  위드PT 수업 방식: 1·2세트는 15회 가능한 무게, 3·4세트는 10회 가능한 무게로 총 4세트.
+  //  → 4세트 이상 + 1·2세트 15회↑ + 3세트부터 10회↑ 를 채우면 그 무게를 '소화'한 것으로 본다.
+  //  → 같은 무게(푸쉬업은 같은 칸)로 2회 연속 소화하면 증량(난이도 상향) 타이밍. 무게 수치는 추천하지 않는다.
+  const OVERLOAD_CRIT = '1·2세트 15회↑ · 3·4세트 10회↑';
+  function targetRepsOf(setIdx) { return setIdx < 2 ? 15 : 10; }
+  function isOverloadSuccess(st) {
+    if (!Array.isArray(st) || st.length < 4) return false;
+    return st.every((s, i) => s.reps >= targetRepsOf(i));
+  }
+  // 같은 무게로 본 것인지: kg·맨몸은 가장 무거운 세트, 푸쉬업은 가장 낮은 칸(가장 어려운 세트) 기준
+  function loadKeyOf(l, m) {
+    const st = setsOf(l);
+    if (!st.length) return 0;
+    const ws = st.map(s => s.weight);
+    return m === 'steps' ? Math.min.apply(null, ws) : Math.max.apply(null, ws);
+  }
+  // 최근 기록부터 거슬러 올라가며 같은 무게로 연속 소화한 횟수
+  function successStreakOf(exLogs, m) {
+    if (!exLogs.length || !isOverloadSuccess(setsOf(exLogs[0]))) return 0;
+    const key = loadKeyOf(exLogs[0], m);
+    let n = 0;
+    for (const l of exLogs) {
+      if (!isOverloadSuccess(setsOf(l)) || loadKeyOf(l, m) !== key) break;
+      n++;
+    }
+    return n;
+  }
+
   function getOverloadRecommendation(exName) {
     const m = metricOfEx(exName);
     const exLogs = logs.filter(l => l.ex === exName);
+    const upWord = m === 'kg' ? '증량' : '난이도 상향';
+    const sameWord = m === 'kg' ? '같은 무게' : '같은 난이도';
     if (exLogs.length === 0) {
       const startTxt = m === 'kg'
-        ? '12회 × 4세트가 안정적으로 가능한 무게부터'
-        : (m === 'steps' ? '2~3칸에서 12회 × 4세트부터' : '12회 × 4세트가 편한 난이도부터');
+        ? `${OVERLOAD_CRIT}가 가능한 무게부터`
+        : (m === 'steps' ? `2~3칸에서 ${OVERLOAD_CRIT}부터` : `${OVERLOAD_CRIT}가 편한 난이도부터`);
       return {
         prev: null,
         ready: false,
+        streak: 0,
         msg: `💡 <b>${exName}</b> 첫 기록이에요! ${startTxt} 시작해 보세요.`
       };
     }
     const latest = exLogs[0];
-    const latestSets = setsOf(latest);
-    // 전 세트를 목표 횟수(12회) 이상 소화한 기록인지 — 세트마다 무게가 달라도 모두 봐준다
-    const fullSets = (l) => {
-      const st = setsOf(l);
-      return st.length >= 4 && st.every(s => s.reps >= 12);
-    };
-    const sameSuccess = exLogs.filter(l => fullSets(l) && topWeight(l) === topWeight(latest)).length;
-    const ready = sameSuccess >= 2 || (latestSets.length >= 4 && latestSets.every(s => s.reps >= 15));
+    const streak = successStreakOf(exLogs, m);
 
-    if (ready) {
+    if (streak >= 2) {
       let msg;
       if (m === 'kg') {
-        msg = `🔥 <b>증량 타이밍이에요!</b> 직전 기록(${loadText(latest)} · ${latestSets.length}세트)을 충분히 소화했으니 다음 수업 때 무게를 올려보세요.`;
+        msg = `🔥 <b>증량 타이밍이에요!</b> 같은 무게(${loadText(latest)})로 ${streak}회 연속 ${OVERLOAD_CRIT}를 채웠어요. 다음 수업 때 무게를 올려보세요.`;
       } else if (m === 'steps') {
-        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${loadText(latest)}로 ${latestSets.length}세트를 충분히 소화했어요. 다음엔 <b>한 칸 낮춰</b> 도전해 보세요. (칸이 낮을수록 어려워요)`;
+        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${loadText(latest)}로 ${streak}회 연속 ${OVERLOAD_CRIT}를 채웠어요. 다음엔 <b>한 칸 낮춰</b> 도전해 보세요. (칸이 낮을수록 어려워요)`;
       } else {
-        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${latestSets.length}세트를 충분히 소화했어요. 횟수를 15회로 올리거나 더 어려운 변형에 도전해 보세요.`;
+        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> 맨몸으로 ${streak}회 연속 ${OVERLOAD_CRIT}를 채웠어요. 더 어려운 변형에 도전해 보세요.`;
       }
-      return { prev: latest, ready: true, msg };
+      return { prev: latest, ready: true, streak, msg };
+    }
+
+    if (streak === 1) {
+      return {
+        prev: latest,
+        ready: false,
+        streak,
+        msg: `💪 <b>1/2회 성공</b> — ${loadText(latest)}로 ${OVERLOAD_CRIT}를 채웠어요. ${sameWord}로 한 번 더 채우면 ${upWord} 타이밍!`
+      };
     }
 
     const latestDesc = m === 'kg'
@@ -4330,7 +4371,8 @@
     return {
       prev: latest,
       ready: false,
-      msg: `💪 <b>안정화 구간</b>: 직전 기록(${latest.day} · ${latestDesc}) 기준, 12회×4세트 2회 성공 시 ${m === 'kg' ? '증량' : '난이도 상향'} 타이밍이 표시됩니다.`
+      streak: 0,
+      msg: `💪 <b>안정화 구간</b>: 직전 기록(${latest.day} · ${latestDesc}) 기준, 4세트 이상에서 ${OVERLOAD_CRIT}를 2회 연속 채우면 ${upWord} 타이밍이 표시됩니다.`
     };
   }
 
@@ -4354,7 +4396,7 @@
         ? `<div class="set-body-tag">맨몸</div>`
         : `<input class="set-weight" type="number" inputmode="decimal" step="${m === 'steps' ? '1' : '2.5'}" min="0" value="${wVal}" placeholder="${m === 'steps' ? '칸' : 'kg'}" aria-label="${i + 1}세트 ${m === 'steps' ? '칸수' : '무게'}" />`;
       return `<div class="set-row">
-        <div class="set-no">${i + 1}세트</div>
+        <div class="set-no">${i + 1}세트<span class="set-target" title="목표 ${targetRepsOf(i)}회">${targetRepsOf(i)}회↑</span></div>
         ${wCell}
         <input class="set-reps" type="number" inputmode="numeric" min="1" value="${rVal}" placeholder="회" aria-label="${i + 1}세트 횟수" />
         <button type="button" class="set-del" data-del-set="${i}" aria-label="${i + 1}세트 삭제">×</button>
@@ -4484,9 +4526,10 @@
     } else {
       const dflt = m === 'kg' ? 20 : 0;
       renderSetRows([
-        { weight: dflt, reps: 12 },
-        { weight: dflt, reps: 12 },
-        { weight: dflt, reps: 12 }
+        { weight: dflt, reps: 15 },
+        { weight: dflt, reps: 15 },
+        { weight: dflt, reps: 10 },
+        { weight: dflt, reps: 10 }
       ], m);
       if (!silent) toast(`'${exName}' 선택됨`);
     }
@@ -4580,7 +4623,7 @@
   document.getElementById('add-set-btn').addEventListener('click', () => {
     const m = metricOfEx(document.getElementById('log-ex').value);
     const data = readSetRows();
-    const last = data[data.length - 1] || { weight: m === 'kg' ? 20 : 0, reps: 12 };
+    const last = data[data.length - 1] || { weight: m === 'kg' ? 20 : 0, reps: 10 };
     data.push({ weight: last.weight, reps: last.reps });
     renderSetRows(data, m);
     updateFormPreview();
@@ -4614,7 +4657,9 @@
     renderLogs();
     updateFormPreview();
     renderQuickChips();
-    toast(`${selectedWk}요일 ${ex} (${setsList.length}세트${m === 'kg' ? ' · 총 볼륨 ' + calcVol(entry).toLocaleString() + 'kg' : ' · 총 ' + calcReps(entry) + '회'}) 저장 완료!`);
+    const rec = getOverloadRecommendation(ex);
+    const recTxt = rec.ready ? ' · 🔥 증량 타이밍!' : (rec.streak ? ` · 💪 ${rec.streak}/2회 성공` : '');
+    toast(`${selectedWk}요일 ${ex} (${setsList.length}세트${m === 'kg' ? ' · 총 볼륨 ' + calcVol(entry).toLocaleString() + 'kg' : ' · 총 ' + calcReps(entry) + '회'}) 저장 완료!${recTxt}`);
   });
 
   // ── 2-1. 요일별 그룹피티 루틴 (관리자 설정 + 회원 화면 렌더링) ──
