@@ -2451,9 +2451,23 @@
     const now = new Date();
     const cls = new Date();
     cls.setDate(cls.getDate() + dayOffset);
-    const [hh, mm] = timeStr.split(':').map(Number);
-    cls.setHours(hh, mm, 0, 0);
+    const [hh, mm] = String(timeStr).split(':').map(Number);
+    cls.setHours(hh || 0, mm || 0, 0, 0);
     return (cls - now) / (1000 * 60 * 60);
+  }
+
+  // 예약 id(YYYY-MM-DD-HHMM)로도 남은 시간을 계산 (클릭 시점 재검증용)
+  function getHoursLeftById(id) {
+    const sid = String(id || '');
+    const dayId = sid.slice(0, 10);
+    const t = sid.slice(11).padStart(4, '0');
+    const timeStr = `${t.slice(0, 2)}:${t.slice(2, 4)}`;
+    const day = days.find(x => x.id === dayId);
+    if (day) return getHoursUntilClass(day.offset, timeStr);
+    const cls = parseYmd(dayId);
+    const [hh, mm] = timeStr.split(':').map(Number);
+    cls.setHours(hh || 0, mm || 0, 0, 0);
+    return (cls - new Date()) / (1000 * 60 * 60);
   }
 
   function formatHoursLabel(h) {
@@ -3451,6 +3465,12 @@
 
   function renderClasses() {
     const list = document.getElementById('class-list');
+    // 수업 시작 시간이 이미 지난 예약은 정리 (예약됨·취소마감으로 남지 않게)
+    const staleBookings = bookedIds.filter(bid => getHoursLeftById(bid) <= 0);
+    if (staleBookings.length) {
+      bookedIds = bookedIds.filter(bid => !staleBookings.includes(bid));
+      localStorage.setItem(BOOK_KEY, JSON.stringify(bookedIds));
+    }
     const curDay = days.find(x => x.id === selectedDay) || days[0];
     const targetWeek = getWeekKey(curDay.id);
     const weekCount = bookedIds.filter(bid => getWeekKey(bid.slice(0, 10)) === targetWeek).length;
@@ -3498,18 +3518,21 @@
       const capClass = isFull ? 'full' : (slot.max - count <= 1 ? 'low' : '');
 
       const hrsLeft = getHoursUntilClass(curDay.offset, slot.h);
-      const resClosed = hrsLeft < policy.resHours;
-      const canClosed = hrsLeft < policy.canHours;
+      const classStarted = hrsLeft <= 0;          // 수업 시작 시간이 이미 지남
+      const resClosed = hrsLeft < policy.resHours;  // 예약 가능 시간 마감
+      const canClosed = hrsLeft < policy.canHours;  // 취소 가능 시간 마감
 
       let actionBtn = '';
-      if (isBooked) {
+      if (classStarted) {
+        actionBtn = `<button class="btn btn-disabled" disabled>예약불가</button>`;
+      } else if (isBooked) {
         actionBtn = canClosed
           ? `<button class="btn btn-disabled" disabled>취소마감</button>`
           : `<button class="btn btn-cancel" data-id="${id}">예약 취소</button>`;
       } else if (isBeyondAdvance) {
         actionBtn = `<button class="btn btn-disabled" disabled>오픈 전</button>`;
       } else if (resClosed) {
-        actionBtn = `<button class="btn btn-disabled" disabled>예약마감</button>`;
+        actionBtn = `<button class="btn btn-disabled" disabled>예약불가</button>`;
       } else if (isFull) {
         actionBtn = `<button class="btn btn-disabled" disabled>마감</button>`;
       } else {
@@ -3534,10 +3557,14 @@
     list.querySelectorAll('button[data-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.id;
-        if (bookedIds.includes(id)) {
-          bookedIds = bookedIds.filter(x => x !== id);
-          toast('수업 예약이 취소되었어요');
-        } else {
+        // 클릭 시점에 남은 시간을 다시 계산해 검증 (페이지를 열어둔 사이 마감된 경우 대비)
+        const liveHrs = getHoursLeftById(id);
+        if (!bookedIds.includes(id)) {
+          if (liveHrs <= 0 || liveHrs < policy.resHours) {
+            toast('⚠️ 예약 가능 시간이 지나 예약할 수 없어요.');
+            renderClasses();
+            return;
+          }
           if (policy.maxConcurrent > 0 && bookedIds.length >= policy.maxConcurrent) {
             toast(`⚠️ 동시 예약은 최대 ${policy.maxConcurrent}회까지만 가능해요!`);
             return;
@@ -3548,6 +3575,21 @@
           }
           bookedIds.push(id);
           toast('수업 예약 완료! 시간 맞춰 봬요 💪');
+        } else {
+          if (liveHrs <= 0) {
+            bookedIds = bookedIds.filter(x => x !== id);
+            localStorage.setItem(BOOK_KEY, JSON.stringify(bookedIds));
+            toast('⚠️ 취소 가능 시간이 지났어요.');
+            renderClasses();
+            return;
+          }
+          if (liveHrs < policy.canHours) {
+            toast('⚠️ 취소 가능 시간이 지났어요.');
+            renderClasses();
+            return;
+          }
+          bookedIds = bookedIds.filter(x => x !== id);
+          toast('수업 예약이 취소되었어요');
         }
         localStorage.setItem(BOOK_KEY, JSON.stringify(bookedIds));
         renderClasses();
@@ -3556,6 +3598,14 @@
   }
   renderDates();
   renderClasses();
+
+  // 시간이 흘러 마감된 수업이 '예약하기'로 남아 있지 않도록 주기적으로 다시 그림
+  setInterval(() => {
+    if (document.visibilityState === 'visible') renderClasses();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') renderClasses();
+  });
 
   // 2. Weekday Workout Logs + Recall Previous + Volume & Overload Coach
   const LOG_KEY = 'withpt_demo_logs_v2';
