@@ -4223,6 +4223,18 @@
     if (m) shareContractCopy(m);
   });
 
+  // 메일 앱이 안 열리는 환경(앱 내부 화면 등)에서도 사본을 받아볼 수 있게 내용을 복사해 둔다
+  document.getElementById('contract-mailto-btn').addEventListener('click', () => {
+    if (IS_WEB_DEPLOY) return; // 웹 배포에서는 기본 메일 앱이 바로 열림
+    const m = members.find(x => x.id === currentContractMemberId);
+    if (!m) return;
+    const text = buildContractText(m);
+    legacyCopy(text);
+    document.getElementById('contract-copy-text').textContent = text;
+    document.getElementById('contract-copy-fallback').style.display = 'block';
+    toast('메일 앱이 열리지 않으면 아래 계약서 내용을 길게 눌러 복사해 주세요');
+  });
+
   document.getElementById('save-contract-btn').addEventListener('click', () => {
     if (!hasSignedStroke) { toast('서명란에 서명을 해주세요!'); return; }
     const m = members.find(x => x.id === currentContractMemberId);
