@@ -1507,7 +1507,7 @@
     <div class="admin-sec" id="asec-wod">
       <div class="card" style="margin-bottom:14px;">
         <div class="sec-title" style="margin-bottom:4px;">🔥 요일별 그룹피티 루틴 설정</div>
-        <div class="sec-note">요일을 골라 그 날 회원 화면 '🏋️ 운동일지' 상단에 보일 오늘의 루틴을 직접 구성해요. 수정하면 회원 화면에 바로 반영됩니다.</div>
+        <div class="sec-note">요일을 골라 그 날 회원 화면 '🏋️ 운동일지' 상단에 보일 오늘의 루틴을 직접 구성해요. 종목별 표기(횟수·세트·코멘트)는 <b>✏️ 수정</b>으로 바꿀 수 있고, 수정하면 회원 화면에 바로 반영됩니다.</div>
         <div class="sec-note" style="margin-top:10px;">루틴을 만들 요일</div>
         <div class="weekday-strip" id="wod-admin-wk-strip" style="margin:8px 0 4px;"></div>
         <div class="form-row" style="grid-template-columns:1fr;margin-top:8px;">
@@ -1525,22 +1525,24 @@
 
       <div class="card" style="margin-bottom:14px;border-color:rgba(56,189,248,0.35);">
         <div class="sec-title" style="margin-bottom:4px;">➕ 루틴에 종목 추가</div>
-        <div class="sec-note">위에서 선택한 요일의 루틴 맨 뒤에 종목이 추가돼요. (3D 모션 가이드가 있는 29개 운동)</div>
+        <div class="sec-note">위에서 선택한 요일의 루틴 맨 뒤에 종목이 추가돼요. (3D 모션 가이드가 있는 29개 운동)<br>표기는 자유롭게 바꿀 수 있어요. 위드PT 기본은 <b>1·2세트 15회 · 3·4세트 10회</b>이고, 이미 넣은 종목도 위 목록의 <b>✏️ 수정</b>으로 바로 고칠 수 있어요.</div>
         <div class="form-row" style="grid-template-columns:1fr;">
           <label class="fld">
             종목
             <select id="wod-ex-select"></select>
           </label>
         </div>
-        <div class="form-row">
+        <div class="form-row" style="grid-template-columns:1fr;">
           <label class="fld">
-            횟수 (회)
-            <input type="number" id="wod-reps" value="12" min="1" />
+            세트·횟수 표기 (자유롭게 수정)
+            <input type="text" id="wod-spec" value="1·2세트 15회 · 3·4세트 10회" placeholder="예: 1·2세트 15회 · 3·4세트 10회" />
           </label>
-          <label class="fld">
-            세트 수
-            <input type="number" id="wod-sets" value="4" min="1" />
-          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;">
+          <span style="font-size:10.5px;color:#64748b;">빠른 입력</span>
+          <button class="mini-act-btn owner-only" data-wod-preset="default">위드PT 기본</button>
+          <button class="mini-act-btn owner-only" data-wod-preset="12회 × 4세트">12회 × 4세트</button>
+          <button class="mini-act-btn owner-only" data-wod-preset="10회 × 3세트">10회 × 3세트</button>
         </div>
         <div class="form-row" style="grid-template-columns:1fr;">
           <label class="fld">
@@ -4664,7 +4666,17 @@
 
   // ── 2-1. 요일별 그룹피티 루틴 (관리자 설정 + 회원 화면 렌더링) ──
   const WOD_KEY = 'withpt_demo_wod';
+  // 위드PT 기본 표기: 1·2세트 15회 · 3·4세트 10회
+  const WOD_DEFAULT_SPEC = '1·2세트 15회 · 3·4세트 10회';
   const DEFAULT_WOD_ITEMS = [
+    { key: 'squat', title: '바벨 백스쿼트', reps: 15, sets: 4, spec: WOD_DEFAULT_SPEC, comment: '무릎·골반 힌지 체크' },
+    { key: 'latpulldown', title: '랫풀다운', reps: 15, sets: 4, spec: WOD_DEFAULT_SPEC, comment: '어깨 내림 후 등으로 당기기' },
+    { key: 'deadlift', title: '루마니안 데드리프트', reps: 15, sets: 4, spec: WOD_DEFAULT_SPEC, comment: '' },
+    { key: 'press', title: '덤벨 숄더프레스', reps: 15, sets: 4, spec: WOD_DEFAULT_SPEC, comment: '' }
+  ];
+  // 예전 기본값(12회 × 4세트 등)으로 저장된 데모·초기 루틴은 새 기본 표기로 자연스럽게 넘겨준다.
+  // (관리자가 직접 바꿔 둔 표기는 건드리지 않는다)
+  const LEGACY_WOD_ITEMS = [
     { key: 'squat', title: '바벨 백스쿼트', reps: 12, sets: 4, comment: '무릎·골반 힌지 체크' },
     { key: 'latpulldown', title: '랫풀다운', reps: 15, sets: 4, comment: '어깨 내림 후 등으로 당기기' },
     { key: 'deadlift', title: '루마니안 데드리프트', reps: 12, sets: 4, comment: '' },
@@ -4672,8 +4684,25 @@
   ];
   let wodStore = JSON.parse(localStorage.getItem(WOD_KEY) || '{}');
   function saveWodStore() { localStorage.setItem(WOD_KEY, JSON.stringify(wodStore)); }
+  function migrateLegacyWodSpecs() {
+    let changed = false;
+    Object.keys(wodStore || {}).forEach(day => {
+      const d = wodStore[day];
+      if (!d || !Array.isArray(d.items)) return;
+      d.items.forEach(it => {
+        if (!it || it.spec) return;
+        const old = LEGACY_WOD_ITEMS.find(o => o.key === it.key && o.title === it.title &&
+          Number(it.reps) === o.reps && Number(it.sets) === o.sets &&
+          String(it.comment || '') === o.comment);
+        if (old) { it.spec = WOD_DEFAULT_SPEC; changed = true; }
+      });
+    });
+    if (changed) saveWodStore();
+    return changed;
+  }
+  migrateLegacyWodSpecs();
   function defaultWodDay() {
-    return { sub: '50분 수업', items: DEFAULT_WOD_ITEMS.map(i => ({ key: i.key, title: i.title, reps: i.reps, sets: i.sets, comment: i.comment })) };
+    return { sub: '50분 수업', items: DEFAULT_WOD_ITEMS.map(i => ({ key: i.key, title: i.title, reps: i.reps, sets: i.sets, spec: i.spec, comment: i.comment })) };
   }
   function getWodDay(day) {
     const saved = wodStore[day];
@@ -4684,7 +4713,16 @@
   }
   function saveWodDay(day, data) { wodStore[day] = data; saveWodStore(); }
   function wodSpecText(it) {
-    return `${Number(it.reps) || 0}회 × ${Number(it.sets) || 0}세트${it.comment ? ' (' + it.comment + ')' : ''}`;
+    const custom = it && it.spec ? String(it.spec).trim() : '';
+    const base = custom || `${Number(it.reps) || 0}회 × ${Number(it.sets) || 0}세트`;
+    return `${base}${it.comment ? ' (' + it.comment + ')' : ''}`;
+  }
+  // 자유 표기에서 숫자를 뽑아 예전 기록 호환용 reps/sets도 함께 맞춰 둔다
+  function syncWodNumbers(it, spec) {
+    const r = String(spec).match(/(\d+)\s*회/);
+    const s = String(spec).match(/(\d+)\s*세트/);
+    it.reps = r ? Number(r[1]) : 0;
+    it.sets = s ? Number(s[1]) : 0;
   }
   function wodExKeyOf(it) {
     if (it.key && exByKey[it.key]) return it.key;
@@ -4708,12 +4746,13 @@
       const namePart = exKey
         ? `<span class="wod-item-link" data-ex="${exKey}">${it.title}</span>`
         : `<span style="color:#7dd3fc;">${it.title}</span>`;
-      return `<li>${namePart} — ${wodSpecText(it)}</li>`;
+      return `<li>${namePart} — ${escHtml(wodSpecText(it))}</li>`;
     }).join('');
   }
 
   // 관리자 화면: 요일별 루틴 편집 (🔥 루틴 서브탭)
   let wodAdminDay = WEEKDAYS[todayIdx];
+  let wodEditIdx = null;
   function renderWodAdmin() {
     const strip = document.getElementById('wod-admin-wk-strip');
     if (!strip) return;
@@ -4722,7 +4761,7 @@
         <span>${w}</span><span class="wk-dot"></span>
       </button>`).join('');
     strip.querySelectorAll('[data-wod-day]').forEach(b => {
-      b.addEventListener('click', () => { wodAdminDay = b.dataset.wodDay; renderWodAdmin(); });
+      b.addEventListener('click', () => { wodAdminDay = b.dataset.wodDay; wodEditIdx = null; renderWodAdmin(); });
     });
 
     const data = getWodDay(wodAdminDay);
@@ -4733,22 +4772,74 @@
     if (!data.items.length) {
       listEl.innerHTML = `<div style="text-align:center;padding:16px;color:#64748b;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">이 요일에 등록된 종목이 없어요. 아래에서 추가해 주세요.</div>`;
     } else {
-      listEl.innerHTML = data.items.map((it, idx) => `
-        <div class="log-item" style="cursor:default;">
+      listEl.innerHTML = data.items.map((it, idx) => {
+        if (wodEditIdx === idx) {
+          return `<div class="log-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;border-color:rgba(56,189,248,0.55);">
+            <div class="log-ex">${idx + 1}. ${escHtml(it.title)} <span style="font-size:10.5px;color:#7dd3fc;">수정 중</span></div>
+            <label class="fld">세트·횟수 표기
+              <input type="text" data-wod-edit-spec value="${escHtml(it.spec || '')}" placeholder="예: ${escHtml(WOD_DEFAULT_SPEC)}" />
+            </label>
+            <label class="fld">코멘트 (선택)
+              <input type="text" data-wod-edit-comment value="${escHtml(it.comment || '')}" placeholder="예: 무릎·골반 힌지 체크" />
+            </label>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button class="mini-act-btn owner-only" data-wod-save="${idx}">저장</button>
+              <button class="mini-act-btn owner-only" data-wod-cancel="${idx}">취소</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="log-item" style="cursor:default;">
           <div>
-            <div class="log-ex">${idx + 1}. ${it.title}</div>
-            <div class="log-sub">${wodSpecText(it)}</div>
+            <div class="log-ex">${idx + 1}. ${escHtml(it.title)}</div>
+            <div class="log-sub">${escHtml(wodSpecText(it))}</div>
           </div>
-          <button class="mini-act-btn danger owner-only" data-wod-del="${idx}">삭제</button>
-        </div>`).join('');
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="mini-act-btn owner-only" data-wod-edit="${idx}">✏️ 수정</button>
+            <button class="mini-act-btn danger owner-only" data-wod-del="${idx}">삭제</button>
+          </div>
+        </div>`;
+      }).join('');
     }
     listEl.querySelectorAll('[data-wod-del]').forEach(btn => {
       btn.addEventListener('click', () => {
         data.items.splice(Number(btn.dataset.wodDel), 1);
+        wodEditIdx = null;
         saveWodDay(wodAdminDay, data);
         renderWodAdmin();
         renderWod();
         toast('루틴에서 종목을 삭제했어요');
+      });
+    });
+    listEl.querySelectorAll('[data-wod-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wodEditIdx = Number(btn.dataset.wodEdit);
+        renderWodAdmin();
+      });
+    });
+    listEl.querySelectorAll('[data-wod-cancel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wodEditIdx = null;
+        renderWodAdmin();
+      });
+    });
+    listEl.querySelectorAll('[data-wod-save]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.wodSave);
+        const wrap = btn.closest('.log-item');
+        const specEl = wrap.querySelector('[data-wod-edit-spec]');
+        const commentEl = wrap.querySelector('[data-wod-edit-comment]');
+        const nextSpec = (specEl.value || '').trim();
+        if (!nextSpec) { toast('세트·횟수 표기를 입력해 주세요'); specEl.focus(); return; }
+        const target = data.items[idx];
+        if (!target) return;
+        target.spec = nextSpec;
+        target.comment = (commentEl.value || '').trim();
+        syncWodNumbers(target, nextSpec);
+        wodEditIdx = null;
+        saveWodDay(wodAdminDay, data);
+        renderWodAdmin();
+        renderWod();
+        toast(`[${wodAdminDay}] '${target.title}' 표기를 수정했어요 — ${nextSpec}`);
       });
     });
   }
@@ -4775,11 +4866,13 @@
     const key = document.getElementById('wod-ex-select').value;
     const meta = exByKey[key];
     if (!meta) { toast('추가할 종목을 선택해 주세요'); return; }
-    const reps = Number(document.getElementById('wod-reps').value || 12);
-    const sets = Number(document.getElementById('wod-sets').value || 4);
+    const spec = (document.getElementById('wod-spec').value || '').trim() || WOD_DEFAULT_SPEC;
     const comment = document.getElementById('wod-comment').value.trim();
     const data = getWodDay(wodAdminDay);
-    data.items.push({ key: meta.key, title: meta.title, reps, sets, comment });
+    const item = { key: meta.key, title: meta.title, spec, comment };
+    syncWodNumbers(item, spec);
+    data.items.push(item);
+    wodEditIdx = null;
     saveWodDay(wodAdminDay, data);
     document.getElementById('wod-comment').value = '';
     renderWodAdmin();
@@ -4787,8 +4880,16 @@
     toast(`[${wodAdminDay}] 루틴에 '${meta.title}' 추가 완료! 회원 화면에 바로 반영됐어요.`);
   });
 
+  document.querySelectorAll('[data-wod-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.wodPreset === 'default' ? WOD_DEFAULT_SPEC : btn.dataset.wodPreset;
+      document.getElementById('wod-spec').value = val;
+    });
+  });
+
   document.getElementById('wod-reset-btn').addEventListener('click', () => {
     delete wodStore[wodAdminDay];
+    wodEditIdx = null;
     saveWodStore();
     renderWodAdmin();
     renderWod();
