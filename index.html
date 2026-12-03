@@ -2230,6 +2230,9 @@ window.WITHPT_CLOUD = {
   ];
   var KEYMAP = {}; KEYS.forEach(function (k) { KEYMAP[k] = 1; });
 
+  // 피클 미니앱 안에서는 바깥 네트워크가 막혀 있어 같은 폴더의 app.py(중계)를 거친다.
+  var MODE = (window.initialData && window.initialData.withptCloud) ? 'backend' : 'direct';
+
   var ls = window.localStorage;
   var proto = window.Storage.prototype;
   var origGet = proto.getItem, origSet = proto.setItem, origRemove = proto.removeItem;
@@ -2246,14 +2249,15 @@ window.WITHPT_CLOUD = {
   var meta = {};         // key -> updated_at
   var hasRow = {};       // key -> 클라우드에 행이 있는지
   var rowCount = 0;
-  var ready = false;
-  var started = false;
+  var ready = false;     // 클라우드에서 이미 읽어왔는가
+  var started = false;   // 앱 초기화가 끝나고 start()가 불렸는가
   var dirtyKeys = {};    // start() 이전에 바뀐 키 (최초 시드 판단용)
   var lastState = 'connecting', lastDetail = '';
 
   function url(path) { return CFG.url + '/rest/v1/' + path; }
   function hdr(extra) {
-    var h = { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key };
+    var h = {};
+    if (MODE === 'direct') { h.apikey = CFG.key; h.Authorization = 'Bearer ' + CFG.key; }
     if (extra) for (var k in extra) h[k] = extra[k];
     return h;
   }
@@ -2261,6 +2265,25 @@ window.WITHPT_CLOUD = {
   function toText(v) {
     if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.__withpt_raw === 'string') return v.__withpt_raw;
     return JSON.stringify(v);
+  }
+  function epRows(keys) {
+    if (MODE === 'backend') return 'api/cloud/rows' + (keys && keys.length ? '?keys=' + keys.map(encodeURIComponent).join(',') : '');
+    return url('withpt_store?select=key,value,updated_at' + (keys && keys.length ? '&key=in.(' + keys.map(encodeURIComponent).join(',') + ')' : ''));
+  }
+  function epMeta() {
+    return MODE === 'backend' ? 'api/cloud/meta' : url('withpt_store?select=key,updated_at,updated_by');
+  }
+  function epUpsert() {
+    return MODE === 'backend' ? 'api/cloud/upsert' : url('withpt_store?on_conflict=key');
+  }
+  function epDelete(k) {
+    return MODE === 'backend' ? 'api/cloud/row?key=' + encodeURIComponent(k) : url('withpt_store?key=eq.' + encodeURIComponent(k));
+  }
+  function getJSON(u) {
+    return fetch(u, { headers: hdr() }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
   }
 
   // ── 상단 상태 표시 (콘솔 + 우상단 점) ──────────────────────────────
@@ -2280,32 +2303,52 @@ window.WITHPT_CLOUD = {
   }
   window.WithptCloudStatus = function () { return lastState + (lastDetail ? ' · ' + lastDetail : ''); };
 
-  // ── 1) 동기 프리로드: 앱이 localStorage를 읽기 전에 클라우드 값 확보 ──
-  try {
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', url('withpt_store?select=key,value,updated_at'), false);
-    var h0 = hdr();
-    for (var hk in h0) xhr.setRequestHeader(hk, h0[hk]);
-    xhr.send(null);
-    if (xhr.status >= 200 && xhr.status < 300) {
-      var rows = JSON.parse(xhr.responseText || '[]');
-      rowCount = rows.length;
-      rows.forEach(function (r) {
-        if (!KEYMAP[r.key]) return;
-        var text = toText(r.value);
-        store[r.key] = text; meta[r.key] = r.updated_at; hasRow[r.key] = 1;
-        writeLocal(r.key, text);      // 로컬 캐시도 클라우드 값으로 맞춰 둔다
-      });
-      ready = true;
-      setStatus('ok', '클라우드 연결됨 · ' + rowCount + '항목');
-    } else {
-      setStatus('error', 'HTTP ' + xhr.status);
-    }
-  } catch (e) {
-    setStatus('off', '오프라인 · 이 기기 데이터로 동작');
+  // ── 1) 클라우드 값 불러오기 (브라우저는 동기 프리로드) ────────────
+  function applyRows(rows, quiet) {
+    var changed = [];
+    (rows || []).forEach(function (r) {
+      if (!r || !KEYMAP[r.key]) return;
+      var text = toText(r.value);
+      var prev = store[r.key];
+      store[r.key] = text; meta[r.key] = r.updated_at; hasRow[r.key] = 1;
+      if (prev !== text) { writeLocal(r.key, text); changed.push(r.key); }
+    });
+    rowCount = Object.keys(hasRow).length;
+    if (!quiet) changed.forEach(scheduleApply);
+    return changed;
   }
 
-  // ── 2) localStorage 읽기/쓰기 가로채기 ────────────────────────────
+  function preloadSync() {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', epRows(), false);
+      var h0 = hdr();
+      for (var hk in h0) xhr.setRequestHeader(hk, h0[hk]);
+      xhr.send(null);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        var rows = JSON.parse(xhr.responseText || '[]');
+        rows.forEach(function (r) {
+          if (!KEYMAP[r.key]) return;
+          var text = toText(r.value);
+          store[r.key] = text; meta[r.key] = r.updated_at; hasRow[r.key] = 1;
+          writeLocal(r.key, text);
+        });
+        rowCount = Object.keys(hasRow).length;
+        ready = true;
+        setStatus('ok', '클라우드 연결됨 · ' + rowCount + '항목');
+      } else {
+        setStatus('error', 'HTTP ' + xhr.status);
+      }
+    } catch (e) {
+      setStatus('off', '오프라인 · 이 기기 데이터로 동작');
+    }
+  }
+
+  if (MODE === 'direct') {
+    preloadSync();
+  }
+
+  // ── 2) localStorage 읽기/쓰기 가로 채기 ──────────────────────────
   proto.getItem = function (k) {
     if (this === ls && KEYMAP[k] && ready) {
       return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null;
@@ -2318,13 +2361,13 @@ window.WITHPT_CLOUD = {
     var text = String(v);
     if (store[k] === text) return;
     store[k] = text;
-    if (started) queuePush(k); else dirtyKeys[k] = 1;
+    if (started && ready) queuePush(k); else dirtyKeys[k] = 1;
   };
   proto.removeItem = function (k) {
     origRemove.call(this, k);
     if (this !== ls || !KEYMAP[k]) return;
     delete store[k];
-    if (started) queueDelete(k); else dirtyKeys[k] = 1;
+    if (started && ready) queueDelete(k); else dirtyKeys[k] = 1;
   };
 
   // ── 3) 쓰기 큐 (디바운스 후 upsert / delete) ───────────────────────
@@ -2346,24 +2389,25 @@ window.WITHPT_CLOUD = {
     var tasks = [];
 
     if (upsertRows.length) {
-      tasks.push(fetch(url('withpt_store?on_conflict=key'), {
+      tasks.push(fetch(epUpsert(), {
         method: 'POST',
         headers: hdr({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }),
-        body: JSON.stringify(upsertRows),
+        body: JSON.stringify(MODE === 'backend' ? { rows: upsertRows } : upsertRows),
         keepalive: true
       }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function (out) {
-        out.forEach(function (r) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; });
-        setStatus('ok', '저장 완료 · ' + out.length + '항목');
+        var rows = (out && out.rows) ? out.rows : out;
+        (rows || []).forEach(function (r) { if (r && r.key) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; } });
+        setStatus('ok', '저장 완료 · ' + upsertRows.length + '항목');
       }).catch(function (e) {
         failed = failed.concat(upsertRows.map(function (u) { return u.key; }));
         throw e;
       }));
     }
     deleteKeys.forEach(function (k) {
-      tasks.push(fetch(url('withpt_store?key=eq.' + encodeURIComponent(k)), { method: 'DELETE', headers: hdr() })
+      tasks.push(fetch(epDelete(k), { method: 'DELETE', headers: hdr() })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); delete hasRow[k]; delete meta[k]; })
         .catch(function (e) { throw e; }));
     });
@@ -2387,8 +2431,6 @@ window.WITHPT_CLOUD = {
       if (typeof window.__withptApplyRemote === 'function') {
         try { window.__withptApplyRemote(keys); }
         catch (e) { try { console.warn('[withpt-cloud] 화면 반영 실패', e); } catch (e2) {} }
-      } else if (window.console) {
-        console.log('[withpt-cloud] 새 데이터 도착 · ' + keys.join(', '));
       }
     }, 250);
   }
@@ -2406,7 +2448,7 @@ window.WITHPT_CLOUD = {
 
   var sbClient = null;
   function startRealtime() {
-    if (!window.supabase || !window.supabase.createClient) { setStatus('ok', '자동 동기화(5초)'); return; }
+    if (MODE !== 'direct' || !window.supabase || !window.supabase.createClient) { setStatus('ok', '자동 동기화(5초)'); return; }
     try {
       sbClient = window.supabase.createClient(CFG.url, CFG.key);
       sbClient.channel('withpt_store_sync')
@@ -2422,36 +2464,24 @@ window.WITHPT_CLOUD = {
 
   function poll() {
     if (!ready || document.visibilityState !== 'visible') return;
-    fetch(url('withpt_store?select=key,updated_at,updated_by'), { headers: hdr() })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
-      .then(function (rows) {
-        var targets = [];
-        rows.forEach(function (r) {
-          if (!KEYMAP[r.key] || r.updated_by === deviceId) return;
-          if (hasRow[r.key] && meta[r.key] === r.updated_at) return;
-          targets.push(r.key);
-        });
-        if (!targets.length) return;
-        return fetch(url('withpt_store?select=key,value,updated_at,updated_by&key=in.(' + targets.map(encodeURIComponent).join(',') + ')'), { headers: hdr() })
-          .then(function (r2) { return r2.json(); })
-          .then(function (full) { full.forEach(applyRow); });
-      })
-      .catch(function () {});
+    getJSON(epMeta()).then(function (rows) {
+      var targets = [];
+      (rows || []).forEach(function (r) {
+        if (!KEYMAP[r.key] || r.updated_by === deviceId) return;
+        if (hasRow[r.key] && meta[r.key] === r.updated_at) return;
+        targets.push(r.key);
+      });
+      if (!targets.length) return;
+      return getJSON(epRows(targets)).then(function (full) { (full || []).forEach(applyRow); });
+    }).catch(function () {});
   }
   setInterval(poll, 5000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') poll(); });
 
   // ── 5) 앱 초기화가 끝난 뒤 호출: 최초 시드 + 실시간 시작 ────────────
-  function start(opts) {
-    opts = opts || {};
-    started = true;
+  function doStart(opts) {
     var touched = Object.keys(dirtyKeys);
     dirtyKeys = {};
-
-    if (!ready) {
-      setStatus('off', '오프라인 · 이 기기 데이터로 동작(변경은 이 기기에만 저장)');
-      return;
-    }
     var snapshot = opts.snapshot || {};
     var toUpload = {};
 
@@ -2460,11 +2490,12 @@ window.WITHPT_CLOUD = {
         // 이 기기에 실제 데이터가 있는 상태 → 클라우드 최초 업로드
         Object.keys(snapshot).forEach(function (k) { if (KEYMAP[k] && snapshot[k] != null) toUpload[k] = 1; });
         touched.forEach(function (k) { toUpload[k] = 1; });
+        setStatus('ok', '클라우드 최초 업로드 중…');
       } else {
         setStatus('ok', '클라우드 비어 있음 · 변경하면 자동 저장');
       }
     } else {
-      // 클라우드에 데이터가 있음 → 이 기기에 없는 키만 채워 넣는다 (덮어쓰지 않음)
+      // 클라우드에 데이터가 있음 → 이 기기에 없는 키만 채운다 (덮어쓰지 않음)
       Object.keys(snapshot).forEach(function (k) { if (KEYMAP[k] && snapshot[k] != null && !hasRow[k]) toUpload[k] = 1; });
       setStatus('ok', '클라우드 연결됨 · ' + rowCount + '항목');
     }
@@ -2480,8 +2511,45 @@ window.WITHPT_CLOUD = {
     poll();
   }
 
+  // 응답이 커서 한 번에 못 받으면 키별로 나눠 받는다(중계 서버 응답 크기 제한 대비)
+  function loadEachKey() {
+    return Promise.all(KEYS.map(function (k) {
+      return getJSON(epRows([k])).catch(function () { return []; });
+    })).then(function (lists) {
+      return lists.reduce(function (a, b) { return a.concat(b || []); }, []);
+    });
+  }
+
+  function start(opts) {
+    opts = opts || {};
+    started = true;
+    if (ready) { doStart(opts); return; }
+
+    if (MODE === 'backend') {
+      setStatus('connecting', '클라우드에서 데이터 받는 중…');
+      getJSON(epRows()).catch(function () { return loadEachKey(); }).then(function (rows) {
+        ready = true;
+        applyRows(rows, true);
+        // 처음 받아온 값은 화면에도 반영
+        if (Object.keys(store).length) {
+          var all = Object.keys(store);
+          if (typeof window.__withptApplyRemote === 'function') {
+            try { window.__withptApplyRemote(all); } catch (e) {}
+          }
+        }
+        doStart(opts);
+      }).catch(function (e) {
+        setStatus('off', '클라우드 연결 실패 · 이 기기 데이터로 동작');
+        startRealtime();
+      });
+      return;
+    }
+    setStatus('off', '오프라인 · 이 기기 데이터로 동작(변경은 이 기기에만 저장)');
+  }
+
   window.WithptCloud = {
     enabled: true,
+    mode: MODE,
     deviceId: deviceId,
     start: start,
     refresh: poll,
