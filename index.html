@@ -2495,8 +2495,10 @@ window.WITHPT_CLOUD = {
         setStatus('ok', '클라우드 비어 있음 · 변경하면 자동 저장');
       }
     } else {
-      // 클라우드에 데이터가 있음 → 이 기기에 없는 키만 채운다 (덮어쓰지 않음)
-      Object.keys(snapshot).forEach(function (k) { if (KEYMAP[k] && snapshot[k] != null && !hasRow[k]) toUpload[k] = 1; });
+      // 클라우드에 이미 데이터가 있음 → 실제 데이터가 있는 기기만 빈 키를 채운다(덮어쓰지 않음)
+      if (opts.allowSeed) {
+        Object.keys(snapshot).forEach(function (k) { if (KEYMAP[k] && snapshot[k] != null && !hasRow[k]) toUpload[k] = 1; });
+      }
       setStatus('ok', '클라우드 연결됨 · ' + rowCount + '항목');
     }
     Object.keys(toUpload).forEach(function (k) {
