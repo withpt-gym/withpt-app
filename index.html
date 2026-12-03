@@ -1532,17 +1532,24 @@
             <select id="wod-ex-select"></select>
           </label>
         </div>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:11px;color:var(--muted);">
+          <div>세트별 횟수 (세트를 더 넣거나 뺄 수 있어요)</div>
+          <div id="wod-set-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div style="display:flex;">
+            <button class="mini-act-btn owner-only" id="wod-add-set" style="margin-top:2px;">＋ 세트 추가</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center;">
+            <span style="font-size:10.5px;color:#64748b;">빠른 입력</span>
+            <button class="mini-act-btn owner-only" data-wod-preset="default">위드PT 기본 (15·15·10·10)</button>
+            <button class="mini-act-btn owner-only" data-wod-preset="12x4">12회 × 4세트</button>
+            <button class="mini-act-btn owner-only" data-wod-preset="10x3">10회 × 3세트</button>
+          </div>
+        </div>
         <div class="form-row" style="grid-template-columns:1fr;">
           <label class="fld">
-            세트·횟수 표기 (자유롭게 수정)
+            표기 (세트 입력하면 자동 완성 · 직접 수정도 가능)
             <input type="text" id="wod-spec" value="1·2세트 15회 · 3·4세트 10회" placeholder="예: 1·2세트 15회 · 3·4세트 10회" />
           </label>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;">
-          <span style="font-size:10.5px;color:#64748b;">빠른 입력</span>
-          <button class="mini-act-btn owner-only" data-wod-preset="default">위드PT 기본</button>
-          <button class="mini-act-btn owner-only" data-wod-preset="12회 × 4세트">12회 × 4세트</button>
-          <button class="mini-act-btn owner-only" data-wod-preset="10회 × 3세트">10회 × 3세트</button>
         </div>
         <div class="form-row" style="grid-template-columns:1fr;">
           <label class="fld">
@@ -4668,6 +4675,7 @@
   const WOD_KEY = 'withpt_demo_wod';
   // 위드PT 기본 표기: 1·2세트 15회 · 3·4세트 10회
   const WOD_DEFAULT_SPEC = '1·2세트 15회 · 3·4세트 10회';
+  const WOD_DEFAULT_REPS = [15, 15, 10, 10];
   const DEFAULT_WOD_ITEMS = [
     { key: 'squat', title: '바벨 백스쿼트', reps: 15, sets: 4, spec: WOD_DEFAULT_SPEC, comment: '무릎·골반 힌지 체크' },
     { key: 'latpulldown', title: '랫풀다운', reps: 15, sets: 4, spec: WOD_DEFAULT_SPEC, comment: '어깨 내림 후 등으로 당기기' },
@@ -4719,10 +4727,72 @@
   }
   // 자유 표기에서 숫자를 뽑아 예전 기록 호환용 reps/sets도 함께 맞춰 둔다
   function syncWodNumbers(it, spec) {
-    const r = String(spec).match(/(\d+)\s*회/);
-    const s = String(spec).match(/(\d+)\s*세트/);
-    it.reps = r ? Number(r[1]) : 0;
-    it.sets = s ? Number(s[1]) : 0;
+    const reps = parseWodSpecToReps(spec, 0, 0);
+    if (reps && reps.length) {
+      it.repsList = reps.slice();
+      it.reps = reps[0];
+      it.sets = reps.length;
+    } else {
+      delete it.repsList;
+      it.reps = 0;
+      it.sets = 0;
+    }
+  }
+  // 세트별 횟수 배열 → 보기 좋은 표기 (예: [15,15,10,10] → '1·2세트 15회 · 3·4세트 10회')
+  function composeWodSpec(repsArr) {
+    const arr = (repsArr || []).map(n => Math.max(1, Number(n) || 0));
+    if (!arr.length) return '';
+    if (arr.every(n => n === arr[0])) return `${arr[0]}회 × ${arr.length}세트`;
+    const groups = [];
+    arr.forEach((n, i) => {
+      const last = groups[groups.length - 1];
+      if (last && last.reps === n) last.idx.push(i);
+      else groups.push({ reps: n, idx: [i] });
+    });
+    return groups.map(g => {
+      const nums = g.idx.map(i => i + 1);
+      const label = nums.length === 1
+        ? `${nums[0]}세트`
+        : (nums.length <= 3 ? `${nums.join('·')}세트` : `${nums[0]}~${nums[nums.length - 1]}세트`);
+      return `${label} ${g.reps}회`;
+    }).join(' · ');
+  }
+  // 표기 문자열 → 세트별 횟수 배열 (못 읽으면 null)
+  function parseWodSpecToReps(spec, fallbackReps, fallbackSets) {
+    const s = String(spec || '').replace(/\s+/g, ' ').trim();
+    const flat = s.match(/^(\d+)\s*회\s*[×xX*]\s*(\d+)\s*세트$/);
+    if (flat) {
+      const n = Math.max(1, Math.min(20, Number(flat[2])));
+      return Array.from({ length: n }, () => Number(flat[1]));
+    }
+    const arr = [];
+    let ok = false;
+    s.split(/\s+·\s+/).forEach(part => {
+      const m = part.match(/^([\d·~]+)\s*세트\s*(\d+)\s*회/);
+      if (!m) return;
+      ok = true;
+      m[1].split(/[·~]/).map(Number).filter(n => n > 0).forEach(n => { arr[n - 1] = Number(m[2]); });
+    });
+    if (ok && arr.length) {
+      for (let i = 0; i < arr.length; i++) {
+        if (!arr[i]) arr[i] = i > 0 ? arr[i - 1] : (arr.find(Boolean) || 10);
+      }
+      return arr.slice(0, 20);
+    }
+    const r = Math.max(0, Number(fallbackReps) || 0);
+    const n = Math.max(0, Number(fallbackSets) || 0);
+    return (r && n) ? Array.from({ length: Math.min(20, n) }, () => r) : null;
+  }
+  function wodSetRowsHtml(reps, mode) {
+    const arr = (Array.isArray(reps) && reps.length) ? reps : [15];
+    const edit = mode === 'edit';
+    return arr.map((n, i) => `
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:11px;color:#94a3b8;width:44px;flex-shrink:0;">${i + 1}세트</span>
+        <input type="number" min="1" max="200" inputmode="numeric" ${edit ? 'data-wod-edit-val' : 'data-wod-set-val'}="${i}" value="${Number(n) || ''}" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:#e2e8f0;font-family:inherit;font-size:13px;" />
+        <span style="font-size:11px;color:#94a3b8;">회</span>
+        <button type="button" class="mini-act-btn danger owner-only" ${edit ? 'data-wod-edit-del' : 'data-wod-set-del'}="${i}" style="flex-shrink:0;visibility:${arr.length > 1 ? 'visible' : 'hidden'};">×</button>
+      </div>`).join('');
   }
   function wodExKeyOf(it) {
     if (it.key && exByKey[it.key]) return it.key;
@@ -4753,6 +4823,14 @@
   // 관리자 화면: 요일별 루틴 편집 (🔥 루틴 서브탭)
   let wodAdminDay = WEEKDAYS[todayIdx];
   let wodEditIdx = null;
+  let wodEditReps = [];
+  let wodEditDraftSpec = '';
+  function wodEditRepsOf(it) {
+    if (Array.isArray(it.repsList) && it.repsList.length) return it.repsList.map(n => Math.max(1, Number(n) || 1));
+    const parsed = parseWodSpecToReps(it.spec || '', it.reps, it.sets);
+    if (parsed && parsed.length) return parsed;
+    return [Math.max(1, Number(it.reps) || 10)];
+  }
   function renderWodAdmin() {
     const strip = document.getElementById('wod-admin-wk-strip');
     if (!strip) return;
@@ -4776,8 +4854,15 @@
         if (wodEditIdx === idx) {
           return `<div class="log-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;border-color:rgba(56,189,248,0.55);">
             <div class="log-ex">${idx + 1}. ${escHtml(it.title)} <span style="font-size:10.5px;color:#7dd3fc;">수정 중</span></div>
-            <label class="fld">세트·횟수 표기
-              <input type="text" data-wod-edit-spec value="${escHtml(it.spec || '')}" placeholder="예: ${escHtml(WOD_DEFAULT_SPEC)}" />
+            <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);">
+              <div>세트별 횟수</div>
+              <div data-wod-edit-rows style="display:flex;flex-direction:column;gap:6px;">${wodSetRowsHtml(wodEditReps, 'edit')}</div>
+              <div style="display:flex;">
+                <button type="button" class="mini-act-btn owner-only" data-wod-edit-add style="margin-top:2px;">＋ 세트 추가</button>
+              </div>
+            </div>
+            <label class="fld">표기 (자동 완성 · 직접 수정 가능)
+              <input type="text" data-wod-edit-spec value="${escHtml(wodEditDraftSpec)}" placeholder="예: ${escHtml(WOD_DEFAULT_SPEC)}" />
             </label>
             <label class="fld">코멘트 (선택)
               <input type="text" data-wod-edit-comment value="${escHtml(it.comment || '')}" placeholder="예: 무릎·골반 힌지 체크" />
@@ -4812,10 +4897,43 @@
     });
     listEl.querySelectorAll('[data-wod-edit]').forEach(btn => {
       btn.addEventListener('click', () => {
-        wodEditIdx = Number(btn.dataset.wodEdit);
+        const idx = Number(btn.dataset.wodEdit);
+        const it = data.items[idx];
+        wodEditIdx = idx;
+        wodEditReps = wodEditRepsOf(it);
+        wodEditDraftSpec = it.spec || composeWodSpec(wodEditReps);
         renderWodAdmin();
       });
     });
+    // 수정 중인 항목의 세트 행 편집
+    const editRows = listEl.querySelector('[data-wod-edit-rows]');
+    if (editRows) {
+      editRows.querySelectorAll('[data-wod-edit-val]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          wodEditReps[Number(inp.dataset.wodEditVal)] = Math.max(1, Math.min(200, Number(inp.value) || 1));
+          wodEditDraftSpec = composeWodSpec(wodEditReps);
+          const s = listEl.querySelector('[data-wod-edit-spec]');
+          if (s) s.value = wodEditDraftSpec;
+        });
+      });
+      editRows.querySelectorAll('[data-wod-edit-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (wodEditReps.length <= 1) return;
+          wodEditReps.splice(Number(btn.dataset.wodEditDel), 1);
+          wodEditDraftSpec = composeWodSpec(wodEditReps);
+          renderWodAdmin();
+        });
+      });
+      const editAddBtn = listEl.querySelector('[data-wod-edit-add]');
+      if (editAddBtn) editAddBtn.addEventListener('click', () => {
+        if (wodEditReps.length >= 20) { toast('세트는 최대 20개까지 넣을 수 있어요'); return; }
+        wodEditReps.push(wodEditReps[wodEditReps.length - 1] || 10);
+        wodEditDraftSpec = composeWodSpec(wodEditReps);
+        renderWodAdmin();
+      });
+      const specInp = listEl.querySelector('[data-wod-edit-spec]');
+      if (specInp) specInp.addEventListener('input', () => { wodEditDraftSpec = specInp.value; });
+    }
     listEl.querySelectorAll('[data-wod-cancel]').forEach(btn => {
       btn.addEventListener('click', () => {
         wodEditIdx = null;
@@ -4880,10 +4998,46 @@
     toast(`[${wodAdminDay}] 루틴에 '${meta.title}' 추가 완료! 회원 화면에 바로 반영됐어요.`);
   });
 
+  // ── 종목 추가 폼: 세트별 횟수 입력 (세트 추가/삭제) ──
+  let wodAddReps = WOD_DEFAULT_REPS.slice();
+  function syncWodSpecInput() {
+    const el = document.getElementById('wod-spec');
+    if (el) el.value = composeWodSpec(wodAddReps);
+  }
+  function renderWodAddSets() {
+    const box = document.getElementById('wod-set-rows');
+    if (!box) return;
+    box.innerHTML = wodSetRowsHtml(wodAddReps, 'add');
+    box.querySelectorAll('[data-wod-set-val]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        wodAddReps[Number(inp.dataset.wodSetVal)] = Math.max(1, Math.min(200, Number(inp.value) || 1));
+        syncWodSpecInput();
+      });
+    });
+    box.querySelectorAll('[data-wod-set-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (wodAddReps.length <= 1) return;
+        wodAddReps.splice(Number(btn.dataset.wodSetDel), 1);
+        renderWodAddSets();
+        syncWodSpecInput();
+      });
+    });
+  }
+  document.getElementById('wod-add-set').addEventListener('click', () => {
+    if (wodAddReps.length >= 20) { toast('세트는 최대 20개까지 넣을 수 있어요'); return; }
+    wodAddReps.push(wodAddReps[wodAddReps.length - 1] || 10);
+    renderWodAddSets();
+    syncWodSpecInput();
+  });
+  renderWodAddSets();
+  syncWodSpecInput();
+
   document.querySelectorAll('[data-wod-preset]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const val = btn.dataset.wodPreset === 'default' ? WOD_DEFAULT_SPEC : btn.dataset.wodPreset;
-      document.getElementById('wod-spec').value = val;
+      const v = btn.dataset.wodPreset;
+      wodAddReps = v === 'default' ? WOD_DEFAULT_REPS.slice() : (v === '12x4' ? [12, 12, 12, 12] : [10, 10, 10]);
+      renderWodAddSets();
+      syncWodSpecInput();
     });
   });
 
