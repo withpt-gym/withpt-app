@@ -105,7 +105,7 @@
     border-radius: 999px;
   }
 
-  /* Date strip (30-day horizontal scroll) */
+  /* Date strip (설정한 기간까지 가로 스크롤) */
   .date-strip {
     display: flex;
     overflow-x: auto;
@@ -1182,19 +1182,71 @@
       <button class="btn btn-book owner-only" id="save-policy-btn" style="width:100%;margin-top:12px;">예약 정책 저장하기</button>
     </div>
 
-    <!-- 2. 한 달 치 시간표 일괄 생성 -->
+    <!-- 2. 기간 지정 시간표 생성 -->
     <div class="card" style="margin-bottom:14px;border-color:rgba(56,189,248,0.35);">
-      <div class="sec-title" style="margin-bottom:4px;">📅 한 달 치(30일) 시간표 일괄 생성</div>
-      <div class="sec-note">아래 기본 시간표를 선택한 요일에 맞춰 오늘부터 한 달(30일) 치를 한 번에 만들어요.</div>
-      <div class="weekday-strip" id="bulk-wk-strip" style="margin:10px 0;"></div>
-      <div id="bulk-status-text" style="font-size:12px;color:#4ade80;margin-bottom:10px;font-weight:600;"></div>
-      <button class="btn btn-book owner-only" id="bulk-gen-btn" style="width:100%;">한 달 치(30일) 수업 일괄 생성하기</button>
+      <div class="sec-title" style="margin-bottom:4px;">📅 기간 지정 시간표 생성</div>
+      <div class="sec-note">시작일~종료일을 직접 정하고, 선택한 요일에만 기본 시간표 수업을 만들어요. (기본: 오늘 ~ 30일 뒤)</div>
+      <div class="form-row">
+        <label class="fld">
+          시작일
+          <input type="date" id="gen-start" />
+        </label>
+        <label class="fld">
+          종료일
+          <input type="date" id="gen-end" />
+        </label>
+      </div>
+      <div class="sec-note" style="margin-top:10px;">적용할 요일</div>
+      <div class="weekday-strip" id="bulk-wk-strip" style="margin:8px 0 10px;"></div>
+      <div id="bulk-status-text" style="font-size:12px;color:#4ade80;margin-bottom:10px;font-weight:600;line-height:1.6;"></div>
+      <div id="gen-preview" style="display:none;font-size:12px;color:#fbbf24;margin-bottom:10px;line-height:1.6;"></div>
+      <button class="btn btn-book owner-only" id="bulk-gen-btn" style="width:100%;">선택한 기간에 수업 생성하기</button>
     </div>
 
-    <!-- 3. 새 수업 개설 (기본 시간표 템플릿) -->
+    <!-- 3. 기간·요일·시간별 일괄 삭제 -->
+    <div class="card" style="margin-bottom:14px;border-color:rgba(244,63,94,0.35);">
+      <div class="sec-title" style="margin-bottom:4px;">🗑️ 요일별·시간별 수업 일괄 삭제</div>
+      <div class="sec-note">기간·요일·시간대를 골라 조건에 맞는 수업만 지워요. 요일을 하나도 안 고르면 모든 요일이 대상이에요.</div>
+      <div class="form-row">
+        <label class="fld">
+          시작일
+          <input type="date" id="del-start" />
+        </label>
+        <label class="fld">
+          종료일
+          <input type="date" id="del-end" />
+        </label>
+      </div>
+      <div class="sec-note" style="margin-top:10px;">삭제할 요일 (미선택 = 전체 요일)</div>
+      <div class="weekday-strip" id="del-wk-strip" style="margin:8px 0 10px;"></div>
+      <div class="form-row" style="grid-template-columns:1fr;">
+        <label class="fld">
+          시간대
+          <select id="del-time"></select>
+        </label>
+      </div>
+      <div id="del-preview" style="font-size:12px;color:#94a3b8;margin-top:10px;line-height:1.6;"></div>
+      <button class="btn owner-only" id="del-check-btn" style="width:100%;margin-top:12px;background:var(--surface-2);color:#e2e8f0;border:1px solid var(--border);">🔍 조건에 맞는 수업 확인</button>
+      <button class="btn owner-only" id="del-run-btn" disabled style="width:100%;margin-top:8px;background:rgba(244,63,94,0.16);color:#fda4af;border:1px solid rgba(244,63,94,0.4);opacity:0.5;">🗑️ 삭제하기</button>
+    </div>
+
+    <!-- 4. 날짜별 개별 삭제 -->
+    <div class="card" style="margin-bottom:14px;">
+      <div class="sec-title" style="margin-bottom:4px;">📆 날짜별 수업 관리·삭제</div>
+      <div class="sec-note">날짜를 고르면 그 날 개설된 수업이 나오고, 원하는 시간만 하나씩 지울 수 있어요.</div>
+      <div class="form-row" style="grid-template-columns:1fr;">
+        <label class="fld">
+          날짜
+          <input type="date" id="day-mgmt-date" />
+        </label>
+      </div>
+      <div id="day-mgmt-list" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- 5. 새 수업 개설 (기본 시간표 템플릿) -->
     <div class="card" style="margin-bottom:14px;">
       <div class="sec-title" style="margin-bottom:4px;">➕ 기본 시간표에 수업 추가</div>
-      <div class="sec-note">여기에 수업을 추가한 뒤 위 '한 달 치 일괄 생성'을 누르면 30일 전체에 적용됩니다.</div>
+      <div class="sec-note">여기에 수업을 추가한 뒤 위 '기간 지정 생성'을 누르면 그 기간의 선택한 요일에 적용됩니다.</div>
       <div class="form-row">
         <label class="fld">
           시작 시간
@@ -1218,7 +1270,7 @@
       <button class="btn btn-book owner-only" id="add-cls-btn" style="width:100%;margin-top:12px;">수업 시간표에 추가</button>
     </div>
 
-    <!-- 4. 현재 개설된 수업 관리 -->
+    <!-- 6. 현재 개설된 수업 관리 -->
     <div class="sec-head">
       <span class="sec-title">📋 개설된 그룹수업 목록</span>
       <span class="sec-note" id="admin-cls-count">0개</span>
@@ -2302,25 +2354,88 @@
   let scheduleTemplate = JSON.parse(localStorage.getItem(SCHED_KEY) || JSON.stringify(defaultSchedule));
   let monthSchedules = JSON.parse(localStorage.getItem(MONTH_SCHED_KEY) || '{}');
 
-  const days = [];
+  // ── 시간표 기간(생성·표시 범위) 도우미 ──
+  const RANGE_KEY = 'withpt_demo_sched_range';
   const wk = ['일','월','화','수','목','금','토'];
-  for (let i = 0; i < 30; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() + i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    days.push({
-      id: key,
-      offset: i,
-      dow: wk[d.getDay()],
-      label: i === 0 ? '오늘' : i === 1 ? '내일' : wk[d.getDay()],
-      num: d.getDate(),
-      full: `${d.getMonth() + 1}/${d.getDate()}(${wk[d.getDay()]})`
-    });
+  function ymdOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function parseYmd(str) {
+    const p = String(str || '').split('-').map(Number);
+    return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1);
   }
-  let selectedDay = days[0].id;
-  let bulkWeekdays = new Set(['월', '화', '수', '목', '금']);
+  function addDaysYmd(str, n) {
+    const d = parseYmd(str);
+    d.setDate(d.getDate() + n);
+    return ymdOf(d);
+  }
+  function isYmd(str) { return /^\d{4}-\d{2}-\d{2}$/.test(str || ''); }
+  function dowOf(id) { return wk[parseYmd(id).getDay()]; }
+  function fmtDay(id) {
+    if (!isYmd(id)) return id || '';
+    const d = parseYmd(id);
+    return `${d.getMonth() + 1}/${d.getDate()}(${wk[d.getDay()]})`;
+  }
+  function rangeDates(a, b) {
+    if (!isYmd(a) || !isYmd(b)) return [];
+    let s = a, e = b;
+    if (e < s) { const t = s; s = e; e = t; }
+    const out = [];
+    let cur = s, guard = 0;
+    while (cur <= e && guard < 800) { out.push(cur); cur = addDaysYmd(cur, 1); guard++; }
+    return out;
+  }
 
-  // Initial seed for 30 days if empty
+  const TODAY_ID = ymdOf(new Date());
+  const DEFAULT_END = addDaysYmd(TODAY_ID, 29);
+  let schedRange = { start: TODAY_ID, end: DEFAULT_END };
+  try {
+    const savedRange = JSON.parse(localStorage.getItem(RANGE_KEY) || 'null');
+    if (savedRange && isYmd(savedRange.start) && isYmd(savedRange.end)) {
+      schedRange = { start: savedRange.start, end: savedRange.end };
+    }
+  } catch (e) { /* 저장된 기간이 깨졌으면 기본값 사용 */ }
+  if (schedRange.end < schedRange.start) schedRange.end = schedRange.start;
+
+  let days = [];
+  let selectedDay = TODAY_ID;
+
+  // 회원 날짜 스트립·관리자 집계에 쓰는 날짜 목록: 오늘부터 max(오늘+29, 설정 종료일, 실제 수업이 있는 마지막 날)
+  function buildDays() {
+    const hardCap = addDaysYmd(TODAY_ID, 400);
+    let endId = schedRange.end > DEFAULT_END ? schedRange.end : DEFAULT_END;
+    Object.keys(monthSchedules).forEach(k => {
+      if (!isYmd(k)) return;
+      if ((monthSchedules[k] || []).length > 0 && k > endId) endId = k;
+    });
+    if (endId > hardCap) endId = hardCap;
+    const out = [];
+    let cur = TODAY_ID, guard = 0;
+    while (cur <= endId && guard < 420) {
+      const d = parseYmd(cur);
+      const off = Math.round((d - parseYmd(TODAY_ID)) / 86400000);
+      out.push({
+        id: cur,
+        offset: off,
+        dow: wk[d.getDay()],
+        label: off === 0 ? '오늘' : off === 1 ? '내일' : wk[d.getDay()],
+        num: d.getDate(),
+        full: `${d.getMonth() + 1}/${d.getDate()}(${wk[d.getDay()]})`
+      });
+      cur = addDaysYmd(cur, 1);
+      guard++;
+    }
+    days = out;
+    if (days.length && !days.some(x => x.id === selectedDay)) selectedDay = days[0].id;
+  }
+  buildDays();
+
+  let bulkWeekdays = new Set(['월', '화', '수', '목', '금']);
+  const delWeekdays = new Set();   // 비어 있으면 전체 요일
+  let genArmed = false;
+  let delArmed = false;
+  let dayDelArmed = null;
+  let delInputsInit = false;
+
+  // Initial seed for the visible range if empty
   if (Object.keys(monthSchedules).length === 0) {
     days.forEach(d => {
       if (bulkWeekdays.has(d.dow) || d.dow === '토') {
@@ -2345,8 +2460,69 @@
     return h === 0.5 ? '30분' : `${h}시간`;
   }
 
+  function saveMonthSchedules() {
+    localStorage.setItem(MONTH_SCHED_KEY, JSON.stringify(monthSchedules));
+  }
+
+  function allSlotTimes() {
+    const set = new Set();
+    scheduleTemplate.forEach(s => set.add(s.h));
+    Object.keys(monthSchedules).forEach(k => (monthSchedules[k] || []).forEach(s => set.add(s.h)));
+    return [...set].sort();
+  }
+
+  // 삭제된 날짜·시간의 회원 예약도 함께 정리
+  function cleanupBookings() {
+    bookedIds = bookedIds.filter(bid => {
+      const dateId = bid.slice(0, 10);
+      const timeId = bid.slice(11);
+      return (monthSchedules[dateId] || []).some(sl => sl.h.replace(':', '') === timeId);
+    });
+    localStorage.setItem(BOOK_KEY, JSON.stringify(bookedIds));
+  }
+
+  function genTargetDates() {
+    const sEl = document.getElementById('gen-start');
+    const eEl = document.getElementById('gen-end');
+    const s = (sEl && sEl.value) ? sEl.value : schedRange.start;
+    const e = (eEl && eEl.value) ? eEl.value : schedRange.end;
+    return rangeDates(s, e).filter(id => bulkWeekdays.has(dowOf(id)));
+  }
+
+  function renderGenPreview() {
+    const box = document.getElementById('gen-preview');
+    const btn = document.getElementById('bulk-gen-btn');
+    if (!box || !btn) return;
+    if (!genArmed) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      btn.textContent = '선택한 기간에 수업 생성하기';
+      return;
+    }
+    const dates = genTargetDates();
+    box.style.display = 'block';
+    box.innerHTML = `⚠️ <b>${dates.length}일</b> · <b>${dates.length * scheduleTemplate.length}개</b> 수업을 만듭니다.<br>같은 날짜에 이미 있는 수업은 기본 시간표(${scheduleTemplate.length}타임)로 <b>대체</b>돼요. 아래 버튼을 한 번 더 눌러 진행하세요.`;
+    btn.textContent = `✅ ${dates.length}일 · ${dates.length * scheduleTemplate.length}개 생성하기`;
+  }
+
+  function resetGenArm() {
+    genArmed = false;
+    renderGenPreview();
+  }
+
+  function applyRange() {
+    const sEl = document.getElementById('gen-start');
+    const eEl = document.getElementById('gen-end');
+    const s = (sEl && sEl.value) ? sEl.value : schedRange.start;
+    const e = (eEl && eEl.value) ? eEl.value : schedRange.end;
+    schedRange = { start: s, end: e < s ? s : e };
+    localStorage.setItem(RANGE_KEY, JSON.stringify(schedRange));
+    buildDays();
+  }
+
   function renderBulkWeekdays() {
     const strip = document.getElementById('bulk-wk-strip');
+    if (!strip) return;
     const order = ['월', '화', '수', '목', '금', '토', '일'];
     strip.innerHTML = order.map(w => `
       <button class="wk-btn ${bulkWeekdays.has(w) ? 'active' : ''}" data-bwk="${w}">
@@ -2358,32 +2534,234 @@
         const w = b.dataset.bwk;
         if (bulkWeekdays.has(w)) bulkWeekdays.delete(w);
         else bulkWeekdays.add(w);
+        resetGenArm();
         renderBulkWeekdays();
       });
     });
 
-    const totalClasses = days.reduce((sum, d) => sum + ((monthSchedules[d.id] || []).length), 0);
-    const activeDays = days.filter(d => (monthSchedules[d.id] || []).length > 0).length;
-    document.getElementById('bulk-status-text').textContent = `현재 한 달(30일) 중 ${activeDays}일 · 총 ${totalClasses}개 수업이 개설되어 있어요`;
+    const inRange = rangeDates(schedRange.start, schedRange.end);
+    const totalClasses = inRange.reduce((sum, id) => sum + ((monthSchedules[id] || []).length), 0);
+    const activeDays = inRange.filter(id => (monthSchedules[id] || []).length > 0).length;
+    const statusEl = document.getElementById('bulk-status-text');
+    if (statusEl) {
+      statusEl.innerHTML = `현재 기간 <b>${fmtDay(schedRange.start)} ~ ${fmtDay(schedRange.end)}</b>: ${activeDays}일 · 총 ${totalClasses}개 수업<br><span style="color:#94a3b8;font-weight:500;">기본 시간표 ${scheduleTemplate.length}타임 · 회원 화면은 오늘부터 ${days.length}일치까지 보여요</span>`;
+    }
   }
 
   document.getElementById('bulk-gen-btn').addEventListener('click', () => {
-    let dayCnt = 0;
+    const dates = genTargetDates();
+    if (!dates.length) {
+      genArmed = false;
+      renderGenPreview();
+      toast('선택한 기간·요일에 해당하는 날짜가 없어요');
+      return;
+    }
+    if (!scheduleTemplate.length) {
+      toast('먼저 아래에서 기본 시간표에 수업을 추가해 주세요');
+      return;
+    }
+    if (!genArmed) {
+      genArmed = true;
+      renderGenPreview();
+      return;
+    }
+    applyRange();
+    const targets = genTargetDates();
     let clsCnt = 0;
-    days.forEach(d => {
-      if (bulkWeekdays.has(d.dow)) {
-        monthSchedules[d.id] = scheduleTemplate.map(s => ({ ...s }));
-        dayCnt++;
-        clsCnt += scheduleTemplate.length;
-      } else {
-        monthSchedules[d.id] = [];
-      }
+    targets.forEach(id => {
+      monthSchedules[id] = scheduleTemplate.map(s => ({ ...s }));
+      clsCnt += monthSchedules[id].length;
     });
-    localStorage.setItem(MONTH_SCHED_KEY, JSON.stringify(monthSchedules));
-    renderBulkWeekdays();
+    saveMonthSchedules();
+    cleanupBookings();
+    genArmed = false;
+    renderGenPreview();
+    renderAdminPanel();
+    renderDates();
     renderClasses();
-    toast(`✅ ${dayCnt}일 치 총 ${clsCnt}개 수업이 한꺼번에 생성되었어요!`);
+    toast(`✅ ${fmtDay(schedRange.start)}~${fmtDay(schedRange.end)} · ${targets.length}일 치 총 ${clsCnt}개 수업을 생성했어요!`);
   });
+
+  // ── 기간·요일·시간대 일괄 삭제 ──
+  function renderDelTimeOptions() {
+    const sel = document.getElementById('del-time');
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">전체 시간</option>' + allSlotTimes().map(h => `<option value="${h}">${h}</option>`).join('');
+    sel.value = [...sel.options].some(o => o.value === prev) ? prev : '';
+  }
+
+  function renderDelWeekdays() {
+    const strip = document.getElementById('del-wk-strip');
+    if (!strip) return;
+    const order = ['월', '화', '수', '목', '금', '토', '일'];
+    strip.innerHTML = order.map(w => `
+      <button class="wk-btn ${delWeekdays.has(w) ? 'active' : ''}" data-dwk="${w}">
+        <span>${w}</span>
+      </button>
+    `).join('');
+    strip.querySelectorAll('.wk-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const w = b.dataset.dwk;
+        if (delWeekdays.has(w)) delWeekdays.delete(w);
+        else delWeekdays.add(w);
+        resetDelArm();
+        renderDelWeekdays();
+      });
+    });
+  }
+
+  function delTargets() {
+    const sEl = document.getElementById('del-start');
+    const eEl = document.getElementById('del-end');
+    const tEl = document.getElementById('del-time');
+    const s = (sEl && sEl.value) ? sEl.value : schedRange.start;
+    const e = (eEl && eEl.value) ? eEl.value : schedRange.end;
+    const time = tEl ? tEl.value : '';
+    const ids = [];
+    let clsCnt = 0;
+    rangeDates(s, e).forEach(id => {
+      if (delWeekdays.size && !delWeekdays.has(dowOf(id))) return;
+      const hits = (monthSchedules[id] || []).filter(sl => !time || sl.h === time);
+      if (hits.length) { ids.push(id); clsCnt += hits.length; }
+    });
+    return { ids, clsCnt, dayCnt: ids.length, time, start: s, end: e };
+  }
+
+  function resetDelArm() {
+    delArmed = false;
+    const btn = document.getElementById('del-run-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      btn.textContent = '🗑️ 삭제하기';
+    }
+    const box = document.getElementById('del-preview');
+    if (box) {
+      box.style.color = '#94a3b8';
+      box.innerHTML = '기간·요일·시간을 고른 뒤 <b>조건에 맞는 수업 확인</b>을 눌러 주세요.';
+    }
+  }
+
+  document.getElementById('del-check-btn').addEventListener('click', () => {
+    const t = delTargets();
+    const box = document.getElementById('del-preview');
+    const btn = document.getElementById('del-run-btn');
+    if (!box || !btn) return;
+    if (!t.clsCnt) {
+      resetDelArm();
+      box.style.color = '#94a3b8';
+      box.innerHTML = '조건에 맞는 수업이 없어요. 기간·요일·시간을 다시 확인해 주세요.';
+      return;
+    }
+    const wkTxt = delWeekdays.size ? '매주 ' + ['월', '화', '수', '목', '금', '토', '일'].filter(w => delWeekdays.has(w)).join('·') + '요일' : '모든 요일';
+    const timeTxt = t.time ? `${t.time} 시간대` : '모든 시간';
+    const sample = t.ids.slice(0, 6).map(id => `${fmtDay(id)} ${(monthSchedules[id] || []).length}타임`).join(' · ');
+    box.style.color = '#fbbf24';
+    box.innerHTML = `<b>${t.dayCnt}일 · ${t.clsCnt}개 수업</b>이 삭제 대상이에요.<br>${fmtDay(t.start)} ~ ${fmtDay(t.end)} · ${wkTxt} · ${timeTxt}<br><span style="color:#94a3b8;">${sample}${t.ids.length > 6 ? ' 외 ' + (t.ids.length - 6) + '일' : ''}</span><br>아래 버튼을 누르면 바로 지워져요.`;
+    delArmed = true;
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.textContent = `🗑️ ${t.clsCnt}개 수업 삭제하기`;
+  });
+
+  document.getElementById('del-run-btn').addEventListener('click', () => {
+    if (!delArmed) return;
+    const t = delTargets();
+    if (!t.clsCnt) { resetDelArm(); return; }
+    t.ids.forEach(id => {
+      monthSchedules[id] = (monthSchedules[id] || []).filter(sl => t.time ? sl.h !== t.time : false);
+    });
+    saveMonthSchedules();
+    cleanupBookings();
+    buildDays();
+    delArmed = false;
+    resetDelArm();
+    renderDelTimeOptions();
+    renderBulkWeekdays();
+    renderDates();
+    renderClasses();
+    renderDayMgmt(true);
+    toast(`🗑️ ${t.dayCnt}일 · ${t.clsCnt}개 수업을 삭제했어요`);
+  });
+
+  // ── 날짜별 개별 삭제 ──
+  function renderDayMgmt(resetArm) {
+    if (resetArm) dayDelArmed = null;
+    const inp = document.getElementById('day-mgmt-date');
+    const box = document.getElementById('day-mgmt-list');
+    if (!inp || !box) return;
+    const id = isYmd(inp.value) ? inp.value : TODAY_ID;
+    const arr = [...(monthSchedules[id] || [])].sort((a, b) => a.h.localeCompare(b.h));
+    if (!arr.length) {
+      box.innerHTML = `<div style="text-align:center;padding:18px 14px;color:#64748b;font-size:12.5px;background:var(--surface);border-radius:12px;border:1px solid var(--border);">${fmtDay(id)}에는 개설된 수업이 없어요.</div>`;
+      return;
+    }
+    box.innerHTML = arr.map(s => {
+      const key = `${id}|${s.id}|${s.h}`;
+      const armed = dayDelArmed === key;
+      return `
+      <div class="log-item" style="cursor:default;">
+        <div>
+          <div class="log-ex">${s.h} · ${s.name}</div>
+          <div class="log-sub">${s.coach} · 정원 ${s.max}명</div>
+        </div>
+        <button class="mini-act-btn danger owner-only" data-day-del="${key}">${armed ? '정말 삭제?' : '삭제'}</button>
+      </div>`;
+    }).join('') + `
+      <button class="btn owner-only" data-day-del-all="${id}" style="width:100%;margin-top:4px;background:rgba(244,63,94,0.14);color:#fda4af;border:1px solid rgba(244,63,94,0.35);">${dayDelArmed === 'ALL|' + id ? '정말 이 날 전체 삭제?' : '이 날 수업 전체 삭제'}</button>`;
+
+    box.querySelectorAll('[data-day-del]').forEach(b => {
+      b.addEventListener('click', () => {
+        const key = b.dataset.dayDel;
+        if (dayDelArmed !== key) { dayDelArmed = key; renderDayMgmt(); return; }
+        const parts = key.split('|');
+        const dateId = parts[0], slotId = parts[1], hh = parts[2];
+        monthSchedules[dateId] = (monthSchedules[dateId] || []).filter(sl => !(sl.id === slotId && sl.h === hh));
+        dayDelArmed = null;
+        saveMonthSchedules();
+        cleanupBookings();
+        buildDays();
+        renderDelTimeOptions();
+        renderBulkWeekdays();
+        renderDates();
+        renderClasses();
+        renderDayMgmt();
+        toast(`${fmtDay(dateId)} ${hh} 수업을 삭제했어요`);
+      });
+    });
+
+    box.querySelectorAll('[data-day-del-all]').forEach(b => {
+      b.addEventListener('click', () => {
+        const dateId = b.dataset.dayDelAll;
+        const key = 'ALL|' + dateId;
+        if (dayDelArmed !== key) { dayDelArmed = key; renderDayMgmt(); return; }
+        const n = (monthSchedules[dateId] || []).length;
+        monthSchedules[dateId] = [];
+        dayDelArmed = null;
+        saveMonthSchedules();
+        cleanupBookings();
+        buildDays();
+        renderDelTimeOptions();
+        renderBulkWeekdays();
+        renderDates();
+        renderClasses();
+        renderDayMgmt();
+        toast(`${fmtDay(dateId)} 수업 ${n}개를 모두 삭제했어요`);
+      });
+    });
+  }
+
+  ['gen-start', 'gen-end'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', resetGenArm);
+  });
+  ['del-start', 'del-end', 'del-time'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', resetDelArm);
+  });
+  const dayMgmtInput = document.getElementById('day-mgmt-date');
+  if (dayMgmtInput) dayMgmtInput.addEventListener('change', () => renderDayMgmt(true));
 
   // Admin Sub-tabs
   document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
@@ -2969,6 +3347,28 @@
     document.getElementById('admin-max-concurrent').value = String(policy.maxConcurrent);
     document.getElementById('admin-max-weekly').value = String(policy.maxWeekly);
     document.getElementById('admin-advance-days').value = String(policy.advanceDays);
+
+    // 기간 지정 생성 / 삭제 패널 초기값
+    const genS = document.getElementById('gen-start');
+    const genE = document.getElementById('gen-end');
+    if (genS) genS.value = schedRange.start;
+    if (genE) genE.value = schedRange.end;
+    genArmed = false;
+    renderGenPreview();
+    if (!delInputsInit) {
+      const dS = document.getElementById('del-start');
+      const dE = document.getElementById('del-end');
+      const dD = document.getElementById('day-mgmt-date');
+      if (dS) dS.value = schedRange.start;
+      if (dE) dE.value = schedRange.end;
+      if (dD) dD.value = TODAY_ID;
+      delInputsInit = true;
+    }
+    renderDelWeekdays();
+    renderDelTimeOptions();
+    resetDelArm();
+    renderDayMgmt();
+
     renderBulkWeekdays();
     renderProducts();
     renderMembers();
