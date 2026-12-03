@@ -1108,6 +1108,7 @@
 
     <div class="admin-subtabs">
       <button class="admin-subtab-btn active" data-asec="asec-sched">📅 수업</button>
+      <button class="admin-subtab-btn" data-asec="asec-wod">🔥 루틴</button>
       <button class="admin-subtab-btn" data-asec="asec-prod">🎫 상품</button>
       <button class="admin-subtab-btn" data-asec="asec-mem">👥 회원</button>
       <button class="admin-subtab-btn" data-asec="asec-lock">🔐 락커</button>
@@ -1277,6 +1278,55 @@
     </div>
     <div id="admin-cls-list"></div>
     </div><!-- end asec-sched -->
+
+    <!-- [서브탭] 🔥 요일별 그룹피티 루틴 설정 -->
+    <div class="admin-sec" id="asec-wod">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="sec-title" style="margin-bottom:4px;">🔥 요일별 그룹피티 루틴 설정</div>
+        <div class="sec-note">요일을 골라 그 날 회원 화면 '🏋️ 운동일지' 상단에 보일 오늘의 루틴을 직접 구성해요. 수정하면 회원 화면에 바로 반영됩니다.</div>
+        <div class="sec-note" style="margin-top:10px;">루틴을 만들 요일</div>
+        <div class="weekday-strip" id="wod-admin-wk-strip" style="margin:8px 0 4px;"></div>
+        <div class="form-row" style="grid-template-columns:1fr;margin-top:8px;">
+          <label class="fld">
+            수업 시간/부제
+            <input type="text" id="wod-sub-input" value="50분 수업" />
+          </label>
+        </div>
+        <div class="sec-head" style="margin-top:12px;">
+          <span class="sec-title" style="font-size:13px;">📋 현재 요일 루틴</span>
+        </div>
+        <div id="wod-admin-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <button class="btn owner-only" id="wod-reset-btn" style="width:100%;margin-top:10px;background:var(--surface-2);color:#e2e8f0;border:1px solid var(--border);">↩️ 이 요일을 기본 루틴으로 되돌리기</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;border-color:rgba(56,189,248,0.35);">
+        <div class="sec-title" style="margin-bottom:4px;">➕ 루틴에 종목 추가</div>
+        <div class="sec-note">위에서 선택한 요일의 루틴 맨 뒤에 종목이 추가돼요. (3D 모션 가이드가 있는 29개 운동)</div>
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            종목
+            <select id="wod-ex-select"></select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="fld">
+            횟수 (회)
+            <input type="number" id="wod-reps" value="12" min="1" />
+          </label>
+          <label class="fld">
+            세트 수
+            <input type="number" id="wod-sets" value="4" min="1" />
+          </label>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            코멘트 (선택)
+            <input type="text" id="wod-comment" placeholder="예: 무릎·골반 힌지 체크" />
+          </label>
+        </div>
+        <button class="btn btn-book owner-only" id="wod-add-btn" style="width:100%;margin-top:12px;">루틴에 종목 추가하기</button>
+      </div>
+    </div><!-- end asec-wod -->
 
     <!-- [서브탭 2] 상품(수강권) 관리 -->
     <div class="admin-sec" id="asec-prod">
@@ -1512,14 +1562,9 @@
       <div class="wod-box">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="color:#7dd3fc;font-size:14px;">🔥 오늘의 그룹피티 루틴 (터치: 모션 가이드)</strong>
-          <span style="font-size:11px;color:#94a3b8;">50분 수업</span>
+          <span style="font-size:11px;color:#94a3b8;" id="wod-sub">50분 수업</span>
         </div>
-        <ol class="wod-list">
-          <li><span class="wod-item-link" data-ex="squat">바벨 백스쿼트</span> — 12회 × 4세트 (무릎·골반 힌지 체크)</li>
-          <li><span class="wod-item-link" data-ex="latpulldown">랫풀다운</span> — 15회 × 4세트 (어깨 내림 후 등으로 당기기)</li>
-          <li><span class="wod-item-link" data-ex="deadlift">루마니안 데드리프트</span> — 12회 × 4세트</li>
-          <li><span class="wod-item-link" data-ex="press">덤벨 숄더프레스</span> — 12회 × 3세트</li>
-        </ol>
+        <ol class="wod-list" id="wod-list"></ol>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -2785,6 +2830,7 @@
       btn.classList.add('active');
       document.getElementById(btn.dataset.asec).classList.add('active');
       if (btn.dataset.asec === 'asec-prod') renderProducts();
+      if (btn.dataset.asec === 'asec-wod') renderWodAdmin();
       if (btn.dataset.asec === 'asec-mem') renderMembers();
       if (btn.dataset.asec === 'asec-lock') renderLockers();
       if (btn.dataset.asec === 'asec-push') renderPushPanel();
@@ -3833,6 +3879,7 @@
         selectedWk = b.dataset.wk;
         renderWeekdays();
         renderLogs();
+        renderWod();
       });
     });
   }
@@ -3922,6 +3969,142 @@
     renderQuickChips();
     toast(`${selectedWk}요일 ${ex} (${m === 'kg' ? (kg * reps * sets).toLocaleString() + 'kg 볼륨' : loadText(entry) + ' · ' + (reps * sets) + '회'}) 저장 완료!`);
   });
+
+  // ── 2-1. 요일별 그룹피티 루틴 (관리자 설정 + 회원 화면 렌더링) ──
+  const WOD_KEY = 'withpt_demo_wod';
+  const DEFAULT_WOD_ITEMS = [
+    { key: 'squat', title: '바벨 백스쿼트', reps: 12, sets: 4, comment: '무릎·골반 힌지 체크' },
+    { key: 'latpulldown', title: '랫풀다운', reps: 15, sets: 4, comment: '어깨 내림 후 등으로 당기기' },
+    { key: 'deadlift', title: '루마니안 데드리프트', reps: 12, sets: 4, comment: '' },
+    { key: 'press', title: '덤벨 숄더프레스', reps: 12, sets: 3, comment: '' }
+  ];
+  let wodStore = JSON.parse(localStorage.getItem(WOD_KEY) || '{}');
+  function saveWodStore() { localStorage.setItem(WOD_KEY, JSON.stringify(wodStore)); }
+  function defaultWodDay() {
+    return { sub: '50분 수업', items: DEFAULT_WOD_ITEMS.map(i => ({ key: i.key, title: i.title, reps: i.reps, sets: i.sets, comment: i.comment })) };
+  }
+  function getWodDay(day) {
+    const saved = wodStore[day];
+    if (saved && Array.isArray(saved.items)) {
+      return { sub: saved.sub || '50분 수업', items: saved.items };
+    }
+    return defaultWodDay();
+  }
+  function saveWodDay(day, data) { wodStore[day] = data; saveWodStore(); }
+  function wodSpecText(it) {
+    return `${Number(it.reps) || 0}회 × ${Number(it.sets) || 0}세트${it.comment ? ' (' + it.comment + ')' : ''}`;
+  }
+  function wodExKeyOf(it) {
+    if (it.key && exByKey[it.key]) return it.key;
+    const byTitle = exByTitleMap[it.title];
+    return byTitle ? byTitle.key : '';
+  }
+
+  // 회원 화면: 선택한 요일의 저장된 루틴 렌더링 (없으면 기본 루틴)
+  function renderWod() {
+    const subEl = document.getElementById('wod-sub');
+    const listEl = document.getElementById('wod-list');
+    if (!subEl || !listEl) return;
+    const data = getWodDay(selectedWk);
+    subEl.textContent = data.sub || '50분 수업';
+    if (!data.items.length) {
+      listEl.innerHTML = `<li style="color:#94a3b8;">이 요일 루틴이 아직 없어요. 관리자 화면 🔥 루틴 탭에서 설정해 주세요!</li>`;
+      return;
+    }
+    listEl.innerHTML = data.items.map(it => {
+      const exKey = wodExKeyOf(it);
+      const namePart = exKey
+        ? `<span class="wod-item-link" data-ex="${exKey}">${it.title}</span>`
+        : `<span style="color:#7dd3fc;">${it.title}</span>`;
+      return `<li>${namePart} — ${wodSpecText(it)}</li>`;
+    }).join('');
+  }
+
+  // 관리자 화면: 요일별 루틴 편집 (🔥 루틴 서브탭)
+  let wodAdminDay = WEEKDAYS[todayIdx];
+  function renderWodAdmin() {
+    const strip = document.getElementById('wod-admin-wk-strip');
+    if (!strip) return;
+    strip.innerHTML = WEEKDAYS.map(w => `
+      <button class="wk-btn ${w === wodAdminDay ? 'active' : ''}" data-wod-day="${w}">
+        <span>${w}</span><span class="wk-dot"></span>
+      </button>`).join('');
+    strip.querySelectorAll('[data-wod-day]').forEach(b => {
+      b.addEventListener('click', () => { wodAdminDay = b.dataset.wodDay; renderWodAdmin(); });
+    });
+
+    const data = getWodDay(wodAdminDay);
+    const subInput = document.getElementById('wod-sub-input');
+    if (subInput && document.activeElement !== subInput) subInput.value = data.sub || '50분 수업';
+
+    const listEl = document.getElementById('wod-admin-list');
+    if (!data.items.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:16px;color:#64748b;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">이 요일에 등록된 종목이 없어요. 아래에서 추가해 주세요.</div>`;
+    } else {
+      listEl.innerHTML = data.items.map((it, idx) => `
+        <div class="log-item" style="cursor:default;">
+          <div>
+            <div class="log-ex">${idx + 1}. ${it.title}</div>
+            <div class="log-sub">${wodSpecText(it)}</div>
+          </div>
+          <button class="mini-act-btn danger owner-only" data-wod-del="${idx}">삭제</button>
+        </div>`).join('');
+    }
+    listEl.querySelectorAll('[data-wod-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        data.items.splice(Number(btn.dataset.wodDel), 1);
+        saveWodDay(wodAdminDay, data);
+        renderWodAdmin();
+        renderWod();
+        toast('루틴에서 종목을 삭제했어요');
+      });
+    });
+  }
+
+  document.getElementById('wod-sub-input').addEventListener('change', () => {
+    const data = getWodDay(wodAdminDay);
+    data.sub = document.getElementById('wod-sub-input').value.trim() || '50분 수업';
+    saveWodDay(wodAdminDay, data);
+    renderWod();
+    toast('수업 부제를 저장했어요');
+  });
+
+  // 종목 드롭다운 (EXDB 29개 운동 · 부위별 그룹)
+  (function fillWodExSelect() {
+    const sel = document.getElementById('wod-ex-select');
+    sel.innerHTML = CATS.slice(1).map(c => {
+      const items = EXDB.filter(e => e.cat === c);
+      if (!items.length) return '';
+      return `<optgroup label="${c}">` + items.map(e => `<option value="${e.key}">${e.title}</option>`).join('') + '</optgroup>';
+    }).join('');
+  })();
+
+  document.getElementById('wod-add-btn').addEventListener('click', () => {
+    const key = document.getElementById('wod-ex-select').value;
+    const meta = exByKey[key];
+    if (!meta) { toast('추가할 종목을 선택해 주세요'); return; }
+    const reps = Number(document.getElementById('wod-reps').value || 12);
+    const sets = Number(document.getElementById('wod-sets').value || 4);
+    const comment = document.getElementById('wod-comment').value.trim();
+    const data = getWodDay(wodAdminDay);
+    data.items.push({ key: meta.key, title: meta.title, reps, sets, comment });
+    saveWodDay(wodAdminDay, data);
+    document.getElementById('wod-comment').value = '';
+    renderWodAdmin();
+    renderWod();
+    toast(`[${wodAdminDay}] 루틴에 '${meta.title}' 추가 완료! 회원 화면에 바로 반영됐어요.`);
+  });
+
+  document.getElementById('wod-reset-btn').addEventListener('click', () => {
+    delete wodStore[wodAdminDay];
+    saveWodStore();
+    renderWodAdmin();
+    renderWod();
+    toast(`[${wodAdminDay}] 루틴을 기본 구성으로 되돌렸어요`);
+  });
+
+  renderWod();
+  renderWodAdmin();
 
   bindLogCats();
   renderLogSelect(false);
@@ -4383,9 +4566,13 @@
     if (card && card.dataset.ex) openBurnFitModal(card.dataset.ex);
   });
 
-  document.querySelectorAll('.wod-item-link').forEach(link => {
-    link.addEventListener('click', () => openBurnFitModal(link.dataset.ex));
-  });
+  const wodListEl = document.getElementById('wod-list');
+  if (wodListEl) {
+    wodListEl.addEventListener('click', (e) => {
+      const link = e.target.closest('.wod-item-link');
+      if (link && link.dataset.ex) openBurnFitModal(link.dataset.ex);
+    });
+  }
 
   document.getElementById('bf-close').addEventListener('click', () => {
     bfModal.classList.remove('open');
