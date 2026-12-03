@@ -47,7 +47,8 @@
     justify-content: space-between;
     align-items: center;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+  .brand > div { min-width: 0; }
   .logo-badge {
     width: 34px;
     height: 34px;
@@ -60,8 +61,8 @@
     font-size: 14px;
     color: #fff;
   }
-  .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
-  .brand-sub { font-size: 11px; color: var(--muted); }
+  .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .member-pill {
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -265,6 +266,38 @@
     transition: border-color 0.15s;
   }
   .log-item:active { border-color: var(--accent); }
+  .mem-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .mem-chip.addr {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.3);
+    color: #7dd3fc;
+  }
+  .mem-memo {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    background: rgba(56, 189, 248, 0.07);
+    border-left: 2px solid rgba(56, 189, 248, 0.45);
+    border-radius: 0 6px 6px 0;
+    padding: 5px 8px;
+    margin-top: 2px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .weekday-strip {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -759,9 +792,10 @@
     color: var(--muted);
     font-size: 11.5px;
     font-weight: 700;
-    padding: 5px 10px;
+    padding: 5px 8px;
     border-radius: 999px;
     font-family: inherit;
+    white-space: nowrap;
     cursor: pointer;
   }
   .mode-btn.active {
@@ -951,6 +985,105 @@
   }
   .bf-thumb-wrap { position: relative; }
 
+  /* ===== 회원 로그인 게이트 ===== */
+  #member-session {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 16px 0;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    color: #bae6fd;
+  }
+  #member-session.on { display: flex; }
+  #session-name { font-weight: 800; color: #fff; }
+  #logout-btn {
+    background: rgba(148, 163, 184, 0.16);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #e2e8f0;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: inherit;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #logout-btn:active { background: rgba(148, 163, 184, 0.3); }
+
+  .mlogin-wrap {
+    display: none;
+    justify-content: center;
+    padding: 34px 18px calc(env(safe-area-inset-bottom, 16px) + 40px);
+  }
+  .mlogin-wrap.open { display: flex; }
+  .mlogin-card {
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(165deg, #141c2e, #0d1424);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 20px 20px;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55);
+  }
+  .mlogin-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: #fff;
+    margin: 0 auto 14px;
+  }
+  .mlogin-title { font-size: 17px; font-weight: 800; text-align: center; color: #fff; }
+  .mlogin-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+    line-height: 1.55;
+  }
+  .mlogin-err {
+    font-size: 11.5px;
+    color: #fda4af;
+    font-weight: 600;
+    margin-top: 10px;
+    min-height: 16px;
+    line-height: 1.45;
+  }
+  .mlogin-hint {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 10.5px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .mlogin-hint b { color: #94a3b8; }
+
+  .my-avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+  }
+
   /* ===== 관리자 PIN 게이트 ===== */
   .pin-gate {
     position: fixed;
@@ -1021,7 +1154,7 @@
         <div class="brand-sub" id="header-sub">향동동 · 체계적 웨이트트레이닝</div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
       <button id="bell-btn" style="position:relative;background:var(--surface);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;">
         🔔
         <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;">0</span>
@@ -1032,6 +1165,11 @@
       </div>
     </div>
   </header>
+
+  <div id="member-session">
+    <span>👤 <b id="session-name">김회원 님</b>으로 로그인 중</span>
+    <button id="logout-btn" type="button">로그아웃</button>
+  </div>
 
   <!-- 🔔 알림함 모달 -->
   <div id="notice-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.75);z-index:80;align-items:flex-end;justify-content:center;">
@@ -1402,6 +1540,26 @@
         </div>
         <div class="form-row">
           <label class="fld">
+            성별
+            <select id="mem-gender">
+              <option value="">선택 안 함</option>
+              <option value="남성">남성</option>
+              <option value="여성">여성</option>
+            </select>
+          </label>
+          <label class="fld">
+            생년월일
+            <input type="date" id="mem-birth" />
+          </label>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            주소
+            <input type="text" id="mem-address" placeholder="예: 고양시 덕양구 향동동 00 아파트 101동" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="fld">
             부여할 수강권 상품
             <select id="mem-prod-select"></select>
           </label>
@@ -1412,6 +1570,12 @@
               <option value="계좌이체">계좌이체</option>
               <option value="현금">현금</option>
             </select>
+          </label>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr;">
+          <label class="fld">
+            메모
+            <textarea id="mem-memo" rows="2" placeholder="예: 허리 디스크 주의, 저녁 8시 타임 선호"></textarea>
           </label>
         </div>
         <button class="btn btn-book owner-only" id="add-mem-btn" style="width:100%;margin-top:12px;">회원 등록하기</button>
@@ -1517,11 +1681,36 @@
     </div><!-- end asec-push -->
   </div>
 
+  <!-- 🔐 회원 로그인 게이트 (등록된 회원만 입장) -->
+  <div class="mlogin-wrap open" id="member-login">
+    <div class="mlogin-card">
+      <div class="mlogin-logo">W</div>
+      <div class="mlogin-title">위드PT 회원 로그인</div>
+      <div class="mlogin-sub">센터에 등록된 <b style="color:#cbd5e1;">이름</b>과 <b style="color:#cbd5e1;">휴대폰 번호</b>로 입장해 주세요.</div>
+      <div class="form-row" style="grid-template-columns:1fr;">
+        <label class="fld">
+          이름
+          <input type="text" id="login-name" autocomplete="name" placeholder="예: 홍길동" />
+        </label>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr;">
+        <label class="fld">
+          휴대폰 번호
+          <input type="tel" id="login-phone" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678" />
+        </label>
+      </div>
+      <div class="mlogin-err" id="login-err"></div>
+      <button class="btn btn-book" id="login-btn" style="width:100%;margin-top:4px;">입장하기</button>
+      <div class="mlogin-hint" id="login-hint">위드PT에 등록된 회원만 입장할 수 있어요.<br>등록 문의는 센터 코치에게 말씀해 주세요.</div>
+    </div>
+  </div>
+
   <main id="member-main">
     <!-- 1. 수업 예약/취소 -->
     <section class="tab-panel active" id="tab-book">
       <div class="ticket-card">
         <div>
+          <div class="ticket-sub" id="ticket-mem-name" style="font-size:12px;color:#e0f2fe;font-weight:700;margin-bottom:2px;">김회원 님</div>
           <div class="ticket-name" id="ticket-prod-name">1년권 연말특가 (100회)</div>
           <div class="ticket-count"><span id="remain-cnt">84</span>회 남음</div>
           <div class="ticket-sub">이번 주 출석 2회 · 예약 중 <span id="my-book-cnt">0</span>건</div>
@@ -1530,6 +1719,22 @@
           <span class="pill-tag" id="ticket-status-pill">이용 중</span>
           <div class="ticket-sub" id="ticket-expire" style="margin-top:8px;">~2027.12.31</div>
         </div>
+      </div>
+
+      <!-- 로그인한 회원 내 정보 -->
+      <div class="card" id="my-profile-card" style="margin-bottom:16px;display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <div class="my-avatar" id="my-avatar">김</div>
+            <div style="min-width:0;">
+              <div id="my-profile-name" style="font-size:14.5px;font-weight:800;color:#fff;">김회원 님</div>
+              <div id="my-profile-meta" style="font-size:11px;color:#94a3b8;margin-top:2px;line-height:1.45;"></div>
+            </div>
+          </div>
+          <span id="my-contract-pill" class="pill-tag" style="flex:0 0 auto;">✍️ 계약 미체결</span>
+        </div>
+        <div id="my-profile-address" style="font-size:11.5px;color:#cbd5e1;margin-top:9px;display:none;line-height:1.5;overflow-wrap:anywhere;"></div>
+        <div id="my-profile-memo" class="mem-memo" style="display:none;"></div>
       </div>
 
       <div class="date-strip" id="date-strip"></div>
@@ -2250,15 +2455,18 @@
       memberMain.style.display = 'none';
       if (bottomNav) bottomNav.style.display = 'none';
       adminPanel.classList.add('active');
+      const sp = document.getElementById('member-session');
+      if (sp) sp.classList.remove('on');
+      const lg = document.getElementById('member-login');
+      if (lg) lg.classList.remove('open');
       document.getElementById('header-sub').textContent = '관리자 설정 모드';
       renderAdminPanel();
     } else {
       modeMemberBtn.classList.add('active');
       modeAdminBtn.classList.remove('active');
-      memberMain.style.display = 'block';
-      if (bottomNav) bottomNav.style.display = 'grid';
       adminPanel.classList.remove('active');
       document.getElementById('header-sub').textContent = '향동동 · 체계적 웨이트트레이닝';
+      applyMemberSession();
       renderClasses();
     }
   }
@@ -2876,12 +3084,57 @@
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function todayIsoStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // 회원 부가정보(성별·생년월일·주소·메모) 보조 함수
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  }
+  function fmtBirthDate(birth) {
+    if (!birth) return '';
+    const parts = String(birth).split('-');
+    if (parts.length !== 3) return String(birth);
+    return `${parts[0]}.${parts[1]}.${parts[2]}`;
+  }
+  function ageFromBirth(birth) {
+    if (!birth) return null;
+    const b = new Date(birth);
+    if (isNaN(b.getTime())) return null;
+    const now = new Date();
+    let age = now.getFullYear() - b.getFullYear();
+    const md = now.getMonth() - b.getMonth();
+    if (md < 0 || (md === 0 && now.getDate() < b.getDate())) age--;
+    return (age >= 0 && age < 130) ? age : null;
+  }
+
   const defaultMembers = [
-    { id: 'm1', name: '김회원', phone: '010-4821-3310', prodName: '1년권 연말특가 (100회)', remain: 84, total: 100, expire: '2027.12.31', pay: '카드' },
+    { id: 'm1', name: '김회원', phone: '010-4821-3310', prodName: '1년권 연말특가 (100회)', remain: 84, total: 100, expire: '2027.12.31', pay: '카드', gender: '남성', birth: '1990-03-15', address: '고양시 덕양구 향동동 000 아파트 101동 1203호', memo: '허리 디스크 주의 — 데드리프트는 가벼운 무게로. 저녁 8시 타임 선호.' },
     { id: 'm2', name: '이수진', phone: '010-9230-1142', prodName: '그룹PT 20회권', remain: 3, total: 20, expire: addDaysStr(5), pay: '계좌이체' },
     { id: 'm3', name: '박민준', phone: '010-7712-8904', prodName: '수험생 30회권', remain: 26, total: 30, expire: addDaysStr(82), pay: '카드' }
   ];
   let members = JSON.parse(localStorage.getItem(MEM_KEY) || JSON.stringify(defaultMembers));
+
+  // ===== 회원 로그인 세션 (등록된 회원만 회원 화면 입장) =====
+  const LOGIN_KEY = 'withpt_logged_in_member_id';
+  function onlyDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+  function currentMember() {
+    let id = '';
+    try { id = localStorage.getItem(LOGIN_KEY) || ''; } catch (e) { id = ''; }
+    if (!id) return null;
+    return members.find(m => m.id === id) || null;
+  }
+  function findMemberForLogin(name, phone) {
+    const wantedName = String(name || '').replace(/\s+/g, '').toLowerCase();
+    const wantedPhone = onlyDigits(phone);
+    if (!wantedName || wantedPhone.length < 4) return null;
+    return members.find(m => String(m.name || '').replace(/\s+/g, '').toLowerCase() === wantedName
+      && onlyDigits(m.phone) === wantedPhone) || null;
+  }
 
   function renderProducts() {
     document.getElementById('admin-prod-count').textContent = `${products.length}개`;
@@ -2942,7 +3195,11 @@
     sel.innerHTML = activeProds.map(p => `<option value="${p.id}">${p.name} (${Number(p.price).toLocaleString()}원)</option>`).join('');
 
     const q = (document.getElementById('mem-search').value || '').trim().toLowerCase();
-    const filtered = members.filter(m => !q || m.name.toLowerCase().includes(q) || m.phone.includes(q));
+    const filtered = members.filter(m => !q
+      || (m.name || '').toLowerCase().includes(q)
+      || (m.phone || '').includes(q)
+      || (m.address || '').toLowerCase().includes(q)
+      || (m.memo || '').toLowerCase().includes(q));
 
     const expSoonCnt = members.filter(m => m.remain <= 5).length;
     document.getElementById('kpi-total-mem').textContent = `${members.length}명`;
@@ -2961,13 +3218,21 @@
               <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${m.phone}</span>
             </div>
             <div class="log-sub">${m.prodName} · ~${m.expire} (${m.pay})</div>
+            ${(m.gender || m.birth || m.address) ? `
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+              ${m.gender ? `<span class="mem-chip">${escHtml(m.gender)}</span>` : ''}
+              ${m.birth ? `<span class="mem-chip">🎂 ${escHtml(fmtBirthDate(m.birth))}${ageFromBirth(m.birth) !== null ? ` (만 ${ageFromBirth(m.birth)}세)` : ''}</span>` : ''}
+              ${m.address ? `<span class="mem-chip addr">📍 ${escHtml(m.address)}</span>` : ''}
+            </div>` : ''}
           </div>
           <div style="text-align:right;">
-            <div style="font-size:15px;font-weight:800;color:${m.remain <= 5 ? '#fbbf24' : '#38bdf8'};">${m.remain}/${m.total}회</div>
+            <div style="font-size:15px;font-weight:800;white-space:nowrap;color:${m.remain <= 5 ? '#fbbf24' : '#38bdf8'};">${m.remain}/${m.total}회</div>
             ${m.remain <= 5 ? '<span style="font-size:10px;color:#fbbf24;">만료임박</span>' : ''}
           </div>
         </div>
+        ${m.memo ? `<div class="mem-memo">📝 ${escHtml(m.memo)}</div>` : ''}
         <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="mini-act-btn owner-only" data-mem-act="info" data-id="${m.id}">📝 정보</button>
           <button class="mini-act-btn" data-mem-act="contract" data-id="${m.id}">✍️ 계약서</button>
           <button class="mini-act-btn" data-mem-act="minus" data-id="${m.id}">출석 -1회</button>
           <button class="mini-act-btn owner-only" data-mem-act="plus" data-id="${m.id}">서비스 +1회</button>
@@ -3032,6 +3297,63 @@
           renderMembers();
           toast(`⏸️ ${m.name} 님 ${m.holdStart} 홀딩 적용 (+${diff}일 연장)`);
         });
+      } else if (mode === 'info') {
+        document.getElementById('mem-ed-title').textContent = `📝 ${m.name} 님 회원 정보 수정`;
+        const birthMax = todayIsoStr();
+        body.innerHTML = `
+          <div class="form-row">
+            <label class="fld">
+              회원 성함
+              <input type="text" id="ed-name" value="${escHtml(m.name)}" />
+            </label>
+            <label class="fld">
+              연락처
+              <input type="tel" id="ed-phone" value="${escHtml(m.phone)}" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="fld">
+              성별
+              <select id="ed-gender">
+                <option value=""${!m.gender ? ' selected' : ''}>선택 안 함</option>
+                <option value="남성"${m.gender === '남성' ? ' selected' : ''}>남성</option>
+                <option value="여성"${m.gender === '여성' ? ' selected' : ''}>여성</option>
+              </select>
+            </label>
+            <label class="fld">
+              생년월일
+              <input type="date" id="ed-birth" max="${birthMax}" value="${escHtml(m.birth || '')}" />
+            </label>
+          </div>
+          <div class="form-row" style="grid-template-columns:1fr;">
+            <label class="fld">
+              주소
+              <input type="text" id="ed-address" value="${escHtml(m.address || '')}" placeholder="예: 고양시 덕양구 향동동 00 아파트 101동" />
+            </label>
+          </div>
+          <div class="form-row" style="grid-template-columns:1fr;">
+            <label class="fld">
+              메모
+              <textarea id="ed-memo" rows="2" placeholder="예: 허리 디스크 주의, 저녁 8시 타임 선호">${escHtml(m.memo || '')}</textarea>
+            </label>
+          </div>
+          <button class="btn btn-book" id="ed-info-apply" style="width:100%;margin-top:10px;">회원 정보 저장</button>
+        `;
+        document.getElementById('ed-info-apply').addEventListener('click', () => {
+          const newName = document.getElementById('ed-name').value.trim();
+          if (!newName) { toast('회원 성함을 입력해 주세요'); return; }
+          m.name = newName;
+          m.phone = document.getElementById('ed-phone').value.trim() || m.phone;
+          m.gender = document.getElementById('ed-gender').value;
+          m.birth = document.getElementById('ed-birth').value;
+          m.address = document.getElementById('ed-address').value.trim();
+          m.memo = document.getElementById('ed-memo').value.trim();
+          localStorage.setItem(MEM_KEY, JSON.stringify(members));
+          ed.style.display = 'none';
+          renderMembers();
+          renderMyProfile();
+          toast(`📝 ${m.name} 님 회원 정보가 저장되었어요`);
+        });
       } else {
         document.getElementById('mem-ed-title').textContent = `📅 ${m.name} 님 만료일 직접 변경`;
         body.innerHTML = `
@@ -3082,6 +3404,9 @@
         if (act === 'contract') {
           openContractModal(m);
           return;
+        } else if (act === 'info') {
+          openMemEditor(m, 'info');
+          return;
         } else if (act === 'minus') {
           if (m.remain > 0) m.remain--;
           toast(`${m.name} 님 출석 처리 (-1회)`);
@@ -3109,14 +3434,26 @@
         }
         localStorage.setItem(MEM_KEY, JSON.stringify(members));
         renderMembers();
+        applyMemberSession();
       });
     });
   }
 
   document.getElementById('mem-search').addEventListener('input', renderMembers);
+
+  // 생년월일은 오늘 이후 날짜를 고를 수 없게
+  (function () {
+    const birthEl = document.getElementById('mem-birth');
+    if (birthEl) birthEl.max = todayIsoStr();
+  })();
+
   document.getElementById('add-mem-btn').addEventListener('click', () => {
     const name = document.getElementById('mem-name').value.trim();
     const phone = document.getElementById('mem-phone').value.trim() || '010-0000-0000';
+    const gender = document.getElementById('mem-gender').value;
+    const birth = document.getElementById('mem-birth').value;
+    const address = document.getElementById('mem-address').value.trim();
+    const memo = document.getElementById('mem-memo').value.trim();
     const prodId = document.getElementById('mem-prod-select').value;
     const pay = document.getElementById('mem-pay').value;
     const prod = products.find(p => p.id === prodId) || products[0];
@@ -3127,6 +3464,10 @@
       id: 'm' + Date.now(),
       name,
       phone,
+      gender,
+      birth,
+      address,
+      memo,
       prodName: prod.name,
       remain: prod.count,
       total: prod.count,
@@ -3136,8 +3477,129 @@
     localStorage.setItem(MEM_KEY, JSON.stringify(members));
     document.getElementById('mem-name').value = '';
     document.getElementById('mem-phone').value = '';
+    document.getElementById('mem-gender').value = '';
+    document.getElementById('mem-birth').value = '';
+    document.getElementById('mem-address').value = '';
+    document.getElementById('mem-memo').value = '';
     renderMembers();
     toast(`✅ ${name} 님 등록 완료! (${prod.name})`);
+  });
+
+  // ===== 회원 로그인 게이트 동작 =====
+  function renderLoginHint() {
+    const hint = document.getElementById('login-hint');
+    if (!hint) return;
+    const demo = members.find(m => m.id === 'm1') || members[0];
+    if (demo) {
+      hint.innerHTML = `테스트 계정: <b>${escHtml(demo.name)}</b> / <b>${escHtml(demo.phone)}</b><br>`
+        + `관리자 ‘👥 회원’ 탭에서 새 회원을 등록하면 바로 로그인할 수 있어요.`;
+    } else {
+      hint.textContent = '위드PT에 등록된 회원만 입장할 수 있어요. 등록 문의는 센터 코치에게 말씀해 주세요.';
+    }
+  }
+
+  function renderMyProfile() {
+    const card = document.getElementById('my-profile-card');
+    if (!card) return;
+    const m = currentMember();
+    if (!m) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    document.getElementById('my-avatar').textContent = (m.name || '?').slice(0, 1);
+    document.getElementById('my-profile-name').textContent = `${m.name} 님`;
+    const bits = [];
+    if (m.gender) bits.push(m.gender);
+    if (m.birth) {
+      const age = ageFromBirth(m.birth);
+      bits.push(`${fmtBirthDate(m.birth)}${age !== null ? ` (만 ${age}세)` : ''}`);
+    }
+    document.getElementById('my-profile-meta').textContent = bits.length
+      ? bits.join(' · ')
+      : '생년월일·성별을 등록하면 여기에 표시돼요';
+    const pill = document.getElementById('my-contract-pill');
+    if (m.contractSigned) {
+      pill.textContent = `✅ 계약 완료${m.contractDate ? ' ' + m.contractDate : ''}`;
+      pill.style.background = 'rgba(34,197,94,0.18)';
+      pill.style.color = '#4ade80';
+    } else {
+      pill.textContent = '✍️ 계약 미체결';
+      pill.style.background = 'rgba(244,63,94,0.16)';
+      pill.style.color = '#fda4af';
+    }
+    const addrEl = document.getElementById('my-profile-address');
+    if (m.address) { addrEl.style.display = 'block'; addrEl.textContent = `📍 ${m.address}`; }
+    else { addrEl.style.display = 'none'; addrEl.textContent = ''; }
+    const memoEl = document.getElementById('my-profile-memo');
+    if (m.memo) { memoEl.style.display = 'block'; memoEl.textContent = `📝 ${m.memo}`; }
+    else { memoEl.style.display = 'none'; memoEl.textContent = ''; }
+  }
+
+  function applyMemberSession() {
+    const m = currentMember();
+    const loginEl = document.getElementById('member-login');
+    const sessionEl = document.getElementById('member-session');
+    const nameEl = document.getElementById('session-name');
+    const errEl = document.getElementById('login-err');
+    const inAdmin = adminPanel.classList.contains('active');
+    if (!m) {
+      // 세션은 있는데 명단에서 사라진 회원이면 세션 정리
+      try {
+        if (localStorage.getItem(LOGIN_KEY) && !members.some(x => x.id === localStorage.getItem(LOGIN_KEY))) {
+          localStorage.removeItem(LOGIN_KEY);
+        }
+      } catch (e) {}
+      loginEl.classList.toggle('open', !inAdmin);
+      memberMain.style.display = 'none';
+      if (bottomNav) bottomNav.style.display = 'none';
+      if (sessionEl) sessionEl.classList.remove('on');
+      if (errEl) errEl.textContent = '';
+      renderLoginHint();
+    } else {
+      loginEl.classList.remove('open');
+      if (!inAdmin) {
+        memberMain.style.display = 'block';
+        if (bottomNav) bottomNav.style.display = 'grid';
+        if (sessionEl) { sessionEl.classList.add('on'); nameEl.textContent = `${m.name} 님`; }
+      }
+    }
+    renderMyProfile();
+  }
+
+  function tryMemberLogin() {
+    const nameEl = document.getElementById('login-name');
+    const phoneEl = document.getElementById('login-phone');
+    const errEl = document.getElementById('login-err');
+    const name = nameEl.value.trim();
+    const phone = phoneEl.value.trim();
+    if (!name) { errEl.textContent = '이름을 입력해 주세요.'; nameEl.focus(); return; }
+    if (onlyDigits(phone).length < 4) { errEl.textContent = '휴대폰 번호를 입력해 주세요.'; phoneEl.focus(); return; }
+    const found = findMemberForLogin(name, phone);
+    if (!found) {
+      errEl.textContent = '등록된 회원 정보를 찾을 수 없습니다. 위드PT 센터에 등록 여부를 확인해 주세요.';
+      return;
+    }
+    try { localStorage.setItem(LOGIN_KEY, found.id); } catch (e) {}
+    errEl.textContent = '';
+    nameEl.value = '';
+    phoneEl.value = '';
+    applyMemberSession();
+    renderClasses();
+    toast(`👋 ${found.name} 님, 어서오세요!`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('login-btn').addEventListener('click', tryMemberLogin);
+  document.getElementById('login-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('login-phone').focus();
+  });
+  document.getElementById('login-phone').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryMemberLogin();
+  });
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    const m = currentMember();
+    try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+    applyMemberSession();
+    toast(m ? `${m.name} 님 로그아웃되었습니다` : '로그아웃되었습니다');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   // Lockers Management (Dynamic count)
@@ -3308,6 +3770,8 @@
     currentContractMemberId = m.id;
     document.getElementById('contract-info-box').innerHTML = `
       <div><b>회원 성함:</b> ${m.name} (${m.phone})</div>
+      ${(m.gender || m.birth) ? `<div><b>성별·생년월일:</b> ${[escHtml(m.gender || ''), fmtBirthDate(m.birth)].filter(Boolean).join(' · ')}</div>` : ''}
+      ${m.address ? `<div><b>주소:</b> ${escHtml(m.address)}</div>` : ''}
       <div><b>수강 상품:</b> ${m.prodName} (${m.total}회)</div>
       <div><b>유효 기간:</b> ~ ${m.expire} · <b>결제수단:</b> ${m.pay}</div>
     `;
@@ -3537,7 +4001,14 @@
     const weekCount = bookedIds.filter(bid => getWeekKey(bid.slice(0, 10)) === targetWeek).length;
 
     renderMemberNotices();
-    const kimMem = (typeof members !== 'undefined' && members.find(m => m.name === '김회원')) || null;
+    const kimMem = currentMember()
+      || (typeof members !== 'undefined' && members.find(m => m.name === '김회원'))
+      || null;
+    if (kimMem) {
+      const memNameEl = document.getElementById('ticket-mem-name');
+      if (memNameEl) memNameEl.textContent = `${kimMem.name} 님`;
+    }
+    renderMyProfile();
     document.getElementById('my-book-cnt').textContent = bookedIds.length;
     document.getElementById('remain-cnt').textContent = kimMem ? Math.max(0, kimMem.remain - bookedIds.length) : (84 - bookedIds.length);
     if (kimMem) {
@@ -4660,6 +5131,9 @@
       c.fillText(lb, x, h - 6);
     });
   }
+
+  // ===== 초기 실행: 회원 로그인 세션 복원 (등록된 회원만 회원 화면 표시) =====
+  applyMemberSession();
 })();
 </script>
 </body>
