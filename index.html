@@ -1279,13 +1279,18 @@
         <button id="close-contract-modal" style="background:#f1f5f9;border:none;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;">✕</button>
       </div>
       <div id="contract-info-box" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.6;margin-bottom:12px;"></div>
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#78350f;line-height:1.5;margin-bottom:12px;">
-        <b>[이용 및 환불 규정 안내]</b><br>
-        • 그룹수업 예약 및 취소는 센터 설정 마감 시간 준수 (노쇼 시 1회 차감)<br>
-        • 중도 환불 시 이용 일수/횟수 및 위약금(10%) 공제 후 정산<br>
-        • 회원권 홀딩은 사전 신청 기간에 한해 만료일 연장 적용
+      <div id="contract-none-note" style="display:none;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:10px;padding:14px 12px;font-size:12px;color:#475569;line-height:1.6;text-align:center;margin-bottom:12px;">
+        아직 관리자가 보낸 계약서가 없어요.<br>계약서가 도착하면 상단에 <b>서명 배너</b>가 표시됩니다.
       </div>
-      <div id="contract-sign-area">
+      <div id="contract-read-box" style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:11.5px;font-weight:800;color:#334155;">계약 내용</span>
+          <span style="font-size:10px;color:#64748b;background:#f1f5f9;border-radius:999px;padding:2px 8px;">🔒 관리자 작성 · 읽기 전용</span>
+        </div>
+        <div id="contract-doc" style="font-size:12px;line-height:1.7;color:#1e293b;"></div>
+      </div>
+      <div style="font-size:10.5px;color:#94a3b8;line-height:1.5;margin-bottom:10px;">테스트 환경에서는 버튼으로 메일·문자·공유 앱이 열리며, 실제 서버 연동 시 완전 자동 발송됩니다.</div>
+      <div id="contract-sign-area" style="display:none;">
         <div class="form-row" style="grid-template-columns:1fr;margin-bottom:8px;">
           <label class="fld" style="color:#475569;">
             회원 이메일 (사본 수신용)
@@ -1298,16 +1303,69 @@
           <button id="clear-sign-btn" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;">다시 쓰기</button>
         </div>
         <canvas id="sign-canvas" width="340" height="130" style="width:100%;height:130px;background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:10px;touch-action:none;"></canvas>
-        <button class="btn btn-book" id="save-contract-btn" style="width:100%;margin-top:12px;">계약 동의 및 사본 발송</button>
+        <button class="btn btn-book" id="save-contract-btn" style="width:100%;margin-top:12px;">✅ 위 내용 확인 · 서명 완료</button>
+        <div style="font-size:10.5px;color:#64748b;line-height:1.5;margin-top:8px;text-align:center;">서명 완료 후 내 이메일·카톡·문자로 사본을 받아볼 수 있어요.</div>
       </div>
-      <div id="contract-done-area" style="display:none;text-align:center;">
-        <div style="font-size:12px;color:#16a34a;font-weight:700;margin-bottom:4px;" id="contract-done-date"></div>
-        <div style="font-size:11px;color:#475569;margin-bottom:8px;" id="contract-done-emails"></div>
-        <img id="contract-done-img" style="width:100%;max-height:130px;object-fit:contain;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;" />
-        <div style="display:flex;gap:8px;">
-          <a id="contract-mailto-btn" href="#" class="btn btn-book" style="flex:1;text-decoration:none;text-align:center;">📧 메일로 보내기</a>
-          <a id="contract-dl-btn" download="위드PT_전자계약서_서명.png" href="#" class="btn btn-cancel" style="flex:1;text-decoration:none;text-align:center;color:#0f172a;border-color:#cbd5e1;background:#f1f5f9;">💬 서명 저장·공유</a>
+      <div id="contract-done-area" style="display:none;">
+        <div style="text-align:center;font-size:13px;color:#16a34a;font-weight:800;margin-bottom:4px;" id="contract-done-date"></div>
+        <div style="text-align:center;font-size:11px;color:#475569;margin-bottom:8px;" id="contract-done-emails"></div>
+        <img id="contract-done-img" style="width:100%;max-height:130px;object-fit:contain;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;" />
+        <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:7px;">📩 계약서 사본 받아보기</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <a id="contract-mailto-btn" href="#" class="btn btn-book" style="text-decoration:none;text-align:center;">📧 내 이메일로 받기</a>
+          <button id="contract-share-btn" class="btn btn-cancel" style="background:#fef9c3;border-color:#fde047;color:#854d0e;">💬 카톡·문자로 공유하기</button>
+          <a id="contract-dl-btn" download="위드PT_전자계약서_서명.png" href="#" class="btn btn-cancel" style="text-decoration:none;text-align:center;color:#0f172a;border-color:#cbd5e1;background:#f1f5f9;">🖼️ 서명본 이미지 저장</a>
+          <a id="contract-sms-link" href="#" style="display:none;text-align:center;font-size:11.5px;color:#1d4ed8;text-decoration:underline;">📱 문자 앱 열기</a>
+          <div id="contract-copy-fallback" style="display:none;text-align:left;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:10px;font-size:11px;color:#334155;">
+            <div style="font-weight:800;margin-bottom:4px;">📋 아래 계약서 내용을 길게 눌러 복사해 주세요</div>
+            <pre id="contract-copy-text" style="white-space:pre-wrap;font-family:inherit;font-size:10.5px;line-height:1.6;margin:0;max-height:170px;overflow-y:auto;-webkit-user-select:text;user-select:text;"></pre>
+          </div>
         </div>
+        <div style="font-size:10.5px;color:#94a3b8;line-height:1.5;margin-top:9px;text-align:center;">테스트 환경에서는 버튼으로 메일·문자·공유 앱이 열리며, 실제 서버 연동 시 완전 자동 발송됩니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🧾 관리자 전자계약서 작성·발송 모달 -->
+  <div id="admin-contract-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:86;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:520px;background:#0f172a;border:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px 30px;max-height:92vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;gap:8px;">
+        <strong style="font-size:15px;color:#fff;">🧾 전자계약서 작성·발송</strong>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="ac-status" style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.2);color:#cbd5e1;">미발송</span>
+          <button id="ac-close" style="background:rgba(148,163,184,0.18);border:none;border-radius:50%;width:28px;height:28px;color:#e2e8f0;font-size:14px;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div id="ac-info" style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6;color:#e2e8f0;margin-bottom:12px;"></div>
+      <div id="ac-edit-area">
+        <div class="form-row">
+          <label class="fld">수강 상품<input type="text" id="ac-product" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
+          <label class="fld">계약 금액<input type="text" id="ac-amount" placeholder="예: 1,200,000원" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
+        </div>
+        <div class="form-row">
+          <label class="fld">유효기간<input type="text" id="ac-period" placeholder="예: 2026.12.03 ~ 2027.12.31" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
+          <label class="fld">결제수단<input type="text" id="ac-payment" placeholder="예: 카드" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
+        </div>
+        <label class="fld" style="display:block;margin-bottom:4px;">계약 본문 — 환불 규정·특약·안내 (자유롭게 수정·추가)
+          <textarea id="ac-body" rows="11" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;line-height:1.65;font-size:12.5px;"></textarea>
+        </label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px;">
+          <button class="mini-act-btn" id="ac-restore-tpl">↩️ 기본 템플릿 불러오기</button>
+          <button class="mini-act-btn" id="ac-preview-btn">👀 회원 화면 미리보기</button>
+        </div>
+        <div id="ac-preview" style="display:none;background:#fff;color:#0f172a;border-radius:12px;padding:12px;margin-bottom:10px;"></div>
+        <div id="ac-sent-note" style="display:none;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:8px 11px;font-size:11.5px;color:#fbbf24;line-height:1.5;margin-bottom:10px;"></div>
+        <button class="btn btn-book owner-only" id="ac-send-btn" style="width:100%;">📤 회원에게 계약서 보내기</button>
+        <div style="font-size:10.5px;color:#94a3b8;line-height:1.5;margin-top:8px;">발송하면 회원 화면에 <b style="color:#e2e8f0;">서명 배너</b>와 🔔 알림이 뜨고, 회원이 자필 서명하면 관리자 화면에 ✅ 계약완료로 표시됩니다.</div>
+      </div>
+      <div id="ac-signed-area" style="display:none;">
+        <div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#4ade80;font-weight:800;text-align:center;margin-bottom:10px;" id="ac-signed-date"></div>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-bottom:8px;" id="ac-signed-memo"></div>
+        <img id="ac-signed-img" style="width:100%;max-height:150px;object-fit:contain;background:#f8fafc;border:1px solid #334155;border-radius:10px;margin-bottom:10px;" />
+        <div style="font-size:11.5px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">📄 서명 당시 계약 내용 (원본 보관)</div>
+        <div id="ac-signed-doc" style="background:#111827;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;color:#cbd5e1;white-space:pre-wrap;max-height:260px;overflow-y:auto;"></div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">서명이 완료된 계약서는 원본으로 보관됩니다. 내용을 바꾸려면 새 계약서를 작성해 재발송해 주세요.</div>
+        <button class="mini-act-btn owner-only" id="ac-new-contract-btn" style="width:100%;justify-content:center;margin-top:10px;">🔁 새 계약서 작성 (재계약)</button>
       </div>
     </div>
   </div>
@@ -1803,6 +1861,15 @@
   <main id="member-main">
     <!-- 1. 수업 예약/취소 -->
     <section class="tab-panel active" id="tab-book">
+      <!-- ✍️ 서명 대기 계약서 배너 (관리자가 발송하면 자동 표시) -->
+      <div id="contract-banner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:14px;padding:13px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(245,158,11,0.22);">
+        <div style="min-width:0;">
+          <div style="font-size:13.5px;font-weight:800;color:#fff;">✍️ 서명 대기 중인 계약서가 있어요</div>
+          <div id="contract-banner-sub" style="font-size:11px;color:#fff7ed;margin-top:2px;line-height:1.45;">관리자가 보낸 수강권 계약서를 확인하고 서명해 주세요.</div>
+        </div>
+        <button id="contract-banner-btn" style="flex:0 0 auto;background:#fff;color:#c2410c;border:none;border-radius:9px;padding:9px 11px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;">확인 및 서명하기</button>
+      </div>
+
       <div class="ticket-card">
         <div>
           <div class="ticket-sub" id="ticket-mem-name" style="font-size:12px;color:#e0f2fe;font-weight:700;margin-bottom:2px;">김회원 님</div>
@@ -1830,6 +1897,7 @@
         </div>
         <div id="my-profile-address" style="font-size:11.5px;color:#cbd5e1;margin-top:9px;display:none;line-height:1.5;overflow-wrap:anywhere;"></div>
         <div id="my-profile-memo" class="mem-memo" style="display:none;"></div>
+        <button id="my-contract-view-btn" class="mini-act-btn" style="display:none;width:100%;margin-top:10px;justify-content:center;">✅ 전자계약서 완료 · 사본 보기</button>
       </div>
 
       <div class="date-strip" id="date-strip"></div>
@@ -2648,7 +2716,8 @@
   function renderMemberNotices() {
     const badge = document.getElementById('bell-badge');
     const listEl = document.getElementById('notice-modal-list');
-    const myNotices = memberNotices.filter(n => n.member === '김회원' || n.member === 'ALL');
+    const meName = (currentMember() || {}).name || '김회원';
+    const myNotices = memberNotices.filter(n => n.member === meName || n.member === 'ALL');
     const unread = myNotices.filter(n => !n.read).length;
 
     if (badge) {
@@ -2688,8 +2757,9 @@
     if (e.target.id === 'notice-modal') document.getElementById('notice-modal').style.display = 'none';
   });
   document.getElementById('mark-all-read-btn').addEventListener('click', () => {
+    const meName = (currentMember() || {}).name || '김회원';
     memberNotices.forEach(n => {
-      if (n.member === '김회원' || n.member === 'ALL') n.read = true;
+      if (n.member === meName || n.member === 'ALL') n.read = true;
     });
     localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices));
     renderMemberNotices();
@@ -3225,6 +3295,94 @@
       && onlyDigits(m.phone) === wantedPhone) || null;
   }
 
+  // ===== 전자계약서 공통 도우미 (관리자 작성 → 회원 서명 → 사본 수령) =====
+  const CONTRACT_TEMPLATE = [
+    '[이용 및 환불 규정]',
+    '• 그룹수업 예약·취소는 센터 예약 정책(마감 시간)을 준수하며, 무단 불참(노쇼) 시 1회가 차감됩니다.',
+    '• 중도 환불 시 이용 일수·횟수와 위약금(10%)을 공제한 후 정산합니다.',
+    '• 회원권 홀딩은 사전 신청 기간에 한해 만료일이 연장 적용됩니다.',
+    '',
+    '[특약사항]',
+    '• 회원은 센터의 안전 수칙과 코치의 지도에 따라 운동에 참여합니다.',
+    '• 부상·질환 등 주의가 필요한 사항은 수업 전 코치에게 미리 알립니다.',
+    '• 본 계약은 회원의 자필 전자서명으로 체결되며, 서명본은 회원과 위드PT가 각각 보관합니다.'
+  ].join('\n');
+
+  function contractStatusOf(m) {
+    if (!m) return 'none';
+    if (m.contractStatus) return m.contractStatus;
+    return m.contractSigned ? 'signed' : 'none';
+  }
+
+  function contractFieldsOf(m) {
+    const f = m.contractFields || {};
+    const prod = products.find(p => p.name === m.prodName);
+    const price = prod ? `${Number(prod.price).toLocaleString()}원` : '';
+    return {
+      product: f.product || m.prodName || '',
+      amount: f.amount || price,
+      period: f.period || (m.expire ? `계약일 ~ ${m.expire}` : ''),
+      payment: f.payment || m.pay || ''
+    };
+  }
+
+  function contractBodyOf(m) {
+    return (m && m.contractContent) ? m.contractContent : CONTRACT_TEMPLATE;
+  }
+
+  function contractStamp() {
+    const d = new Date();
+    return `${addDaysStr(0)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function buildContractText(m) {
+    const f = contractFieldsOf(m);
+    const lines = [
+      '위드PT 그룹수업 수강권 전자계약서',
+      '',
+      '■ 회원 정보',
+      `성명: ${m.name}`,
+      `연락처: ${m.phone}`
+    ];
+    if (m.birth) lines.push(`생년월일: ${fmtBirthDate(m.birth)}`);
+    if (m.address) lines.push(`주소: ${m.address}`);
+    lines.push(
+      '', '■ 계약 내용',
+      `수강 상품: ${f.product}`,
+      `계약 금액: ${f.amount}`,
+      `유효기간: ${f.period}`,
+      `결제수단: ${f.payment}`,
+      '', contractBodyOf(m)
+    );
+    if (contractStatusOf(m) === 'signed') {
+      lines.push('', `- 체결일: ${m.contractSignedAt || m.contractDate || ''}`, '- 서명: 회원 자필 전자서명 (이미지 첨부)');
+    }
+    return lines.join('\n');
+  }
+
+  function renderContractDocHtml(m) {
+    const f = contractFieldsOf(m);
+    const info = [];
+    if (m.gender) info.push(escHtml(m.gender));
+    if (m.birth) info.push(fmtBirthDate(m.birth));
+    return `
+      <div style="text-align:center;font-size:13.5px;font-weight:800;color:#0f172a;letter-spacing:-0.2px;">위드PT 그룹수업 수강권 전자계약서</div>
+      <div style="margin-top:9px;border-top:1px solid #e2e8f0;padding-top:9px;font-size:11.5px;color:#475569;line-height:1.7;">
+        <div><b style="color:#0f172a;">${escHtml(m.name)}</b> · ${escHtml(m.phone)}</div>
+        ${info.length ? `<div>${info.join(' · ')}</div>` : ''}
+        ${m.address ? `<div style="overflow-wrap:anywhere;">📍 ${escHtml(m.address)}</div>` : ''}
+      </div>
+      <div style="margin-top:9px;border-top:1px dashed #cbd5e1;padding-top:9px;font-size:12px;color:#0f172a;line-height:1.85;">
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">수강 상품</span><b style="text-align:right;">${escHtml(f.product)}</b></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">계약 금액</span><b>${escHtml(f.amount)}</b></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">유효기간</span><b>${escHtml(f.period)}</b></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">결제수단</span><b>${escHtml(f.payment)}</b></div>
+      </div>
+      <div style="margin-top:9px;border-top:1px dashed #cbd5e1;padding-top:9px;white-space:pre-wrap;font-size:11.5px;line-height:1.75;color:#1e293b;overflow-wrap:anywhere;">${escHtml(contractBodyOf(m))}</div>
+      <div style="margin-top:11px;font-size:10.5px;color:#64748b;text-align:center;line-height:1.5;">위 계약 내용을 확인하였으며, 자필 전자서명으로 동의합니다.</div>
+    `;
+  }
+
   function renderProducts() {
     document.getElementById('admin-prod-count').textContent = `${products.length}개`;
     document.getElementById('admin-prod-list').innerHTML = products.map(p => `
@@ -3302,7 +3460,7 @@
           <div>
             <div class="log-ex">
               ${m.name}
-              ${m.contractSigned ? `<span style="font-size:10px;background:rgba(34,197,94,0.18);color:#4ade80;padding:1px 6px;border-radius:4px;margin-left:4px;">✅ 계약완료</span>` : ''}
+              ${contractStatusOf(m) === 'signed' ? `<span style="font-size:10px;background:rgba(34,197,94,0.18);color:#4ade80;padding:1px 6px;border-radius:4px;margin-left:4px;">✅ 계약완료</span>` : (contractStatusOf(m) === 'sent' ? `<span style="font-size:10px;background:rgba(245,158,11,0.18);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">✍️ 서명 대기</span>` : '')}
               ${m.holding ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">⏸️ 홀딩중 (${m.holdStart})</span>` : ''}
               <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${m.phone}</span>
             </div>
@@ -3322,7 +3480,7 @@
         ${m.memo ? `<div class="mem-memo">📝 ${escHtml(m.memo)}</div>` : ''}
         <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
           <button class="mini-act-btn owner-only" data-mem-act="info" data-id="${m.id}">📝 정보</button>
-          <button class="mini-act-btn" data-mem-act="contract" data-id="${m.id}">✍️ 계약서</button>
+          <button class="mini-act-btn owner-only" data-mem-act="contract" data-id="${m.id}">${contractStatusOf(m) === 'signed' ? '📄 계약서 사본' : (contractStatusOf(m) === 'sent' ? '✏️ 계약서 수정' : '🧾 계약서 작성')}</button>
           <button class="mini-act-btn" data-mem-act="minus" data-id="${m.id}">출석 -1회</button>
           <button class="mini-act-btn owner-only" data-mem-act="plus" data-id="${m.id}">서비스 +1회</button>
           <button class="mini-act-btn owner-only" data-mem-act="ext" data-id="${m.id}">📅 기간연장</button>
@@ -3491,7 +3649,7 @@
         const m = members.find(x => x.id === id);
         if (!m) return;
         if (act === 'contract') {
-          openContractModal(m);
+          openAdminContractEditor(m);
           return;
         } else if (act === 'info') {
           openMemEditor(m, 'info');
@@ -3605,14 +3763,23 @@
       ? bits.join(' · ')
       : '생년월일·성별을 등록하면 여기에 표시돼요';
     const pill = document.getElementById('my-contract-pill');
-    if (m.contractSigned) {
-      pill.textContent = `✅ 계약 완료${m.contractDate ? ' ' + m.contractDate : ''}`;
+    const cst = contractStatusOf(m);
+    const viewBtn = document.getElementById('my-contract-view-btn');
+    if (cst === 'signed') {
+      pill.textContent = `✅ 계약 완료${m.contractSignedAt || m.contractDate ? ' ' + (m.contractSignedAt || m.contractDate) : ''}`;
       pill.style.background = 'rgba(34,197,94,0.18)';
       pill.style.color = '#4ade80';
+      if (viewBtn) viewBtn.style.display = 'flex';
+    } else if (cst === 'sent') {
+      pill.textContent = '✍️ 서명 대기';
+      pill.style.background = 'rgba(245,158,11,0.18)';
+      pill.style.color = '#fbbf24';
+      if (viewBtn) viewBtn.style.display = 'none';
     } else {
       pill.textContent = '✍️ 계약 미체결';
       pill.style.background = 'rgba(244,63,94,0.16)';
       pill.style.color = '#fda4af';
+      if (viewBtn) viewBtn.style.display = 'none';
     }
     const addrEl = document.getElementById('my-profile-address');
     if (m.address) { addrEl.style.display = 'block'; addrEl.textContent = `📍 ${m.address}`; }
@@ -3651,6 +3818,7 @@
       }
     }
     renderMyProfile();
+    renderContractBanner();
   }
 
   function tryMemberLogin() {
@@ -3855,53 +4023,359 @@
     hasSignedStroke = false;
   });
 
+  let currentContractImage = '';
+  let adminContractMemberId = null;
+  let adminContractRenew = false;
+
+  // ===== 회원 화면: 계약서 확인 · 자필 서명 · 사본 수령 =====
   function openContractModal(m) {
     currentContractMemberId = m.id;
+    const st = contractStatusOf(m);
     document.getElementById('contract-info-box').innerHTML = `
-      <div><b>회원 성함:</b> ${m.name} (${m.phone})</div>
+      <div><b>회원 성함:</b> ${escHtml(m.name)} (${escHtml(m.phone)})</div>
       ${(m.gender || m.birth) ? `<div><b>성별·생년월일:</b> ${[escHtml(m.gender || ''), fmtBirthDate(m.birth)].filter(Boolean).join(' · ')}</div>` : ''}
       ${m.address ? `<div><b>주소:</b> ${escHtml(m.address)}</div>` : ''}
-      <div><b>수강 상품:</b> ${m.prodName} (${m.total}회)</div>
-      <div><b>유효 기간:</b> ~ ${m.expire} · <b>결제수단:</b> ${m.pay}</div>
     `;
-    if (m.contractSigned && m.signatureData) {
-      document.getElementById('contract-sign-area').style.display = 'none';
-      document.getElementById('contract-done-area').style.display = 'block';
-      document.getElementById('contract-done-date').textContent = `✅ 전자계약 체결 완료 (${m.contractDate})`;
-      document.getElementById('contract-done-emails').textContent = `수신: with-pt@naver.com${m.email ? ' · ' + m.email : ''}`;
-      document.getElementById('contract-done-img').src = m.signatureData;
-      const subj = encodeURIComponent(`[위드PT] ${m.name} 님 수강권 전자계약서 사본`);
-      const body = encodeURIComponent(`위드PT 그룹수업 수강권 계약이 체결되었습니다.\n\n- 회원명: ${m.name} (${m.phone})\n- 상품명: ${m.prodName} (${m.total}회)\n- 유효기간: ~${m.expire}\n- 체결일: ${m.contractDate}`);
-      const toList = m.email ? `with-pt@naver.com,${m.email}` : 'with-pt@naver.com';
-      document.getElementById('contract-mailto-btn').href = `mailto:${toList}?subject=${subj}&body=${body}`;
-      document.getElementById('contract-dl-btn').href = m.signatureData;
-    } else {
-      document.getElementById('contract-sign-area').style.display = 'block';
-      document.getElementById('contract-done-area').style.display = 'none';
+    document.getElementById('contract-doc').innerHTML = st === 'none' ? '' : renderContractDocHtml(m);
+    document.getElementById('contract-read-box').style.display = st === 'none' ? 'none' : 'block';
+    document.getElementById('contract-none-note').style.display = st === 'none' ? 'block' : 'none';
+    const signArea = document.getElementById('contract-sign-area');
+    const doneArea = document.getElementById('contract-done-area');
+    document.getElementById('contract-sms-link').style.display = 'none';
+    document.getElementById('contract-copy-fallback').style.display = 'none';
+    if (st === 'signed') {
+      signArea.style.display = 'none';
+      doneArea.style.display = 'block';
+      document.getElementById('contract-done-date').textContent = `✅ 전자계약 체결 완료 (${m.contractSignedAt || m.contractDate || ''})`;
+      document.getElementById('contract-done-emails').textContent = m.email
+        ? `사본 수신: ${m.email} · 참조 with-pt@naver.com`
+        : '사본 수신: with-pt@naver.com';
+      document.getElementById('contract-done-img').src = m.signatureData || '';
+      document.getElementById('contract-mailto-btn').href = buildContractMailto(m);
+      document.getElementById('contract-dl-btn').download = `위드PT_전자계약서_${m.name}.png`;
+      currentContractImage = '';
+      buildContractImage(m).then(url => {
+        currentContractImage = url;
+        document.getElementById('contract-dl-btn').href = url;
+      }).catch(() => {});
+      const smsBody = `[위드PT] ${m.name} 님 수강권 전자계약서 체결 완료 (${m.contractSignedAt || m.contractDate || ''}). 사본 문의는 센터로 연락 주세요.`;
+      document.getElementById('contract-sms-link').href = `sms:${onlyDigits(m.phone)}${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(smsBody)}`;
+    } else if (st === 'sent') {
+      signArea.style.display = 'block';
+      doneArea.style.display = 'none';
       document.getElementById('contract-mem-email').value = m.email || '';
       signCtx.clearRect(0, 0, signCanvas.width, signCanvas.height);
       hasSignedStroke = false;
+    } else {
+      signArea.style.display = 'none';
+      doneArea.style.display = 'none';
     }
     document.getElementById('contract-modal').style.display = 'flex';
+  }
+
+  function buildContractMailto(m) {
+    const memberEmail = (m.email || '').trim();
+    const to = memberEmail || 'with-pt@naver.com';
+    const cc = memberEmail ? `cc=${encodeURIComponent('with-pt@naver.com')}&` : '';
+    const subj = encodeURIComponent(`[위드PT] ${m.name} 님 수강권 전자계약서 사본`);
+    const body = encodeURIComponent(buildContractText(m));
+    return `mailto:${to}?${cc}subject=${subj}&body=${body}`;
+  }
+
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const out = [];
+    String(text).split('\n').forEach(par => {
+      if (!par.trim()) { out.push(''); return; }
+      let line = '';
+      for (const ch of par) {
+        const test = line + ch;
+        if (line && ctx.measureText(test).width > maxWidth) { out.push(line); line = ch; }
+        else line = test;
+      }
+      if (line) out.push(line);
+    });
+    return out;
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(',');
+    const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/png';
+    const bin = atob(parts[1] || '');
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  // 계약서 + 서명을 한 장의 PNG로 합성 (이미지 저장·공유용)
+  function buildContractImage(m) {
+    return new Promise((resolve) => {
+      const W = 900, PAD = 56, LINE = 34;
+      const measure = document.createElement('canvas').getContext('2d');
+      measure.font = '500 22px Pretendard, sans-serif';
+      const lines = wrapCanvasLines(measure, buildContractText(m), W - PAD * 2);
+      const H = PAD * 2 + 80 + lines.length * LINE + 300;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+      c.textAlign = 'center'; c.fillStyle = '#0f172a';
+      c.font = '800 30px Pretendard, sans-serif';
+      c.fillText('위드PT 그룹수업 수강권 전자계약서', W / 2, PAD + 16);
+      c.textAlign = 'left'; c.fillStyle = '#1e293b';
+      c.font = '500 22px Pretendard, sans-serif';
+      let y = PAD + 82;
+      lines.forEach(l => { c.fillText(l, PAD, y); y += LINE; });
+      y += 24;
+      c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(PAD, y); c.lineTo(W - PAD, y); c.stroke();
+      y += 32;
+      c.fillStyle = '#475569'; c.font = '700 20px Pretendard, sans-serif';
+      c.fillText(`회원 자필 서명  ·  체결일 ${m.contractSignedAt || m.contractDate || ''}`, PAD, y);
+      const finish = () => {
+        c.strokeStyle = '#94a3b8';
+        c.strokeRect(PAD, y + 16, 420, 190);
+        resolve(cv.toDataURL('image/png'));
+      };
+      if (m.signatureData) {
+        const img = new Image();
+        img.onload = () => {
+          const r = Math.min(400 / img.width, 170 / img.height, 1);
+          c.drawImage(img, PAD + 10, y + 26, img.width * r, img.height * r);
+          finish();
+        };
+        img.onerror = finish;
+        img.src = m.signatureData;
+      } else finish();
+    });
+  }
+
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function shareContractCopy(m) {
+    const text = buildContractText(m);
+    const title = `[위드PT] ${m.name} 님 수강권 전자계약서 사본`;
+    let file = null;
+    try {
+      const url = currentContractImage || await buildContractImage(m);
+      currentContractImage = url;
+      file = new File([dataUrlToBlob(url)], `위드PT_전자계약서_${m.name}.png`, { type: 'image/png' });
+    } catch (e) { file = null; }
+    if (navigator.share) {
+      try {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title, text, files: [file] });
+          return;
+        }
+        await navigator.share({ title, text });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const copied = legacyCopy(text);
+    document.getElementById('contract-sms-link').style.display = 'block';
+    document.getElementById('contract-copy-text').textContent = text;
+    document.getElementById('contract-copy-fallback').style.display = 'block';
+    toast(copied ? '계약서 내용을 복사했어요. 카톡·문자에 붙여넣어 보내세요.' : '아래 계약서 내용을 길게 눌러 복사해 주세요.');
   }
 
   document.getElementById('close-contract-modal').addEventListener('click', () => {
     document.getElementById('contract-modal').style.display = 'none';
   });
 
+  function renderContractBanner() {
+    const banner = document.getElementById('contract-banner');
+    if (!banner) return;
+    const m = currentMember();
+    const inAdmin = adminPanel.classList.contains('active');
+    if (!m || inAdmin || contractStatusOf(m) !== 'sent') {
+      banner.style.display = 'none';
+      return;
+    }
+    banner.style.display = 'flex';
+    const sub = document.getElementById('contract-banner-sub');
+    if (sub) sub.textContent = `${m.contractSentAt ? m.contractSentAt + ' 발송 · ' : ''}관리자가 보낸 수강권 계약서를 확인하고 서명해 주세요.`;
+  }
+
+  document.getElementById('contract-banner-btn').addEventListener('click', () => {
+    const m = currentMember();
+    if (m) openContractModal(m);
+  });
+
+  document.getElementById('my-contract-view-btn').addEventListener('click', () => {
+    const m = currentMember();
+    if (m) openContractModal(m);
+  });
+
+  document.getElementById('contract-share-btn').addEventListener('click', () => {
+    const m = members.find(x => x.id === currentContractMemberId);
+    if (m) shareContractCopy(m);
+  });
+
   document.getElementById('save-contract-btn').addEventListener('click', () => {
     if (!hasSignedStroke) { toast('서명란에 서명을 해주세요!'); return; }
     const m = members.find(x => x.id === currentContractMemberId);
     if (!m) return;
+    if (contractStatusOf(m) !== 'sent') { toast('서명 대기 중인 계약서가 아니에요'); return; }
     m.email = document.getElementById('contract-mem-email').value.trim();
+    m.contractStatus = 'signed';
     m.contractSigned = true;
+    m.contractSignedAt = contractStamp();
     m.contractDate = addDaysStr(0);
     m.signatureData = signCanvas.toDataURL('image/png');
     localStorage.setItem(MEM_KEY, JSON.stringify(members));
-    pushMemberNotice(m.name, `✍️ 위드PT 수강권 전자계약(${m.prodName})이 체결되었어요!`);
-    openContractModal(m);
     renderMembers();
-    toast(`✅ 계약 완료! 사본 발송 버튼으로 바로 보낼 수 있어요`);
+    renderMyProfile();
+    renderContractBanner();
+    openContractModal(m);
+    toast('✅ 전자계약이 체결되었어요. 아래에서 사본을 받아보세요.');
+  });
+
+  // ===== 관리자 화면: 계약서 작성·수정·재발송 =====
+  function openAdminContractEditor(m, opts) {
+    opts = opts || {};
+    if (document.body.classList.contains('role-trainer')) {
+      toast('트레이너 권한에서는 계약서 작성·발송이 잠겨 있어요');
+      return;
+    }
+    adminContractMemberId = m.id;
+    adminContractRenew = !!opts.renew;
+    const st = contractStatusOf(m);
+    document.getElementById('ac-info').innerHTML = `
+      <div><b>👤 ${escHtml(m.name)}</b> · ${escHtml(m.phone)}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px;">현재 수강: ${escHtml(m.prodName || '-')} (${m.remain}/${m.total}회) · 만료 ${escHtml(m.expire || '-')}</div>
+    `;
+    const f = contractFieldsOf(m);
+    document.getElementById('ac-product').value = f.product;
+    document.getElementById('ac-amount').value = f.amount;
+    document.getElementById('ac-period').value = f.period;
+    document.getElementById('ac-payment').value = f.payment;
+    document.getElementById('ac-body').value = contractBodyOf(m);
+    document.getElementById('ac-preview').style.display = 'none';
+
+    const statusEl = document.getElementById('ac-status');
+    const editArea = document.getElementById('ac-edit-area');
+    const signedArea = document.getElementById('ac-signed-area');
+    const sentNote = document.getElementById('ac-sent-note');
+    const sendBtn = document.getElementById('ac-send-btn');
+
+    if (st === 'signed' && !adminContractRenew) {
+      editArea.style.display = 'none';
+      signedArea.style.display = 'block';
+      statusEl.textContent = '✅ 서명 완료';
+      statusEl.style.background = 'rgba(34,197,94,0.18)';
+      statusEl.style.color = '#4ade80';
+      document.getElementById('ac-signed-date').textContent = `✅ 전자계약 체결 완료 (${m.contractSignedAt || m.contractDate || ''})`;
+      document.getElementById('ac-signed-memo').textContent = m.email
+        ? `회원 사본 수신 이메일: ${m.email}`
+        : '회원 이메일 미등록 (센터 보관본만 존재)';
+      document.getElementById('ac-signed-img').src = m.signatureData || '';
+      document.getElementById('ac-signed-doc').textContent = buildContractText(m);
+    } else {
+      signedArea.style.display = 'none';
+      editArea.style.display = 'block';
+      if (st === 'sent') {
+        statusEl.textContent = '✍️ 서명 대기';
+        statusEl.style.background = 'rgba(245,158,11,0.18)';
+        statusEl.style.color = '#fbbf24';
+        sentNote.style.display = 'block';
+        sentNote.innerHTML = `📤 <b>${escHtml(m.contractSentAt || '')}</b> 발송됨 · 회원 서명 대기 중입니다. 내용을 고쳐 다시 보내면 회원 화면에 새 계약서로 갱신되고 알림이 다시 발송됩니다.`;
+        sendBtn.textContent = '📝 내용 수정·재발송';
+      } else {
+        statusEl.textContent = adminContractRenew ? '🔁 재계약 작성' : '미발송';
+        statusEl.style.background = 'rgba(148,163,184,0.2)';
+        statusEl.style.color = '#cbd5e1';
+        sentNote.style.display = 'none';
+        sendBtn.textContent = adminContractRenew ? '📤 새 계약서 보내기' : '📤 회원에게 계약서 보내기';
+      }
+    }
+    document.getElementById('admin-contract-modal').style.display = 'flex';
+  }
+
+  document.getElementById('ac-close').addEventListener('click', () => {
+    document.getElementById('admin-contract-modal').style.display = 'none';
+    adminContractMemberId = null;
+    adminContractRenew = false;
+  });
+
+  document.getElementById('ac-restore-tpl').addEventListener('click', () => {
+    document.getElementById('ac-body').value = CONTRACT_TEMPLATE;
+    toast('기본 계약 템플릿을 불러왔어요. 자유롭게 수정하세요.');
+  });
+
+  document.getElementById('ac-preview-btn').addEventListener('click', () => {
+    const m = members.find(x => x.id === adminContractMemberId);
+    if (!m) return;
+    const box = document.getElementById('ac-preview');
+    if (box.style.display === 'block') { box.style.display = 'none'; return; }
+    box.innerHTML = renderContractDocHtml(Object.assign({}, m, {
+      contractFields: {
+        product: document.getElementById('ac-product').value.trim(),
+        amount: document.getElementById('ac-amount').value.trim(),
+        period: document.getElementById('ac-period').value.trim(),
+        payment: document.getElementById('ac-payment').value.trim()
+      },
+      contractContent: document.getElementById('ac-body').value
+    }));
+    box.style.display = 'block';
+  });
+
+  document.getElementById('ac-send-btn').addEventListener('click', () => {
+    const m = members.find(x => x.id === adminContractMemberId);
+    if (!m) return;
+    if (document.body.classList.contains('role-trainer')) { toast('트레이너 권한에서는 계약서 발송이 잠겨 있어요'); return; }
+    const product = document.getElementById('ac-product').value.trim();
+    const amount = document.getElementById('ac-amount').value.trim();
+    const period = document.getElementById('ac-period').value.trim();
+    const payment = document.getElementById('ac-payment').value.trim();
+    const bodyText = document.getElementById('ac-body').value.trim();
+    if (!product) { toast('수강 상품을 입력해 주세요'); return; }
+    if (!bodyText) { toast('계약 본문을 입력해 주세요'); return; }
+    const prevStatus = contractStatusOf(m);
+    if (prevStatus === 'signed') {
+      m.contractArchive = m.contractArchive || [];
+      m.contractArchive.unshift({
+        fields: m.contractFields || null,
+        content: m.contractContent || null,
+        signedAt: m.contractSignedAt || m.contractDate || '',
+        signatureData: m.signatureData || ''
+      });
+      m.contractArchive = m.contractArchive.slice(0, 5);
+      delete m.signatureData;
+      delete m.contractSignedAt;
+      delete m.contractDate;
+    }
+    m.contractFields = { product, amount, period, payment };
+    m.contractContent = bodyText;
+    m.contractStatus = 'sent';
+    m.contractSigned = false;
+    m.contractSentAt = contractStamp();
+    localStorage.setItem(MEM_KEY, JSON.stringify(members));
+    pushMemberNotice(m.name, prevStatus === 'sent'
+      ? '✍️ 수정된 수강권 전자계약서가 다시 도착했습니다. 확인 후 서명해 주세요.'
+      : '✍️ 새 수강권 전자계약서가 도착했습니다. 확인 후 서명해 주세요.');
+    adminContractRenew = false;
+    renderMembers();
+    renderMyProfile();
+    applyMemberSession();
+    openAdminContractEditor(m);
+    toast(`📤 ${m.name} 님에게 계약서를 보냈어요 (${prevStatus === 'sent' ? '수정 재발송' : '서명 대기'})`);
+  });
+
+  document.getElementById('ac-new-contract-btn').addEventListener('click', () => {
+    const m = members.find(x => x.id === adminContractMemberId);
+    if (m) openAdminContractEditor(m, { renew: true });
   });
 
   // Admin Role Toggle (Owner vs Trainer)
