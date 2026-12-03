@@ -373,6 +373,85 @@
   .log-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .log-wt { font-size: 16px; font-weight: 800; color: var(--accent); text-align: right; }
 
+  /* ===== 세트별 무게·횟수 입력 ===== */
+  .sets-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 6px;
+  }
+  .sets-title { font-size: 12px; font-weight: 800; color: #e2e8f0; }
+  .sets-unit { font-size: 10.5px; color: var(--muted); text-align: right; }
+  .set-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 1fr 30px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .set-no {
+    font-size: 11px;
+    font-weight: 800;
+    color: #7dd3fc;
+    text-align: center;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 8px;
+    padding: 9px 0;
+    white-space: nowrap;
+  }
+  .set-row input { padding: 9px 6px; font-size: 14px; text-align: center; }
+  .set-body-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-align: center;
+    border: 1px dashed rgba(148, 163, 184, 0.4);
+    border-radius: 10px;
+    padding: 9px 0;
+  }
+  .set-del {
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.32);
+    color: #fda4af;
+    border-radius: 8px;
+    padding: 9px 0;
+    font-size: 13px;
+    line-height: 1;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .add-set-btn {
+    width: 100%;
+    margin-top: 2px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px dashed rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    border-radius: 10px;
+    padding: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .add-set-btn:active { background: rgba(56, 189, 248, 0.2); }
+  .set-chip-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  @media (min-width: 680px) {
+    #log-set-rows { max-width: 560px; }
+  }
+  .set-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 6px;
+    padding: 2px 6px;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+
   /* AI Diet Tab */
   .diet-goal-card {
     background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(59, 130, 246, 0.12));
@@ -1759,7 +1838,7 @@
         </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;">
             <div style="font-size:11px;color:#4ade80;font-weight:700;" id="vol-day-count">0종목 완료</div>
-            <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">무게 × 횟수 × 세트</div>
+            <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">세트별 무게 × 횟수 합산</div>
             <div style="font-size:10px;color:#94a3b8;margin-top:2px;" id="vol-day-extra"></div>
           </div>
       </div>
@@ -1777,7 +1856,7 @@
           <span class="sec-title">✍️ 운동 기록 &amp; 예전 기록 불러오기</span>
           <span style="font-size:11px;color:#38bdf8;" id="cur-log-day-badge">수요일</span>
         </div>
-        <div class="sec-note">종목을 고르면 직전 기록을 자동으로 불러와 증량 타이밍을 알려줘요!</div>
+        <div class="sec-note">세트마다 무게(칸수)와 횟수를 다르게 입력할 수 있어요. 종목을 고르면 직전 기록을 자동으로 불러와 증량 타이밍을 알려줘요!</div>
 
         <div class="cat-strip" id="log-cat-strip" style="margin-top:10px;"></div>
         <div style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;" id="log-quick-chips"></div>
@@ -1788,31 +1867,25 @@
             <select id="log-ex"></select>
           </label>
           <label class="fld">
-            <span id="log-kg-label">무게 (kg)</span>
-            <input type="number" id="log-kg" value="60" min="0" step="2.5" />
-          </label>
-        </div>
-        <div class="ex-handling-note" id="log-handling-note"></div>
-        <div class="form-row" style="grid-template-columns:1fr 1fr 1.4fr;">
-          <label class="fld">
-            횟수 (회)
-            <input type="number" id="log-reps" value="12" min="1" />
-          </label>
-          <label class="fld">
-            세트 수
-            <input type="number" id="log-sets" value="4" min="1" />
-          </label>
-          <label class="fld">
             한줄 메모
             <input type="text" id="log-memo" placeholder="예: 여유 있음!" />
           </label>
         </div>
+        <div class="ex-handling-note" id="log-handling-note"></div>
+
+        <!-- 세트별 무게·횟수 입력 -->
+        <div class="sets-head">
+          <span class="sets-title">🏋️ 세트별 기록</span>
+          <span class="sets-unit" id="log-set-unit">무게(kg) × 횟수</span>
+        </div>
+        <div id="log-set-rows"></div>
+        <button type="button" class="add-set-btn" id="add-set-btn">＋ 세트 추가</button>
 
         <!-- 직전 기록 비교 & 증량 추천 가이드 -->
         <div class="prev-hint-box" id="prev-hint-box"></div>
 
         <button class="btn btn-book" id="save-log-btn" style="width:100%;margin-top:12px;">
-          <span id="save-btn-text">기록 저장하기 (볼륨 2,880 kg)</span>
+          <span id="save-btn-text">기록 저장하기</span>
         </button>
       </div>
 
@@ -4155,26 +4228,65 @@
   let logs = JSON.parse(localStorage.getItem(LOG_KEY) || JSON.stringify(defaultLogs));
 
   // ── 종목별 기록 단위 (무게 kg / 푸쉬업 칸 / 맨몸) ──
+  //  신형 기록: setsList = [{ weight: 60, reps: 12 }, ...]  (푸쉬업은 weight 자리에 칸수, 맨몸은 0)
+  //  구형 기록: kg · reps · sets(숫자) → 같은 무게·횟수를 sets 만큼 반복한 것으로 읽어 호환한다
+  function setsOf(l) {
+    if (!l) return [];
+    if (Array.isArray(l.setsList) && l.setsList.length) {
+      return l.setsList.map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || 0 }));
+    }
+    const n = Math.max(1, Number(l.sets) || 1);
+    const out = [];
+    for (let i = 0; i < n; i++) out.push({ weight: Number(l.kg) || 0, reps: Number(l.reps) || 0 });
+    return out;
+  }
+  function topWeight(l) {
+    const st = setsOf(l);
+    return st.length ? Math.max.apply(null, st.map(s => s.weight)) : 0;
+  }
   function metricOf(l) {
     if (l && l.metric) return l.metric;
     return metricOfEx(l ? l.ex : '');
   }
+  function unitOf(m) { return m === 'kg' ? 'kg' : (m === 'steps' ? '칸' : ''); }
   function loadText(l) {
     const m = metricOf(l);
-    if (m === 'kg') return `${Number(l.kg) || 0}kg`;
-    if (m === 'steps') return `${Number(l.kg) || 0}칸`;
-    return '맨몸';
+    if (m === 'body') return '맨몸';
+    const st = setsOf(l);
+    if (!st.length) return `0${unitOf(m)}`;
+    const ws = st.map(s => s.weight);
+    const min = Math.min.apply(null, ws);
+    const max = Math.max.apply(null, ws);
+    const u = unitOf(m);
+    return min === max ? `${max}${u}` : `${min}~${max}${u}`;
+  }
+  function setTextOf(s, m) {
+    if (m === 'body') return `${s.reps}회`;
+    return `${s.weight}${unitOf(m)}×${s.reps}`;
+  }
+  function setsSummaryText(l) {
+    const m = metricOf(l);
+    return setsOf(l).map((s, i) => `${i + 1}세트 ${setTextOf(s, m)}`).join(' · ');
+  }
+  function setsChipsHtml(l) {
+    const m = metricOf(l);
+    return `<div class="set-chip-wrap">` + setsOf(l).map((s, i) =>
+      `<span class="set-chip">${i + 1}세트 ${setTextOf(s, m)}</span>`).join('') + `</div>`;
   }
   function calcVol(l) {
     if (metricOf(l) !== 'kg') return 0;
-    return (Number(l.kg) || 0) * (Number(l.reps) || 0) * (Number(l.sets) || 0);
+    return setsOf(l).reduce((acc, s) => acc + s.weight * s.reps, 0);
   }
   function calcReps(l) {
-    return (Number(l.reps) || 0) * (Number(l.sets) || 0);
+    return setsOf(l).reduce((acc, s) => acc + s.reps, 0);
   }
   function volText(l) {
     if (metricOf(l) === 'kg') return `<span style="color:#4ade80;font-weight:600;">볼륨 ${calcVol(l).toLocaleString()}kg</span>`;
     return `<span style="color:#4ade80;font-weight:600;">총 ${calcReps(l)}회</span>`;
+  }
+  function volBigText(l) {
+    if (metricOf(l) === 'kg') return `${calcVol(l).toLocaleString()}<span style="font-size:10px;font-weight:600;">kg</span>`;
+    return `${calcReps(l)}<span style="font-size:10px;font-weight:600;">회</span>`;
   }
 
   function getOverloadRecommendation(exName) {
@@ -4191,23 +4303,29 @@
       };
     }
     const latest = exLogs[0];
-    const sameSuccess = exLogs.filter(l => Number(l.kg) === Number(latest.kg) && l.reps >= 12 && l.sets >= 4).length;
-    const ready = sameSuccess >= 2 || (latest.reps >= 15 && latest.sets >= 4);
+    const latestSets = setsOf(latest);
+    // 전 세트를 목표 횟수(12회) 이상 소화한 기록인지 — 세트마다 무게가 달라도 모두 봐준다
+    const fullSets = (l) => {
+      const st = setsOf(l);
+      return st.length >= 4 && st.every(s => s.reps >= 12);
+    };
+    const sameSuccess = exLogs.filter(l => fullSets(l) && topWeight(l) === topWeight(latest)).length;
+    const ready = sameSuccess >= 2 || (latestSets.length >= 4 && latestSets.every(s => s.reps >= 15));
 
     if (ready) {
       let msg;
       if (m === 'kg') {
-        msg = `🔥 <b>증량 타이밍이에요!</b> 현재 무게(${latest.kg}kg)를 충분히 소화했으니 다음 수업 때 무게를 올려보세요.`;
+        msg = `🔥 <b>증량 타이밍이에요!</b> 직전 기록(${loadText(latest)} · ${latestSets.length}세트)을 충분히 소화했으니 다음 수업 때 무게를 올려보세요.`;
       } else if (m === 'steps') {
-        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${latest.kg}칸으로 ${latest.reps}회 × ${latest.sets}세트를 충분히 소화했어요. 다음엔 <b>한 칸 낮춰</b> 도전해 보세요. (칸이 낮을수록 어려워요)`;
+        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${loadText(latest)}로 ${latestSets.length}세트를 충분히 소화했어요. 다음엔 <b>한 칸 낮춰</b> 도전해 보세요. (칸이 낮을수록 어려워요)`;
       } else {
-        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${latest.reps}회 × ${latest.sets}세트를 충분히 소화했어요. 횟수를 15회로 올리거나 더 어려운 변형에 도전해 보세요.`;
+        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${latestSets.length}세트를 충분히 소화했어요. 횟수를 15회로 올리거나 더 어려운 변형에 도전해 보세요.`;
       }
       return { prev: latest, ready: true, msg };
     }
 
     const latestDesc = m === 'kg'
-      ? `${latest.kg}kg, 볼륨 ${calcVol(latest).toLocaleString()}kg`
+      ? `${loadText(latest)}, 볼륨 ${calcVol(latest).toLocaleString()}kg`
       : `${loadText(latest)}, 총 ${calcReps(latest)}회`;
     return {
       prev: latest,
@@ -4216,59 +4334,83 @@
     };
   }
 
-  function updateMetricUI(exName, resetValue) {
+  // 세트 행 읽기/그리기
+  function readSetRows() {
+    return [...document.querySelectorAll('#log-set-rows .set-row')].map(row => {
+      const w = row.querySelector('.set-weight');
+      const r = row.querySelector('.set-reps');
+      return { weight: w ? w.value : '', reps: r ? r.value : '' };
+    });
+  }
+
+  function renderSetRows(list, m) {
+    const box = document.getElementById('log-set-rows');
+    if (!box) return;
+    const rows = (list && list.length) ? list : [{ weight: '', reps: '' }];
+    box.innerHTML = rows.map((s, i) => {
+      const wVal = (s.weight === '' || s.weight === null || s.weight === undefined) ? '' : s.weight;
+      const rVal = (s.reps === '' || s.reps === null || s.reps === undefined) ? '' : s.reps;
+      const wCell = m === 'body'
+        ? `<div class="set-body-tag">맨몸</div>`
+        : `<input class="set-weight" type="number" inputmode="decimal" step="${m === 'steps' ? '1' : '2.5'}" min="0" value="${wVal}" placeholder="${m === 'steps' ? '칸' : 'kg'}" aria-label="${i + 1}세트 ${m === 'steps' ? '칸수' : '무게'}" />`;
+      return `<div class="set-row">
+        <div class="set-no">${i + 1}세트</div>
+        ${wCell}
+        <input class="set-reps" type="number" inputmode="numeric" min="1" value="${rVal}" placeholder="회" aria-label="${i + 1}세트 횟수" />
+        <button type="button" class="set-del" data-del-set="${i}" aria-label="${i + 1}세트 삭제">×</button>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateFormPreview));
+    box.querySelectorAll('[data-del-set]').forEach(btn => btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.delSet);
+      const data = readSetRows();
+      data.splice(idx, 1);
+      renderSetRows(data.length ? data : [{ weight: '', reps: '' }], m);
+      updateFormPreview();
+    }));
+  }
+
+  function updateMetricUI(exName) {
     const m = metricOfEx(exName);
-    const label = document.getElementById('log-kg-label');
-    const input = document.getElementById('log-kg');
     const note = document.getElementById('log-handling-note');
+    const unit = document.getElementById('log-set-unit');
     note.classList.remove('on');
-    if (m === 'kg') {
-      label.textContent = '무게 (kg)';
-      input.disabled = false;
-      input.step = '2.5';
-      input.min = '0';
-      input.placeholder = '';
-      if (resetValue || !Number(input.value)) input.value = resetValue === undefined ? 20 : 0;
-    } else if (m === 'steps') {
-      label.textContent = '높이 (칸)';
-      input.disabled = false;
-      input.step = '1';
-      input.min = '0';
-      input.placeholder = '0 = 바닥';
-      if (resetValue === undefined && Number(input.value) > 8) input.value = 0;
+    if (m === 'steps') {
+      unit.textContent = '칸 × 횟수 (칸이 낮을수록 어려워요)';
       note.textContent = '🧱 푸쉬업은 손 높이를 칸으로 기록해요. 0칸이 바닥이고, 숫자가 커질수록 쉬워집니다.';
       note.classList.add('on');
-    } else {
-      label.textContent = '무게 (kg)';
-      input.disabled = true;
-      input.step = '1';
-      input.min = '0';
-      input.value = 0;
-      note.textContent = '🙌 맨몸 운동이에요. 무게 없이 횟수 × 세트로만 기록합니다.';
+    } else if (m === 'body') {
+      unit.textContent = '횟수만 (맨몸)';
+      note.textContent = '🙌 맨몸 운동이에요. 세트마다 횟수만 기록합니다.';
       note.classList.add('on');
+    } else {
+      unit.textContent = '무게(kg) × 횟수';
     }
   }
 
   function updateFormPreview() {
     const ex = document.getElementById('log-ex').value;
     const m = metricOfEx(ex);
-    const kg = Number(document.getElementById('log-kg').value || 0);
-    const reps = Number(document.getElementById('log-reps').value || 0);
-    const sets = Number(document.getElementById('log-sets').value || 0);
+    const rows = readSetRows()
+      .map(r => ({ weight: m === 'body' ? 0 : Number(r.weight || 0), reps: Number(r.reps || 0) }))
+      .filter(s => s.reps > 0);
     const btnText = document.getElementById('save-btn-text');
 
     if (m === 'kg') {
-      btnText.textContent = `기록 저장하기 (예상 볼륨 ${(kg * reps * sets).toLocaleString()} kg)`;
+      const vol = rows.reduce((acc, s) => acc + s.weight * s.reps, 0);
+      btnText.textContent = `기록 저장하기 (${rows.length}세트 · 총 볼륨 ${vol.toLocaleString()} kg)`;
     } else if (m === 'steps') {
-      btnText.textContent = `기록 저장하기 (${kg}칸 · ${reps * sets}회)`;
+      const reps = rows.reduce((acc, s) => acc + s.reps, 0);
+      btnText.textContent = `기록 저장하기 (${rows.length}세트 · 총 ${reps}회)`;
     } else {
-      btnText.textContent = `기록 저장하기 (맨몸 · ${reps * sets}회)`;
+      const reps = rows.reduce((acc, s) => acc + s.reps, 0);
+      btnText.textContent = `기록 저장하기 (맨몸 · 총 ${reps}회)`;
     }
 
     const rec = getOverloadRecommendation(ex);
     const hintBox = document.getElementById('prev-hint-box');
     const prevLine = rec.prev
-      ? `<div style="color:#94a3b8;margin-bottom:4px;">📌 <b>직전 기록 (${rec.prev.day} · ${rec.prev.date})</b>: <span style="color:#fff;font-weight:700;">${loadText(rec.prev)} × ${rec.prev.reps}회 × ${rec.prev.sets}세트</span> (${metricOf(rec.prev) === 'kg' ? '볼륨 ' + calcVol(rec.prev).toLocaleString() + 'kg' : '총 ' + calcReps(rec.prev) + '회'})</div>`
+      ? `<div style="color:#94a3b8;margin-bottom:4px;">📌 <b>직전 기록 (${rec.prev.day} · ${rec.prev.date})</b>: <span style="color:#fff;font-weight:700;">${setsSummaryText(rec.prev)}</span> (${metricOf(rec.prev) === 'kg' ? '총 볼륨 ' + calcVol(rec.prev).toLocaleString() + 'kg' : '총 ' + calcReps(rec.prev) + '회'})</div>`
       : '';
     hintBox.innerHTML = `${prevLine}<div class="overload-badge ${rec.ready ? 'ready' : 'build'}">${rec.msg}</div>`;
   }
@@ -4334,16 +4476,18 @@
 
     const target = specificLog || logs.find(l => l.ex === exName);
     const m = metricOfEx(exName);
+    updateMetricUI(exName);
     if (target) {
-      updateMetricUI(exName, false);
-      document.getElementById('log-kg').value = Number(target.kg) || 0;
-      document.getElementById('log-reps').value = target.reps;
-      document.getElementById('log-sets').value = target.sets;
-      if (!silent) toast(`'${exName}' 예전 기록(${loadText(target)})을 불러왔어요!`);
+      // 신형(setsList)이면 세트별 행을 그대로, 구형(kg·reps·sets)이면 sets 횟수만큼 같은 무게·횟수 행으로
+      renderSetRows(setsOf(target).map(s => ({ weight: s.weight, reps: s.reps })), m);
+      if (!silent) toast(`'${exName}' 예전 기록(${setsOf(target).length}세트 · ${loadText(target)})을 불러왔어요!`);
     } else {
-      updateMetricUI(exName, true);
-      if (m === 'kg') document.getElementById('log-kg').value = 20;
-      else document.getElementById('log-kg').value = 0;
+      const dflt = m === 'kg' ? 20 : 0;
+      renderSetRows([
+        { weight: dflt, reps: 12 },
+        { weight: dflt, reps: 12 },
+        { weight: dflt, reps: 12 }
+      ], m);
       if (!silent) toast(`'${exName}' 선택됨`);
     }
     updateFormPreview();
@@ -4390,16 +4534,16 @@
         const rec = getOverloadRecommendation(l.ex);
         return `
           <div class="log-item" data-recall-id="${l.id}">
-            <div>
+            <div style="flex:1;min-width:0;">
               <div class="log-ex">
                 ${l.ex}
                 <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${l.date}</span>
                 ${rec.ready ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">🔥${metricOf(l) === 'kg' ? '증량추천' : '난이도상향'}</span>` : ''}
               </div>
-              <div class="log-sub">${l.reps}회 × ${l.sets}세트 · ${volText(l)}${l.memo ? ' · ' + l.memo : ''}</div>
+              <div class="log-sub">${setsOf(l).length}세트 · ${setsSummaryText(l)}${l.memo ? ' · ' + l.memo : ''}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div class="log-wt">${loadText(l)}</div>
+            <div style="display:flex;align-items:center;gap:10px;flex:0 0 auto;">
+              <div class="log-wt">${volBigText(l)}</div>
               <button class="btn-del-log" data-del-id="${l.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:8px;padding:5px 8px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
             </div>
           </div>
@@ -4432,20 +4576,37 @@
   }
 
   document.getElementById('log-ex').addEventListener('change', (e) => loadPrevExerciseIntoForm(e.target.value));
-  ['log-kg', 'log-reps', 'log-sets'].forEach(id => {
-    document.getElementById(id).addEventListener('input', updateFormPreview);
+
+  document.getElementById('add-set-btn').addEventListener('click', () => {
+    const m = metricOfEx(document.getElementById('log-ex').value);
+    const data = readSetRows();
+    const last = data[data.length - 1] || { weight: m === 'kg' ? 20 : 0, reps: 12 };
+    data.push({ weight: last.weight, reps: last.reps });
+    renderSetRows(data, m);
+    updateFormPreview();
   });
 
   document.getElementById('save-log-btn').addEventListener('click', () => {
     const ex = document.getElementById('log-ex').value;
     const m = metricOfEx(ex);
-    const kg = m === 'body' ? 0 : Number(document.getElementById('log-kg').value || 0);
-    const reps = Number(document.getElementById('log-reps').value || 12);
-    const sets = Number(document.getElementById('log-sets').value || 4);
+    const setsList = readSetRows()
+      .map(r => ({ weight: m === 'body' ? 0 : Number(r.weight || 0), reps: Number(r.reps || 0) }))
+      .filter(s => s.reps > 0);
+    if (!setsList.length) {
+      toast('세트별 횟수를 먼저 입력해 주세요!');
+      return;
+    }
     const memo = document.getElementById('log-memo').value.trim();
     const d = new Date();
     const dt = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-    const entry = { id: Date.now(), day: selectedWk, date: dt, ex, kg, reps, sets, memo, metric: m };
+    const entry = {
+      id: Date.now(), day: selectedWk, date: dt, ex, memo, metric: m,
+      setsList,
+      // 구형 기록과 섞여도 깨지지 않도록 대표값도 함께 남긴다
+      kg: m === 'body' ? 0 : Math.max.apply(null, setsList.map(s => s.weight)),
+      reps: setsList[0].reps,
+      sets: setsList.length
+    };
     logs.unshift(entry);
     localStorage.setItem(LOG_KEY, JSON.stringify(logs));
     document.getElementById('log-memo').value = '';
@@ -4453,7 +4614,7 @@
     renderLogs();
     updateFormPreview();
     renderQuickChips();
-    toast(`${selectedWk}요일 ${ex} (${m === 'kg' ? (kg * reps * sets).toLocaleString() + 'kg 볼륨' : loadText(entry) + ' · ' + (reps * sets) + '회'}) 저장 완료!`);
+    toast(`${selectedWk}요일 ${ex} (${setsList.length}세트${m === 'kg' ? ' · 총 볼륨 ' + calcVol(entry).toLocaleString() + 'kg' : ' · 총 ' + calcReps(entry) + '회'}) 저장 완료!`);
   });
 
   // ── 2-1. 요일별 그룹피티 루틴 (관리자 설정 + 회원 화면 렌더링) ──
