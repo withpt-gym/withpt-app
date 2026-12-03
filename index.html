@@ -891,6 +891,124 @@
     margin-bottom: 12px;
   }
   body.role-trainer .trainer-lock-note { display: block; }
+
+  /* ===== 28종목 부위 필터 / 종목 선택 ===== */
+  .cat-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .cat-strip::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex: 0 0 auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cat-chip.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+    color: #fff;
+  }
+  .cat-count {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ex-handling-note {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.09);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #bae6fd;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .ex-handling-note.on { display: block; }
+  .bf-cat-tag {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #e2e8f0;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    z-index: 2;
+  }
+  .bf-thumb-wrap { position: relative; }
+
+  /* ===== 관리자 PIN 게이트 ===== */
+  .pin-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(2, 6, 23, 0.94);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .pin-gate.open { display: flex; }
+  .pin-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 20px;
+    width: 100%;
+    max-width: 330px;
+    text-align: center;
+  }
+  .pin-input {
+    width: 100%;
+    margin-top: 14px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.5em;
+    text-align: center;
+    padding: 12px 8px;
+    font-family: inherit;
+    outline: none;
+  }
+  .pin-input:focus { border-color: var(--accent); }
+  .pin-err {
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+    min-height: 16px;
+  }
+  .admin-exit-btn {
+    width: 100%;
+    margin: 0 0 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: #e2e8f0;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -908,7 +1026,7 @@
         🔔
         <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;">0</span>
       </button>
-      <div class="mode-switch">
+      <div class="mode-switch" id="mode-switch">
         <button class="mode-btn active" id="mode-member-btn">👤 회원</button>
         <button class="mode-btn admin" id="mode-admin-btn">🛠️ 관리자</button>
       </div>
@@ -972,6 +1090,7 @@
 
   <!-- 🛠️ 관리자 전용 화면 (다짐매니저 스타일) -->
   <div class="admin-panel" id="admin-panel">
+    <button class="admin-exit-btn" id="admin-exit-btn" style="display:none;">← 회원 화면으로 돌아가기</button>
     <div class="admin-banner">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div style="font-size:14px;font-weight:800;color:#fbbf24;" id="admin-role-title">👑 박주용 대표 · 전체 권한</div>
@@ -1331,10 +1450,11 @@
           <div style="font-size:11px;color:#94a3b8;" id="vol-day-label">수요일 총 운동 볼륨</div>
           <div style="font-size:20px;font-weight:800;color:#fff;margin-top:2px;" id="vol-day-total">0 kg</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:11px;color:#4ade80;font-weight:700;" id="vol-day-count">0종목 완료</div>
-          <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">무게 × 횟수 × 세트</div>
-        </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;">
+            <div style="font-size:11px;color:#4ade80;font-weight:700;" id="vol-day-count">0종목 완료</div>
+            <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">무게 × 횟수 × 세트</div>
+            <div style="font-size:10px;color:#94a3b8;margin-top:2px;" id="vol-day-extra"></div>
+          </div>
       </div>
 
       <div class="wod-box">
@@ -1357,30 +1477,20 @@
         </div>
         <div class="sec-note">종목을 고르면 직전 기록을 자동으로 불러와 증량 타이밍을 알려줘요!</div>
 
-        <div style="margin:10px 0 4px;">
-          <span class="quick-chip ex-chip" data-ex="바벨 백스쿼트">바벨 백스쿼트</span>
-          <span class="quick-chip ex-chip" data-ex="랫풀다운">랫풀다운</span>
-          <span class="quick-chip ex-chip" data-ex="루마니안 데드리프트">루마니안 데드리프트</span>
-          <span class="quick-chip ex-chip" data-ex="바벨 벤치프레스">바벨 벤치프레스</span>
-          <span class="quick-chip ex-chip" data-ex="덤벨 숄더프레스">덤벨 숄더프레스</span>
-        </div>
+        <div class="cat-strip" id="log-cat-strip" style="margin-top:10px;"></div>
+        <div style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;" id="log-quick-chips"></div>
 
         <div class="form-row">
           <label class="fld">
             종목
-            <select id="log-ex">
-              <option value="바벨 백스쿼트">바벨 백스쿼트</option>
-              <option value="랫풀다운">랫풀다운</option>
-              <option value="루마니안 데드리프트">루마니안 데드리프트</option>
-              <option value="바벨 벤치프레스">바벨 벤치프레스</option>
-              <option value="덤벨 숄더프레스">덤벨 숄더프레스</option>
-            </select>
+            <select id="log-ex"></select>
           </label>
           <label class="fld">
-            무게 (kg)
+            <span id="log-kg-label">무게 (kg)</span>
             <input type="number" id="log-kg" value="60" min="0" step="2.5" />
           </label>
         </div>
+        <div class="ex-handling-note" id="log-handling-note"></div>
         <div class="form-row" style="grid-template-columns:1fr 1fr 1.4fr;">
           <label class="fld">
             횟수 (회)
@@ -1497,9 +1607,10 @@
     <!-- 4. 운동영상 (BurnFit Style) -->
     <section class="tab-panel" id="tab-video">
       <div class="sec-head" style="margin-top:2px;">
-        <span class="sec-title">🔥 번핏 스타일 3D 모션 가이드</span>
-        <span class="sec-note">카드를 누르면 동작이 움직여요!</span>
+        <span class="sec-title">🔥 3D 모션 운동 가이드</span>
+        <span class="sec-note" id="video-ex-count">28종목 · 카드를 누르면 동작이 움직여요</span>
       </div>
+      <div class="cat-strip" id="video-cat-strip"></div>
       <div class="class-grid" id="burnfit-grid"></div>
     </section>
 
@@ -1590,7 +1701,7 @@
     <!-- 3D Anatomy Looping Motion Canvas -->
     <div class="bf-anim-stage">
       <span class="bf-motion-pill">3D 모션 루프</span>
-      <canvas id="bf-canvas" width="300" height="230"></canvas>
+      <canvas id="bf-canvas" width="900" height="690" style="width:100%;max-width:430px;height:auto;"></canvas>
     </div>
 
     <!-- Tool / Type Grid (도구: 바벨 | 타입: 무게 / 횟수) -->
@@ -1628,6 +1739,18 @@
   </div>
 </div>
 
+<div class="pin-gate" id="pin-gate">
+  <div class="pin-card">
+    <div style="font-size:30px;line-height:1;">🔐</div>
+    <div style="font-size:15px;font-weight:800;margin-top:8px;">관리자 모드</div>
+    <div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">대표님 전용 화면입니다. PIN 4자리를 입력해 주세요.</div>
+    <input class="pin-input" id="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" />
+    <div class="pin-err" id="pin-err"></div>
+    <button class="btn btn-book" id="pin-submit" style="width:100%;margin-top:6px;">확인</button>
+    <button class="btn btn-cancel" id="pin-close" style="width:100%;margin-top:8px;background:var(--surface-2);color:#cbd5e1;border-color:var(--border);">회원 화면으로</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1641,6 +1764,369 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2000);
   }
+
+  // ===================================================================
+  //  운동 DB (28종목 + 바벨 백스쿼트) — 운동영상 탭 / 운동일지 공용
+  //  metric: 'kg' = 무게 입력, 'steps' = 높이(칸) 입력, 'body' = 맨몸
+  // ===================================================================
+  const CATS = ['전체', '가슴', '등', '어깨', '하체', '팔', '코어', '전신'];
+
+  const EXDB = [
+    {
+      key: 'squat', title: '바벨 백스쿼트', cat: '하체', tool: '바벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '대퇴사두근(허벅지 앞), 대둔근(엉덩이)',
+      synergist: '복사근·코어, 척추기립근, 비복근(종아리)',
+      imgUp: 'squat_color_up.png', imgDown: 'squat_color_down.png',
+      steps: [
+        '다리를 어깨너비만큼 벌리고, 바벨을 등 뒤 승모근 위에 안정적으로 올려줍니다.',
+        '상체가 앞으로 과도하게 숙여지지 않도록 코어에 힘을 준 상태로 엉덩이를 뒤로 빼며 앉습니다.',
+        '발바닥 삼점 지지로 지면을 밀어내며 호흡을 뱉고 일어섭니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 무릎이 안쪽으로 모이지 않게 발끝 각도(약 15~30도)와 같은 방향으로 바깥쪽으로 열어주면서 앉아야 무릎 통증 없이 엉덩이 자극이 제대로 들어옵니다!'
+    },
+    {
+      key: 'smithbench', title: '스미스머신 벤치프레스', cat: '가슴', tool: '스미스머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '대흉근(가슴 전체)',
+      synergist: '전면 삼각근, 상완삼두근',
+      imgUp: 'smithbench_up.jpg', imgDown: 'smithbench_down.jpg',
+      steps: [
+        '벤치를 스미스머신 바 아래에 두고, 눈이 바 바로 아래에 오도록 눕습니다.',
+        '견갑을 뒤로 모아 벤치에 고정하고, 어깨너비 1.5배로 바를 잡아 안전 걸쇠를 풉니다.',
+        '바를 가슴 중앙까지 천천히 내렸다가, 가슴으로 밀어 올리듯 가슴 위까지 밀어냅니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 스미스는 궤도가 고정돼 있어 어깨가 다칠 수 있어요. 바가 내려오는 선에 가슴 중앙이 정확히 오게 벤치 위치를 먼저 맞추세요.'
+    },
+    {
+      key: 'cablecrossover', title: '케이블 크로스오버', cat: '가슴', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '대흉근(안쪽·하부)',
+      synergist: '전면 삼각근, 소흉근',
+      imgUp: 'cablecrossover_up.jpg', imgDown: 'cablecrossover_down.jpg',
+      steps: [
+        '양쪽 케이블을 어깨보다 살짝 높게 세팅하고 한 발 앞으로 나가 몸을 안정시킵니다.',
+        '팔꿈치를 살짝 굽힌 채 가슴을 펴고, 팔을 크게 벌려 가슴 자극을 먼저 느낍니다.',
+        '팔꿈치 각도를 유지한 채 양손을 가슴 아래쪽에서 모아 1초간 짜줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 팔로만 모으면 가슴이 안 들어와요. "팔꿈치로 큰 원을 그린다"는 느낌으로 모아주세요.'
+    },
+    {
+      key: 'dbpress', title: '덤벨 프레스', cat: '가슴', tool: '덤벨 + 벤치', type: '무게 / 횟수', metric: 'kg',
+      primary: '대흉근(가슴)',
+      synergist: '상완삼두근, 전면 삼각근',
+      imgUp: 'dbpress_up.jpg', imgDown: 'dbpress_down.jpg',
+      steps: [
+        '벤치에 누워 덤벨을 가슴 옆에 들고 발바닥으로 바닥을 딛습니다.',
+        '견갑을 뒤로 모아 가슴을 편 채, 덤벨을 가슴 위로 밀어 올립니다.',
+        '덤벨이 살짝 모일 때까지 올렸다가, 팔꿈치 90도까지 천천히 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 덤벨은 바보다 가동범위가 넓어요. 내릴 때 어깨가 아프면 조금만 덜 내려도 됩니다.'
+    },
+    {
+      key: 'pushup', title: '푸쉬업', cat: '가슴', tool: '맨몸', type: '높이(칸) / 횟수', metric: 'steps',
+      primary: '대흉근(가슴)',
+      synergist: '상완삼두근, 전면 삼각근, 코어',
+      imgUp: 'pushup_up.jpg', imgDown: 'pushup_down.jpg',
+      steps: [
+        '손을 어깨보다 살짝 넓게 짚고, 머리부터 발끝까지 일직선을 만듭니다.',
+        '팔꿈치를 옆구리 쪽으로 접으며 가슴이 손 높이까지 내려갑니다.',
+        '바닥을 밀어 올라오며 마지막에 견갑을 살짝 벌려 가슴을 짜줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 칸수가 높을수록 손이 올라가 쉬워져요. 힘들면 2~3칸부터, 12회×4세트가 편해지면 한 칸씩 낮춰 난이도를 올리세요.'
+    },
+    {
+      key: 'latpulldown', title: '랫풀다운', cat: '등', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '광배근(등 하부·외측), 대원근',
+      synergist: '상완이두근, 전완근, 능형근, 승모근 중·하부',
+      imgUp: 'lat_color_up.png', imgDown: 'lat_color_down.png',
+      steps: [
+        '허벅지 패드를 단단히 고정하고 바를 어깨너비 1.5배로 넓게 오버그립으로 잡습니다.',
+        '어깨를 귀에서 멀리 아래로 내리며 가슴을 살짝 위로 들어 올려 견갑을 세팅합니다.',
+        '팔꿈치를 옆구리 방향으로 강하게 찍어 누르며 쇄골 아래까지 바를 당겨줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 팔 힘으로만 확 당기면 승모근만 뻐근해요! 당기기 전 첫 1초, "어깨 내림" 먼저 만들고 팔꿈치로 당기세요.'
+    },
+    {
+      key: 'undergrip_lat', title: '언더그립 랫풀다운', cat: '등', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '광배근(등 하부)',
+      synergist: '상완이두근, 하부 승모근',
+      imgUp: 'undergrip_lat_up.jpg', imgDown: 'undergrip_lat_down.jpg',
+      steps: [
+        '바를 어깨너비로 언더그립(손바닥이 얼굴 쪽)으로 잡고 허벅지 패지를 고정합니다.',
+        '가슴을 살짝 들어 올리고 팔꿈치를 옆구리로 내리듯 바를 당깁니다.',
+        '바가 쇄골 아래에 닿으면 1초 멈렸다가, 어깨가 올라가지 않게 천천히 풀어줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 언더그립은 이두 개입이 커요. "등으로 당긴다"는 감각이 사라지면 무게를 줄이세요.'
+    },
+    {
+      key: 'behind_lat', title: '비하인드 랫풀다운', cat: '등', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '광배근, 중부 승모근',
+      synergist: '상완이두근, 후면 삼각근',
+      imgUp: 'behind_lat_up.jpg', imgDown: 'behind_lat_down.jpg',
+      steps: [
+        '넓은 오버그립으로 바를 잡고, 머리 위로 바가 지나갈 수 있게 상체를 살짝 세웁니다.',
+        '어깨를 아래로 내린 뒤 바를 목 뒤(승모근 위)까지 당깁니다.',
+        '목 앞쪽으로 바를 되돌리며 목에 부딪히지 않게 천천히 풀어줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 어깨 가동성이 부족하면 목 뒤까지 무리해서 당기지 마세요. 통증이 있으면 일반 랫풀다운으로 대체!'
+    },
+    {
+      key: 'cableseatedrow', title: '케이블 시티드 로우', cat: '등', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '광배근, 능형근',
+      synergist: '상완이두근, 후면 삼각근',
+      imgUp: 'cableseatedrow_up.jpg', imgDown: 'cableseatedrow_down.jpg',
+      steps: [
+        '발판에 발을 대고 무릎을 살짝 굽힌 채 앉아 V자 핸들을 잡습니다.',
+        '가슴을 편 채 팔꿈치를 옆구리 뒤로 강하게 당깁니다.',
+        '손잡이가 배꼽 위로 올 때까지 당긴 뒤, 반동 없이 천천히 늘려줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 상체를 앞뒤로 흔들면 허리 부담만 커져요. 몸통은 세워 고정하고 팔꿈치만 뒤로 보내세요.'
+    },
+    {
+      key: 'landmine_tbar', title: '랜드마인 티바로우', cat: '등', tool: '바벨 + 랜드마인', type: '무게 / 횟수', metric: 'kg',
+      primary: '광배근, 능형근',
+      synergist: '상완이두근, 후면 삼각근',
+      imgUp: 'landmine_tbar_up.jpg', imgDown: 'landmine_tbar_down.jpg',
+      steps: [
+        '바벨 한쪽 끝을 랜드마인에 꽂고, 바 쪽을 두 손으로 잡습니다.',
+        '무릎을 살짝 굽히고 엉덩이를 뒤로 빼 상체를 45도로 숙여 등을 폅니다.',
+        '바를 배꼽 위로 당기고, 팔꿈치를 뒤로 보내 등 중앙을 짜줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 허리가 둥글면 무게를 줄이세요. 가슴을 바닥 쪽으로 살짝 내미는 느낌이 등 자극을 살립니다.'
+    },
+    {
+      key: 'bentover_row', title: '벤트오버 바벨로우', cat: '등', tool: '바벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '광배근, 능형근',
+      synergist: '상완이두근, 후면 삼각근, 척추기립근',
+      imgUp: 'bentover_row_up.jpg', imgDown: 'bentover_row_down.jpg',
+      steps: [
+        '바벨을 어깨너비로 잡고 무릎을 살짝 굽힌 채 상체를 45도로 숙입니다.',
+        '등을 곧게 편 상태에서 바를 배꼽 쪽으로 당깁니다.',
+        '바가 몸에 닿으면 1초 멈렸다가, 허리가 흔들리지 않게 천천히 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 상체를 일으키며 당기면 허리 운동이 돼버려요. 몸통 각도를 고정하고 팔꿈치만 뒤로!'
+    },
+    {
+      key: 'deadlift', title: '루마니안 데드리프트', cat: '하체', tool: '바벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '햄스트링(허벅지 뒤), 대둔근',
+      synergist: '척추기립근, 승모근, 전완근',
+      imgUp: 'deadlift_up.jpg', imgDown: 'deadlift_down.jpg',
+      steps: [
+        '바벨을 골반 너비로 들고 가슴을 편 채 시선은 3~4m 앞 바닥을 바라봅니다.',
+        '무릎은 살짝 고정한 채 엉덩이를 뒤쪽 벽으로 찔러 넣듯 상체를 숙입니다.',
+        '바벨이 허벅지와 정강이를 스치며 내려갔다가, 둔근을 조이며 처음 자세로 올라옵니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 허리가 둥글게 말리면 부상 위험이 높습니다. 엉덩이를 뒤로 밀어내는 힙힌지 깊이까지만 내려가세요!'
+    },
+    {
+      key: 'press', title: '덤벨 숄더프레스', cat: '어깨', tool: '덤벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '전면·측면 삼각근(어깨)',
+      synergist: '상완삼두근, 상부 승모근, 코어',
+      imgUp: 'press_up.jpg', imgDown: 'press_down.jpg',
+      steps: [
+        '덤벨을 귀 높이에 위치시키고 팔꿈치 각도를 90도로 유지합니다.',
+        '코어에 긴장을 유지하며 정수리 위로 부드러운 포물선을 그리듯 밀어 올립니다.',
+        '어깨가 으쓱 올라가지 않게 통제하며 천천히 귀 높이까지 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 허리가 과도하게 꺾이지 않도록 복근에 힘을 꽉 주고 밀어주세요.'
+    },
+    {
+      key: 'dblateral', title: '덤벨 레터럴레이즈', cat: '어깨', tool: '덤벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '측면 삼각근(어깨 옆)',
+      synergist: '상부 승모근, 전면 삼각근',
+      imgUp: 'dblateral_up.jpg', imgDown: 'dblateral_down.jpg',
+      steps: [
+        '덤벨을 허벅지 옆에 들고 서서, 가슴을 펴고 어깨를 귀에서 내립니다.',
+        '팔꿈치를 살짝 굽힌 채 팔을 옆으로 들어 올려 손목이 어깨 높이에 오게 합니다.',
+        '어깨가 으쓱 올라가지 않게 3초에 걸쳐 천천히 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 무게보다 "새끼손가락이 살짝 위" 느낌이 핵심이에요. 어깨로 들어 올리면 승모근만 아파집니다.'
+    },
+    {
+      key: 'uprightrow', title: '케이블 업라이트 로우', cat: '어깨', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '측면 삼각근, 상부 승모근',
+      synergist: '전면 삼각근, 상완이두근',
+      imgUp: 'uprightrow_up.jpg', imgDown: 'uprightrow_down.jpg',
+      steps: [
+        '로우 케이블 바를 어깨너비보다 좁게 오버그립으로 잡습니다.',
+        '몸 가까이로 바를 가슴 위·턱 아래까지 끌어올리며 팔꿈치를 높게 듭니다.',
+        '팔꿈치가 손목보다 항상 위에 있게 천천히 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 어깨가 아프면 그립을 넓히고 턱까지 욕심내지 마세요. 가슴 높이까지만 올려도 충분합니다.'
+    },
+    {
+      key: 'facepull', title: '케이블 페이스풀', cat: '어깨', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '후면 삼각근, 능형근',
+      synergist: '중·하부 승모근, 회전근개',
+      imgUp: 'facepull_up.jpg', imgDown: 'facepull_down.jpg',
+      steps: [
+        '하이 케이블 로프를 얼굴 높이에 맞추고 양손으로 잡아 한 발 앞으로 나갑니다.',
+        '팔꿈치를 어깨보다 높게 들며 로프를 얼굴 쪽으로 당깁니다.',
+        '손이 귀 옆에 오면 로프를 양옆으로 벌리듯 1초 조인 뒤 천천히 풀어줍니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 라운드 숄더 교정에 최고예요. 매 수업 마지막에 15회씩 습관처럼 넣어보세요.'
+    },
+    {
+      key: 'jumpsquat', title: '점프 스쿼트', cat: '하체', tool: '맨몸', type: '횟수 (맨몸)', metric: 'body',
+      primary: '대퇴사두근, 대둔근',
+      synergist: '햄스트링, 비복근',
+      imgUp: 'jumpsquat_up.jpg', imgDown: 'jumpsquat_down.jpg',
+      steps: [
+        '발을 어깨너비로 두고, 팔을 뒤로 빼며 엉덩이를 뒤로 눌러 앉습니다.',
+        '발바닥 전체로 지면을 박차며 폭발적으로 점프합니다.',
+        '착지 시 무릎을 살짝 굽혀 소리를 죽이고, 곧바로 다음 반복으로 이어갑니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 무릎 통증이 있으면 점프 높이를 낮추고 착지 소리부터 줄이세요. 착지는 항상 발바닥 전체로!'
+    },
+    {
+      key: 'bulgarian', title: '불가리안 스플릿 스쿼트', cat: '하체', tool: '덤벨 + 벤치', type: '무게 / 횟수', metric: 'kg',
+      primary: '대퇴사두근, 대둔근',
+      synergist: '햄스트링, 내전근',
+      imgUp: 'bulgarian_up.jpg', imgDown: 'bulgarian_down.jpg',
+      steps: [
+        '벤치 뒤로 한 발을 올리고 앞발을 충분히 앞으로 내딛어 섭니다.',
+        '상체를 세운 채 앞 무릎을 굽혀 수직으로 내려갑니다.',
+        '앞발 뒤꿈치로 바닥을 밀면서 일어나, 같은 쪽 다리에 집중합니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 앞발이 너무 가까우면 무릎이 앞으로 쏠려요. 앞정강이가 거의 수직이 되는 보폭을 찾으세요.'
+    },
+    {
+      key: 'smithsquat', title: '스미스머신 스쿼트', cat: '하체', tool: '스미스머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '대퇴사두근, 대둔근',
+      synergist: '햄스트링, 내전근, 척추기립근',
+      imgUp: 'smithsquat_up.jpg', imgDown: 'smithsquat_down.jpg',
+      steps: [
+        '바를 승모근 위에 얹고 발을 바보다 살짝 앞으로 둡니다.',
+        '코어에 힘을 주고 엉덩이를 뒤로 빼며 수직으로 앉습니다.',
+        '발바닥 전체로 바닥을 밀며 무릎이 안쪽으로 모이지 않게 일어섭니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 스미스는 궤도가 고정돼 뒤로 넘어질 위험이 없어요. 처음 스쿼트 배우는 회원에게 딱 좋습니다.'
+    },
+    {
+      key: 'dblunge', title: '덤벨 런지', cat: '하체', tool: '덤벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '대퇴사두근, 대둔근',
+      synergist: '햄스트링, 비복근',
+      imgUp: 'dblunge_up.jpg', imgDown: 'dblunge_down.jpg',
+      steps: [
+        '덤벨을 양옆에 들고 한 발을 앞으로 크게 내딛어 섭니다.',
+        '상체를 세운 채 양 무릎을 굽혀 뒷무릎이 바닥 가까이 내려갑니다.',
+        '앞발 뒤꿈치로 바닥을 밀며 처음 자리로 돌아옵니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 보폭이 짧으면 무릎에 부담이 쏠려요. 앞무릎이 발끝을 넘지 않는 보폭을 찾으세요.'
+    },
+    {
+      key: 'cablecurl', title: '케이블 컬', cat: '팔', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '상완이두근',
+      synergist: '전완 굴곡근, 상완근',
+      imgUp: 'cablecurl_up.jpg', imgDown: 'cablecurl_down.jpg',
+      steps: [
+        '로우 케이블에 스트레이트 바를 걸고 언더그립으로 잡아 섭니다.',
+        '팔꿈치를 옆구리에 고정한 채 바를 어깨 쪽으로 말아 올립니다.',
+        '정점에서 1초 짜준 뒤, 팔꿈치 위치를 유지하며 천천히 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 케이블은 장력이 계속 걸려서 이두 자극이 좋아요. 반동 쓸 것 같으면 무게를 5kg 낮추세요.'
+    },
+    {
+      key: 'pushdown', title: '케이블 푸쉬다운', cat: '팔', tool: '케이블 머신', type: '무게 / 횟수', metric: 'kg',
+      primary: '상완삼두근',
+      synergist: '전완 신전근',
+      imgUp: 'pushdown_up.jpg', imgDown: 'pushdown_down.jpg',
+      steps: [
+        '하이 케이블에 바를 걸고 팔꿈치를 옆구리에 붙여 섭니다.',
+        '상완은 고정한 채 팔꿈치만 펴서 바를 허벅지까지 밀어 내립니다.',
+        '끝에서 삼두를 1초 조인 뒤, 팔꿈치가 앞뒤로 흔들리지 않게 되돌립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 몸을 앞으로 숙여 체중으로 누르면 삼두가 안 들어와요. 상체는 세우고 팔꿈치만 움직이세요.'
+    },
+    {
+      key: 'dbcurl', title: '덤벨 컬', cat: '팔', tool: '덤벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '상완이두근',
+      synergist: '전완 굴곡근',
+      imgUp: 'dbcurl_up.jpg', imgDown: 'dbcurl_down.jpg',
+      steps: [
+        '덤벨을 손바닥이 앞을 향하게 들고 섭니다.',
+        '팔꿈치를 몸 옆에 고정한 채 덤벨을 어깨 쪽으로 말아 올립니다.',
+        '정점에서 1초 버티고, 3초에 걸쳐 천천히 내립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 내리는 동작이 더 중요해요. 천천히 내리면 같은 무게로도 자극이 두 배가 됩니다.'
+    },
+    {
+      key: 'hammercurl', title: '해머 컬', cat: '팔', tool: '덤벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '상완이두근, 상완근',
+      synergist: '전완 신전근',
+      imgUp: 'hammercurl_up.jpg', imgDown: 'hammercurl_down.jpg',
+      steps: [
+        '덤벨을 세워 잡아 손바닥이 서로 마주 보게 합니다.',
+        '팔꿈치를 고정하고 엄지손가락이 위로 오게 들어 올립니다.',
+        '천천히 내리며 팔꿈치가 옆으로 벌어지지 않게 합니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 팔뚝 두께를 만들고 싶으면 해머 컬! 손목을 꺾지 말고 팔꿈치만 움직이세요.'
+    },
+    {
+      key: 'dbkickback', title: '덤벨 킥백', cat: '팔', tool: '덤벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '상완삼두근',
+      synergist: '후면 삼각근, 전완근',
+      imgUp: 'dbkickback_up.jpg', imgDown: 'dbkickback_down.jpg',
+      steps: [
+        '벤치에 한 손을 짚고 상체를 숙여, 덤벨을 든 팔의 상완을 몸통과 평행하게 만듭니다.',
+        '팔꿈치 각도를 고정한 채 팔을 뒤로 완전히 폅니다.',
+        '삼두를 1초 조인 뒤, 팔꿈치가 떨어지지 않게 천천히 되돌립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 가벼운 무게로 하는 게 정답이에요. 상완이 흔들리면 삼두가 아니라 어깨 운동이 됩니다.'
+    },
+    {
+      key: 'crunch', title: '크런치', cat: '코어', tool: '맨몸', type: '횟수 (맨몸)', metric: 'body',
+      primary: '복직근(상복부)',
+      synergist: '외복사근, 장요근',
+      imgUp: 'crunch_up.jpg', imgDown: 'crunch_down.jpg',
+      steps: [
+        '매트에 누워 무릎을 굽히고 발바닥을 바닥에 붙입니다.',
+        '손은 가볍게 머리 뒤에 두고 턱을 살짝 당깁니다.',
+        '배에 힘을 주며 갈비뼈를 골반 쪽으로 말아 올려 견갑만 띄웁니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 목을 당겨 일으키면 목만 아파요. "배가 아프게 접힌다"는 느낌으로 갈비뼈를 말아주세요.'
+    },
+    {
+      key: 'reversecrunch', title: '리버스 크런치', cat: '코어', tool: '맨몸', type: '횟수 (맨몸)', metric: 'body',
+      primary: '복직근(하복부)',
+      synergist: '외복사근, 장요근',
+      imgUp: 'reversecrunch_up.jpg', imgDown: 'reversecrunch_down.jpg',
+      steps: [
+        '매트에 누워 팔을 몸 옆에 두고 무릎을 90도로 들어 올립니다.',
+        '허리가 뜨지 않게 배에 힘을 준 상태에서 골반을 말아 올립니다.',
+        '엉덩이가 살짝 들릴 때까지 접었다가, 천천히 내려놓습니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 다리를 크게 흔들면 허리가 아파요. 무릎을 가슴 쪽으로 "골반으로 밀어 올린다"는 느낌이 정확합니다.'
+    },
+    {
+      key: 'legraise', title: '레그 레이즈', cat: '코어', tool: '맨몸(철봉)', type: '횟수 (맨몸)', metric: 'body',
+      primary: '복직근(하복부)',
+      synergist: '장요근, 외복사근',
+      imgUp: 'legraise_up.jpg', imgDown: 'legraise_down.jpg',
+      steps: [
+        '철봉에 매달려 어깨를 귀에서 내리고 몸을 길게 늘입니다.',
+        '반동 없이 다리를 모은 채 골반 높이까지 들어 올립니다.',
+        '천천히 내리되, 몸이 흔들리지 않게 코어에 힘을 유지합니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 매달리자마자 들면 반동이 들어가요. 1초 멈춰 흔들림을 잡은 뒤 올리세요. 무리면 무릎을 굽혀도 좋아요.'
+    },
+    {
+      key: 'dbthruster', title: '덤벨 쓰러스터', cat: '전신', tool: '덤벨', type: '무게 / 횟수', metric: 'kg',
+      primary: '대퇴사두근, 대둔근, 전면 삼각근',
+      synergist: '상완삼두근, 코어',
+      imgUp: 'dbthruster_up.jpg', imgDown: 'dbthruster_down.jpg',
+      steps: [
+        '덤벨을 어깨에 얹고, 팔꿈치를 들어 프론트 스쿼트 자세를 만듭니다.',
+        '엉덩이를 뒤로 빼며 앉았다가, 다리로 지면을 밀며 일어납니다.',
+        '일어나는 힘을 그대로 이어 덤벨을 머리 위로 밀어 올립니다.'
+      ],
+      tip: '💡 <b>박주용 대표 팁</b>: 전신 운동이라 호흡이 터져요. 내려갈 때 들이쉬고, 밀어 올릴 때 내뱉으며 리듬을 유지하세요.'
+    }
+  ];
+
+  const exByKey = {};
+  const exByTitleMap = {};
+  EXDB.forEach(e => { exByKey[e.key] = e; exByTitleMap[e.title] = e; });
+  function exMeta(title) { return exByTitleMap[title] || null; }
+  function metricOfEx(title) { const m = exMeta(title); return m ? m.metric : 'kg'; }
 
   // Tabs
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1681,6 +2167,58 @@
   }
   modeMemberBtn.addEventListener('click', () => setMode('member'));
   modeAdminBtn.addEventListener('click', () => setMode('admin'));
+
+  // ===== 회원용 / 관리자용 화면 분리 =====
+  //  · 외부 웹(github.io) 배포본: 회원 화면만 노출, 관리자 진입은 ?admin + PIN
+  //  · 피클 미니앱 내부(대표님 전용): 기존처럼 상단 전환 스위치 유지
+  const IS_WEB_DEPLOY = location.hostname.indexOf('github.io') !== -1;
+  // PIN을 바꾸려면 새 4자리를 base64로 바꿔 아래 문자열에 넣으면 됩니다. (기본 7391 → NzM5MQ==)
+  const ADMIN_PIN = atob('NzM5MQ==');
+  const pinGate = document.getElementById('pin-gate');
+  const adminExitBtn = document.getElementById('admin-exit-btn');
+
+  if (IS_WEB_DEPLOY) {
+    const sw = document.getElementById('mode-switch');
+    if (sw) sw.style.display = 'none';
+    const wantsAdmin = new URLSearchParams(location.search).has('admin') &&
+      new URLSearchParams(location.search).get('admin') !== '0';
+    if (wantsAdmin) {
+      pinGate.classList.add('open');
+      setTimeout(() => document.getElementById('pin-input').focus(), 120);
+    }
+  } else {
+    adminExitBtn.style.display = 'none';
+  }
+
+  function unlockAdmin() {
+    pinGate.classList.remove('open');
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-err').textContent = '';
+    setMode('admin');
+    adminExitBtn.style.display = 'block';
+  }
+
+  function tryPin() {
+    const v = document.getElementById('pin-input').value.trim();
+    if (v === ADMIN_PIN) { unlockAdmin(); return; }
+    document.getElementById('pin-err').textContent = 'PIN이 맞지 않아요. 다시 확인해 주세요.';
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-input').focus();
+  }
+
+  document.getElementById('pin-submit').addEventListener('click', tryPin);
+  document.getElementById('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryPin(); });
+  document.getElementById('pin-close').addEventListener('click', () => {
+    pinGate.classList.remove('open');
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-err').textContent = '';
+    setMode('member');
+  });
+  adminExitBtn.addEventListener('click', () => {
+    setMode('member');
+    adminExitBtn.style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   // 1. Booking Data + Admin Policy & 30-Day Bulk Schedule
   const BOOK_KEY = 'withpt_demo_bookings';
@@ -2630,69 +3168,201 @@
     { id: 2, day: '월', date: '11.30', ex: '루마니안 데드리프트', kg: 50, reps: 12, sets: 4, memo: '햄스트링 자극 좋음' },
     { id: 3, day: '수', date: '12.02', ex: '바벨 백스쿼트', kg: 60, reps: 12, sets: 4, memo: '여유 있게 완주!' },
     { id: 4, day: '수', date: '12.02', ex: '랫풀다운', kg: 45, reps: 15, sets: 4, memo: '어깨 내리고 등으로 당김' },
-    { id: 5, day: '금', date: '11.28', ex: '바벨 벤치프레스', kg: 45, reps: 10, sets: 4, memo: '마지막 2개 보조' }
+    { id: 5, day: '금', date: '11.28', ex: '덤벨 프레스', kg: 22.5, reps: 10, sets: 4, memo: '마지막 2개 보조' }
   ];
   let logs = JSON.parse(localStorage.getItem(LOG_KEY) || JSON.stringify(defaultLogs));
 
+  // ── 종목별 기록 단위 (무게 kg / 푸쉬업 칸 / 맨몸) ──
+  function metricOf(l) {
+    if (l && l.metric) return l.metric;
+    return metricOfEx(l ? l.ex : '');
+  }
+  function loadText(l) {
+    const m = metricOf(l);
+    if (m === 'kg') return `${Number(l.kg) || 0}kg`;
+    if (m === 'steps') return `${Number(l.kg) || 0}칸`;
+    return '맨몸';
+  }
   function calcVol(l) {
+    if (metricOf(l) !== 'kg') return 0;
     return (Number(l.kg) || 0) * (Number(l.reps) || 0) * (Number(l.sets) || 0);
+  }
+  function calcReps(l) {
+    return (Number(l.reps) || 0) * (Number(l.sets) || 0);
+  }
+  function volText(l) {
+    if (metricOf(l) === 'kg') return `<span style="color:#4ade80;font-weight:600;">볼륨 ${calcVol(l).toLocaleString()}kg</span>`;
+    return `<span style="color:#4ade80;font-weight:600;">총 ${calcReps(l)}회</span>`;
   }
 
   function getOverloadRecommendation(exName) {
+    const m = metricOfEx(exName);
     const exLogs = logs.filter(l => l.ex === exName);
     if (exLogs.length === 0) {
+      const startTxt = m === 'kg'
+        ? '12회 × 4세트가 안정적으로 가능한 무게부터'
+        : (m === 'steps' ? '2~3칸에서 12회 × 4세트부터' : '12회 × 4세트가 편한 난이도부터');
       return {
         prev: null,
         ready: false,
-        msg: `💡 <b>${exName}</b> 첫 기록이에요! 12회 × 4세트가 안정적으로 가능한 무게부터 시작해 보세요.`
+        msg: `💡 <b>${exName}</b> 첫 기록이에요! ${startTxt} 시작해 보세요.`
       };
     }
     const latest = exLogs[0];
-    const latestVol = calcVol(latest);
-    // Check if same top weight was completed with >=12 reps * >=4 sets (or 2+ sessions at same weight)
-    const sameWeightSuccess = exLogs.filter(l => l.kg === latest.kg && l.reps >= 12 && l.sets >= 4).length;
+    const sameSuccess = exLogs.filter(l => Number(l.kg) === Number(latest.kg) && l.reps >= 12 && l.sets >= 4).length;
+    const ready = sameSuccess >= 2 || (latest.reps >= 15 && latest.sets >= 4);
 
-    if (sameWeightSuccess >= 2 || (latest.reps >= 15 && latest.sets >= 4)) {
-      return {
-        prev: latest,
-        ready: true,
-        msg: `🔥 <b>증량 타이밍이에요!</b> 현재 무게(${latest.kg}kg)를 충분히 소화했으니 다음 수업 때 무게를 올려보세요.`
-      };
+    if (ready) {
+      let msg;
+      if (m === 'kg') {
+        msg = `🔥 <b>증량 타이밍이에요!</b> 현재 무게(${latest.kg}kg)를 충분히 소화했으니 다음 수업 때 무게를 올려보세요.`;
+      } else if (m === 'steps') {
+        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${latest.kg}칸으로 ${latest.reps}회 × ${latest.sets}세트를 충분히 소화했어요. 다음엔 <b>한 칸 낮춰</b> 도전해 보세요. (칸이 낮을수록 어려워요)`;
+      } else {
+        msg = `🔥 <b>난이도 상향 타이밍이에요!</b> ${latest.reps}회 × ${latest.sets}세트를 충분히 소화했어요. 횟수를 15회로 올리거나 더 어려운 변형에 도전해 보세요.`;
+      }
+      return { prev: latest, ready: true, msg };
+    }
+
+    const latestDesc = m === 'kg'
+      ? `${latest.kg}kg, 볼륨 ${calcVol(latest).toLocaleString()}kg`
+      : `${loadText(latest)}, 총 ${calcReps(latest)}회`;
+    return {
+      prev: latest,
+      ready: false,
+      msg: `💪 <b>안정화 구간</b>: 직전 기록(${latest.day} · ${latestDesc}) 기준, 12회×4세트 2회 성공 시 ${m === 'kg' ? '증량' : '난이도 상향'} 타이밍이 표시됩니다.`
+    };
+  }
+
+  function updateMetricUI(exName, resetValue) {
+    const m = metricOfEx(exName);
+    const label = document.getElementById('log-kg-label');
+    const input = document.getElementById('log-kg');
+    const note = document.getElementById('log-handling-note');
+    note.classList.remove('on');
+    if (m === 'kg') {
+      label.textContent = '무게 (kg)';
+      input.disabled = false;
+      input.step = '2.5';
+      input.min = '0';
+      input.placeholder = '';
+      if (resetValue || !Number(input.value)) input.value = resetValue === undefined ? 20 : 0;
+    } else if (m === 'steps') {
+      label.textContent = '높이 (칸)';
+      input.disabled = false;
+      input.step = '1';
+      input.min = '0';
+      input.placeholder = '0 = 바닥';
+      if (resetValue === undefined && Number(input.value) > 8) input.value = 0;
+      note.textContent = '🧱 푸쉬업은 손 높이를 칸으로 기록해요. 0칸이 바닥이고, 숫자가 커질수록 쉬워집니다.';
+      note.classList.add('on');
     } else {
-      return {
-        prev: latest,
-        ready: false,
-        msg: `💪 <b>안정화 구간</b>: 직전 기록(${latest.day} · ${latest.kg}kg, 볼륨 ${latestVol.toLocaleString()}kg) 기준, 12회×4세트 2회 성공 시 증량 타이밍이 표시됩니다.`
-      };
+      label.textContent = '무게 (kg)';
+      input.disabled = true;
+      input.step = '1';
+      input.min = '0';
+      input.value = 0;
+      note.textContent = '🙌 맨몸 운동이에요. 무게 없이 횟수 × 세트로만 기록합니다.';
+      note.classList.add('on');
     }
   }
 
   function updateFormPreview() {
     const ex = document.getElementById('log-ex').value;
+    const m = metricOfEx(ex);
     const kg = Number(document.getElementById('log-kg').value || 0);
     const reps = Number(document.getElementById('log-reps').value || 0);
     const sets = Number(document.getElementById('log-sets').value || 0);
-    const vol = kg * reps * sets;
-    document.getElementById('save-btn-text').textContent = `기록 저장하기 (예상 볼륨 ${vol.toLocaleString()} kg)`;
+    const btnText = document.getElementById('save-btn-text');
+
+    if (m === 'kg') {
+      btnText.textContent = `기록 저장하기 (예상 볼륨 ${(kg * reps * sets).toLocaleString()} kg)`;
+    } else if (m === 'steps') {
+      btnText.textContent = `기록 저장하기 (${kg}칸 · ${reps * sets}회)`;
+    } else {
+      btnText.textContent = `기록 저장하기 (맨몸 · ${reps * sets}회)`;
+    }
 
     const rec = getOverloadRecommendation(ex);
     const hintBox = document.getElementById('prev-hint-box');
     const prevLine = rec.prev
-      ? `<div style="color:#94a3b8;margin-bottom:4px;">📌 <b>직전 기록 (${rec.prev.day} · ${rec.prev.date})</b>: <span style="color:#fff;font-weight:700;">${rec.prev.kg}kg × ${rec.prev.reps}회 × ${rec.prev.sets}세트</span> (볼륨 ${calcVol(rec.prev).toLocaleString()}kg)</div>`
+      ? `<div style="color:#94a3b8;margin-bottom:4px;">📌 <b>직전 기록 (${rec.prev.day} · ${rec.prev.date})</b>: <span style="color:#fff;font-weight:700;">${loadText(rec.prev)} × ${rec.prev.reps}회 × ${rec.prev.sets}세트</span> (${metricOf(rec.prev) === 'kg' ? '볼륨 ' + calcVol(rec.prev).toLocaleString() + 'kg' : '총 ' + calcReps(rec.prev) + '회'})</div>`
       : '';
     hintBox.innerHTML = `${prevLine}<div class="overload-badge ${rec.ready ? 'ready' : 'build'}">${rec.msg}</div>`;
   }
 
-  function loadPrevExerciseIntoForm(exName, specificLog = null) {
-    document.getElementById('log-ex').value = exName;
+  let logCat = '전체';
+
+  function bindLogCats() {
+    renderCatStrip(document.getElementById('log-cat-strip'), logCat, (c) => {
+      logCat = c;
+      bindLogCats();
+      renderLogSelect(true);
+    });
+  }
+
+  function renderLogSelect(refreshForm) {
+    const sel = document.getElementById('log-ex');
+    const prev = sel.value;
+    const cats = logCat === '전체' ? CATS.slice(1) : [logCat];
+    sel.innerHTML = cats.map(c => {
+      const items = EXDB.filter(e => e.cat === c);
+      if (!items.length) return '';
+      return `<optgroup label="${c}">` + items.map(e => `<option value="${e.title}">${e.title}</option>`).join('') + '</optgroup>';
+    }).join('');
+    const stillThere = [...sel.options].some(o => o.value === prev) &&
+      (logCat === '전체' || (exMeta(prev) && exMeta(prev).cat === logCat));
+    if (stillThere) {
+      sel.value = prev;
+      if (refreshForm) loadPrevExerciseIntoForm(prev, null, true);
+    } else if (sel.options.length) {
+      sel.value = sel.options[0].value;
+      if (refreshForm) loadPrevExerciseIntoForm(sel.value, null, true);
+    }
+  }
+
+  function renderQuickChips() {
+    const box = document.getElementById('log-quick-chips');
+    const seen = [];
+    logs.forEach(l => { if (!seen.includes(l.ex) && exMeta(l.ex)) seen.push(l.ex); });
+    EXDB.filter(e => logCat !== '전체' && e.cat === logCat).forEach(e => { if (!seen.includes(e.title)) seen.push(e.title); });
+    const picks = seen.slice(0, 6);
+    box.innerHTML = picks.map(t => `<span class="quick-chip ex-chip" data-ex="${t}">${t}</span>`).join('');
+    box.querySelectorAll('.ex-chip').forEach(chip => {
+      chip.addEventListener('click', () => loadPrevExerciseIntoForm(chip.dataset.ex));
+    });
+  }
+
+  function loadPrevExerciseIntoForm(exName, specificLog = null, silent = false) {
+    const sel = document.getElementById('log-ex');
+    if (![...sel.options].some(o => o.value === exName)) {
+      const meta = exMeta(exName);
+      if (meta) {
+        logCat = '전체';
+        bindLogCats();
+        renderLogSelect(false);
+      } else {
+        const o = document.createElement('option');
+        o.value = exName;
+        o.textContent = exName;
+        sel.appendChild(o);
+      }
+    }
+    sel.value = exName;
+
     const target = specificLog || logs.find(l => l.ex === exName);
+    const m = metricOfEx(exName);
     if (target) {
-      document.getElementById('log-kg').value = target.kg;
+      updateMetricUI(exName, false);
+      document.getElementById('log-kg').value = Number(target.kg) || 0;
       document.getElementById('log-reps').value = target.reps;
       document.getElementById('log-sets').value = target.sets;
-      toast(`'${exName}' 예전 기록(${target.kg}kg)을 불러왔어요!`);
+      if (!silent) toast(`'${exName}' 예전 기록(${loadText(target)})을 불러왔어요!`);
     } else {
-      toast(`'${exName}' 선택됨`);
+      updateMetricUI(exName, true);
+      if (m === 'kg') document.getElementById('log-kg').value = 20;
+      else document.getElementById('log-kg').value = 0;
+      if (!silent) toast(`'${exName}' 선택됨`);
     }
     updateFormPreview();
   }
@@ -2720,10 +3390,12 @@
   function renderLogs() {
     const dayLogs = logs.filter(l => l.day === selectedWk);
     const totalVol = dayLogs.reduce((acc, l) => acc + calcVol(l), 0);
+    const bodyReps = dayLogs.filter(l => metricOf(l) !== 'kg').reduce((acc, l) => acc + calcReps(l), 0);
 
     document.getElementById('vol-day-label').textContent = `${selectedWk}요일 총 운동 볼륨`;
-    document.getElementById('vol-day-total').textContent = `${totalVol.toLocaleString()} kg`;
+    document.getElementById('vol-day-total').textContent = totalVol > 0 ? `${totalVol.toLocaleString()} kg` : (bodyReps ? '맨몸' : '0 kg');
     document.getElementById('vol-day-count').textContent = `${dayLogs.length}종목 완료`;
+    document.getElementById('vol-day-extra').textContent = bodyReps ? `맨몸·칸수 ${bodyReps}회 포함` : '';
     document.getElementById('cur-log-day-badge').textContent = `${selectedWk}요일 기록 중`;
     document.getElementById('log-list-title').textContent = `${selectedWk}요일 운동 기록`;
     document.getElementById('log-count').textContent = `${dayLogs.length}건 · 클릭하면 불러와요`;
@@ -2732,7 +3404,6 @@
       document.getElementById('log-list').innerHTML = `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13px;">${selectedWk}요일에 아직 기록된 운동이 없어요.<br>위에서 종목을 골라 첫 기록을 남겨보세요!</div>`;
     } else {
       document.getElementById('log-list').innerHTML = dayLogs.map(l => {
-        const vol = calcVol(l);
         const rec = getOverloadRecommendation(l.ex);
         return `
           <div class="log-item" data-recall-id="${l.id}">
@@ -2740,12 +3411,12 @@
               <div class="log-ex">
                 ${l.ex}
                 <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${l.date}</span>
-                ${rec.ready ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">🔥증량추천</span>` : ''}
+                ${rec.ready ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">🔥${metricOf(l) === 'kg' ? '증량추천' : '난이도상향'}</span>` : ''}
               </div>
-              <div class="log-sub">${l.reps}회 × ${l.sets}세트 · <span style="color:#4ade80;font-weight:600;">볼륨 ${vol.toLocaleString()}kg</span>${l.memo ? ' · ' + l.memo : ''}</div>
+              <div class="log-sub">${l.reps}회 × ${l.sets}세트 · ${volText(l)}${l.memo ? ' · ' + l.memo : ''}</div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
-              <div class="log-wt">${l.kg}kg</div>
+              <div class="log-wt">${loadText(l)}</div>
               <button class="btn-del-log" data-del-id="${l.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:8px;padding:5px 8px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
             </div>
           </div>
@@ -2771,14 +3442,12 @@
         renderWeekdays();
         renderLogs();
         updateFormPreview();
+        renderQuickChips();
         toast('운동 기록이 삭제되었어요');
       });
     });
   }
 
-  document.querySelectorAll('.ex-chip').forEach(chip => {
-    chip.addEventListener('click', () => loadPrevExerciseIntoForm(chip.dataset.ex));
-  });
   document.getElementById('log-ex').addEventListener('change', (e) => loadPrevExerciseIntoForm(e.target.value));
   ['log-kg', 'log-reps', 'log-sets'].forEach(id => {
     document.getElementById(id).addEventListener('input', updateFormPreview);
@@ -2786,24 +3455,31 @@
 
   document.getElementById('save-log-btn').addEventListener('click', () => {
     const ex = document.getElementById('log-ex').value;
-    const kg = Number(document.getElementById('log-kg').value || 0);
+    const m = metricOfEx(ex);
+    const kg = m === 'body' ? 0 : Number(document.getElementById('log-kg').value || 0);
     const reps = Number(document.getElementById('log-reps').value || 12);
     const sets = Number(document.getElementById('log-sets').value || 4);
     const memo = document.getElementById('log-memo').value.trim();
     const d = new Date();
     const dt = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-    logs.unshift({ id: Date.now(), day: selectedWk, date: dt, ex, kg, reps, sets, memo });
+    const entry = { id: Date.now(), day: selectedWk, date: dt, ex, kg, reps, sets, memo, metric: m };
+    logs.unshift(entry);
     localStorage.setItem(LOG_KEY, JSON.stringify(logs));
     document.getElementById('log-memo').value = '';
     renderWeekdays();
     renderLogs();
     updateFormPreview();
-    toast(`${selectedWk}요일 ${ex} (${(kg*reps*sets).toLocaleString()}kg 볼륨) 저장 완료!`);
+    renderQuickChips();
+    toast(`${selectedWk}요일 ${ex} (${m === 'kg' ? (kg * reps * sets).toLocaleString() + 'kg 볼륨' : loadText(entry) + ' · ' + (reps * sets) + '회'}) 저장 완료!`);
   });
 
+  bindLogCats();
+  renderLogSelect(false);
   renderWeekdays();
   renderLogs();
-  loadPrevExerciseIntoForm(document.getElementById('log-ex').value);
+  renderQuickChips();
+  const firstOpts = [...document.getElementById('log-ex').options].map(o => o.value);
+  loadPrevExerciseIntoForm(firstOpts.includes('바벨 백스쿼트') ? '바벨 백스쿼트' : document.getElementById('log-ex').value, null, true);
 
   // 3. AI Diet Analysis Engine
   const DIET_KEY = 'withpt_demo_diets';
@@ -2920,94 +3596,64 @@
     }, 450);
   });
 
-  // 4. BurnFit Style Exercise Database & High-Res 3D Looping Animation
-  const exercises = {
-    squat: {
-      title: '바벨 백스쿼트',
-      tool: '바벨',
-      type: '무게 / 횟수',
-      primary: '대퇴사두근(허벅지 앞), 대둔근(엉덩이)',
-      synergist: '복사근·코어, 척추기립근, 비복근(종아리)',
-      imgUp: 'squat_color_up.png',
-      imgDown: 'squat_color_down.png',
-      steps: [
-        '다리를 어깨너비만큼 벌리고, 바벨을 등 뒤 승모근 위에 안정적으로 올려줍니다.',
-        '상체가 앞으로 과도하게 숙여지지 않도록 코어에 힘을 준 상태로 엉덩이를 뒤로 빼며 앉습니다.',
-        '발바닥 삼점 지지로 지면을 밀어내며 호흡을 뱉고 일어섭니다.'
-      ],
-      tip: '💡 <b>박주용 대표 팁</b>: 무릎이 안쪽으로 모이지 않게 발끝 각도(약 15~30도)와 같은 방향으로 바깥쪽으로 열어주면서 앉아야 무릎 통증 없이 엉덩이 자극이 제대로 들어옵니다!'
-    },
-    latpulldown: {
-      title: '랫풀다운',
-      tool: '케이블 머신',
-      type: '무게 / 횟수',
-      primary: '광배근(등 하부·외측), 대원근',
-      synergist: '상완이두근, 전완근, 능형근, 승모근 중·하부',
-      imgUp: 'lat_color_up.png',
-      imgDown: 'lat_color_down.png',
-      steps: [
-        '허벅지 패드를 단단히 고정하고 바를 어깨너비 1.5배로 넓게 오버그립으로 잡습니다.',
-        '어깨를 귀에서 멀리 아래로 내리며 가슴을 살짝 위로 들어 올려 견갑을 세팅합니다.',
-        '팔꿈치를 옆구리 방향으로 강하게 찍어 누르며 쇄골 아래까지 바를 당겨줍니다.'
-      ],
-      tip: '💡 <b>박주용 대표 팁</b>: 팔 힘으로만 확 당기면 승모근만 뻐근해요! 당기기 전 첫 1초, "어깨 내림" 먼저 만들고 팔꿈치로 당기세요.'
-    },
-    deadlift: {
-      title: '루마니안 데드리프트',
-      tool: '바벨',
-      type: '무게 / 횟수',
-      primary: '햄스트링(허벅지 뒤), 대둔근',
-      synergist: '척추기립근, 승모근, 전완근',
-      steps: [
-        '바벨을 골반 너비로 들고 가슴을 편 채 시선은 3~4m 앞 바닥을 바라봅니다.',
-        '무릎은 살짝 고정한 채 엉덩이를 뒤쪽 벽으로 찔러 넣듯 상체를 숙입니다.',
-        '바벨이 허벅지와 정강이를 스치며 내려갔다가, 둔근을 조이며 처음 자세로 올라옵니다.'
-      ],
-      tip: '💡 <b>박주용 대표 팁</b>: 허리가 둥글게 말리면 부상 위험이 높습니다. 엉덩이를 뒤로 밀어내는 힙힌지 깊이까지만 내려가세요!'
-    },
-    press: {
-      title: '덤벨 숄더프레스',
-      tool: '덤벨',
-      type: '무게 / 횟수',
-      primary: '전면·측면 삼각근(어깨)',
-      synergist: '상완삼두근, 상부 승모근, 코어',
-      steps: [
-        '덤벨을 귀 높이에 위치시키고 팔꿈치 각도를 90도로 유지합니다.',
-        '코어에 긴장을 유지하며 정수리 위로 부드러운 포물선을 그리듯 밀어 올립니다.',
-        '어깨가 으쓱 올라가지 않게 통제하며 천천히 귀 높이까지 내립니다.'
-      ],
-      tip: '💡 <b>박주용 대표 팁</b>: 허리가 과도하게 꺾이지 않도록 복근에 힘을 꽉 주고 밀어주세요.'
-    }
-  };
+  // 4. 3D 모션 운동 가이드 (EXDB 공용 데이터)
+  const exercises = exByKey;
 
-  // Preload high-res 3D images
+  // 3D 이미지는 카드를 열 때 그 종목만 불러옵니다 (모바일 데이터 절약)
   const imgCache = {};
-  Object.entries(exercises).forEach(([k, v]) => {
-    if (v.imgUp && v.imgDown) {
-      const i1 = new Image(); i1.src = v.imgUp;
-      const i2 = new Image(); i2.src = v.imgDown;
-      imgCache[k] = { up: i1, down: i2 };
-    }
-  });
+  function preloadExercise(k) {
+    if (imgCache[k]) return imgCache[k];
+    const v = exercises[k];
+    if (!v || !v.imgUp || !v.imgDown) return null;
+    const i1 = new Image(); i1.src = v.imgUp;
+    const i2 = new Image(); i2.src = v.imgDown;
+    imgCache[k] = { up: i1, down: i2 };
+    return imgCache[k];
+  }
 
-  // Render BurnFit Cards
+  // Render 3D Motion Cards (부위 필터)
   const bfGrid = document.getElementById('burnfit-grid');
-  bfGrid.innerHTML = Object.entries(exercises).map(([k, v]) => `
-    <div class="burnfit-card" data-ex="${k}">
-      <div class="burnfit-thumb" style="background:#fff;">
-        ${v.imgDown
-          ? `<img src="${v.imgDown}" style="width:100%;height:100%;object-fit:contain;" alt="${v.title}" />`
-          : `<canvas id="thumb-${k}" width="80" height="80"></canvas>`
-        }
-        <span class="bf-tag">3D모션</span>
+  let videoCat = '전체';
+
+  function renderCatStrip(stripEl, current, onPick) {
+    stripEl.innerHTML = CATS.map(c => {
+      const n = EXDB.filter(e => e.cat === c).length;
+      return `<button class="cat-chip ${c === current ? 'active' : ''}" data-cat="${c}">${c}${c === '전체' ? '' : ' ' + n}</button>`;
+    }).join('');
+    stripEl.querySelectorAll('.cat-chip').forEach(b => {
+      b.addEventListener('click', () => onPick(b.dataset.cat));
+    });
+  }
+
+  function renderBfGrid() {
+    const list = EXDB.filter(e => videoCat === '전체' || e.cat === videoCat);
+    bfGrid.innerHTML = list.map(e => `
+      <div class="burnfit-card" data-ex="${e.key}">
+        <div class="burnfit-thumb bf-thumb-wrap" style="background:#fff;">
+          <span class="bf-cat-tag">${e.cat}</span>
+          <img src="${e.imgDown}" style="width:100%;height:100%;object-fit:contain;" alt="${e.title}" loading="lazy" />
+          <span class="bf-tag">3D모션</span>
+        </div>
+        <div class="bf-info">
+          <div class="bf-title">${e.title}</div>
+          <div class="bf-target" style="color:#f87171;">🔴 ${e.primary.split('(')[0]}</div>
+          <div class="bf-meta" style="color:#60a5fa;">🔵 ${e.synergist.split(',')[0]} · ${e.tool}</div>
+        </div>
       </div>
-      <div class="bf-info">
-        <div class="bf-title">${v.title}</div>
-        <div class="bf-target" style="color:#f87171;">🔴 ${v.primary.split('(')[0]}</div>
-        <div class="bf-meta" style="color:#60a5fa;">🔵 ${v.synergist.split(',')[0]} · ${v.tool}</div>
-      </div>
-    </div>
-  `).join('');
+    `).join('');
+    const cnt = document.getElementById('video-ex-count');
+    if (cnt) cnt.textContent = `${list.length}종목 · 카드를 누르면 동작이 움직여요`;
+  }
+
+  function bindVideoCats() {
+    renderCatStrip(document.getElementById('video-cat-strip'), videoCat, (c) => {
+      videoCat = c;
+      bindVideoCats();
+      renderBfGrid();
+    });
+  }
+  bindVideoCats();
+  renderBfGrid();
 
   // Looping Motion Canvas Engine
   const bfModal = document.getElementById('bf-modal');
@@ -3020,7 +3666,11 @@
     ctx.clearRect(0, 0, w, h);
 
     // High-Res 3D Image Cross-Fade Loop if available
-    const cache = imgCache[exKey];
+    const cache = preloadExercise(exKey);
+    if (cache && (!cache.up.complete || !cache.down.complete)) {
+      // 아직 로딩 중이면 이전 프레임을 유지 (빈 화면 깜빡임 방지)
+      return;
+    }
     if (cache && cache.up.complete && cache.down.complete) {
       const p = (1 - Math.cos(phase * Math.PI * 2)) / 2; // smooth 0 -> 1 -> 0
       const drawContain = (img, alpha) => {
@@ -3039,6 +3689,7 @@
 
     ctx.save();
     ctx.translate(w / 2, h / 2);
+    ctx.scale(w / 300, h / 230);
 
     const sinP = Math.sin(phase * Math.PI); // 0 -> 1 -> 0
 
@@ -3236,7 +3887,7 @@
     cancelAnimationFrame(animId);
     function loop() {
       const phase = (Date.now() / 1600) % 1;
-      drawMotionFrame(bfCtx, 300, 230, currentMotionEx, phase);
+      drawMotionFrame(bfCtx, bfCanvas.width, bfCanvas.height, currentMotionEx, phase);
       if (bfModal.classList.contains('open')) {
         animId = requestAnimationFrame(loop);
       }
@@ -3257,6 +3908,7 @@
 
   function openBurnFitModal(exKey) {
     const data = exercises[exKey] || exercises.squat;
+    preloadExercise(exKey);
     currentMotionEx = exKey;
     document.getElementById('bf-title').textContent = data.title;
     document.getElementById('bf-tool').textContent = data.tool;
@@ -3276,8 +3928,9 @@
     startMotionLoop();
   }
 
-  document.querySelectorAll('.burnfit-card').forEach(c => {
-    c.addEventListener('click', () => openBurnFitModal(c.dataset.ex));
+  bfGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.burnfit-card');
+    if (card && card.dataset.ex) openBurnFitModal(card.dataset.ex);
   });
 
   document.querySelectorAll('.wod-item-link').forEach(link => {
