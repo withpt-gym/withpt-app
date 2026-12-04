@@ -8211,6 +8211,7 @@ window.WITHPT_CLOUD = {
     const prevImg = document.getElementById('inbody-photo-img');
     const textEl = document.getElementById('inbody-ocr-text');
     try {
+      try { window.__ibRowDbg = []; } catch (e) {}
       const prep = await ibPrepareImage(file);
       if (prevWrap && prevImg) {
         prevImg.src = prep.objUrl;
