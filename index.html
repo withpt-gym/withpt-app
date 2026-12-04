@@ -2502,10 +2502,17 @@ window.WITHPT_CLOUD = {
       ready = true;
       // 이 계정이 저장할 수 없는 키의 기기 변경은 버린다(그러지 않으면 서버 값을 계속 가린다)
       Object.keys(dirtySnapshot || {}).forEach(function (k) { if (!canWrite(k)) delete dirtySnapshot[k]; });
+      // 첫 로드 전에 이 기기에서 고친 값은 서버 값과 다를 때만 살린다(같은 값을 다시 올려 서버를 되돌리지 않도록)
+      var localEdits = {};
+      Object.keys(dirtySnapshot || {}).forEach(function (k) { if (store[k] !== undefined) localEdits[k] = store[k]; });
+      dirtySnapshot = {};
       applyRows(rows, true);
-      // 첫 로드 전에 이 기기에서 고친 값이 있으면 그 값을 살리고(서버 값으로 되돌아가지 않게) 바로 올린다
-      var kept = Object.keys(dirtySnapshot || {}).filter(function (k) { return dirtySnapshot[k]; });
-      kept.forEach(function (k) { store[k] = dirtySnapshot[k]; writeLocal(k, dirtySnapshot[k]); });
+      Object.keys(localEdits).forEach(function (k) {
+        if (store[k] === localEdits[k]) return;
+        store[k] = localEdits[k];
+        writeLocal(k, localEdits[k]);
+        dirtySnapshot[k] = localEdits[k];
+      });
       var all = KEYS.slice();
       if (typeof window.__withptApplyRemote === 'function') {
         try { window.__withptApplyRemote(all); } catch (e) {}
@@ -3209,7 +3216,7 @@ window.WITHPT_CLOUD = {
     return n;
   }
   memberNotices.forEach(normalizeNoticeTime);
-  if (memberNotices.length) localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices));
+  // 읽어온 알림의 시간 표기는 메모리에서만 보정한다(불러오기만으로 서버에 덮어쓰지 않도록).
   function pushMemberNotice(memberName, msg) {
     const d = new Date();
     const tm = fmtNoticeTime(d);
