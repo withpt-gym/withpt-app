@@ -9712,12 +9712,19 @@ window.WITHPT_CLOUD = {
       if (nums.length < 6) continue;                          // 이력 줄은 값이 여러 개 늘어선다
       if (ibScaleRunLen(line) >= 3) continue;                 // 눈금 나열 줄 제외
       if (nums.length <= bestCount) continue;                 // 값이 가장 많은 줄 = 실제 이력 줄
-      let v = null;
-      for (let n = nums.length - 1; n >= Math.max(0, nums.length - 4); n--) {
+      const vals = [];
+      for (let n = 0; n < nums.length; n++) {
         const f = ibFixRange(ibCleanNumber(nums[n]), def, nums[n]);
-        if (f != null) { v = f; break; }
+        if (f != null) vals.push(f);
       }
-      if (v != null) { pick = v; bestCount = nums.length; }
+      if (vals.length < 4) continue;
+      let v = null;
+      for (let n = vals.length - 1; n >= Math.max(0, vals.length - 3); n--) { v = vals[n]; break; }
+      // 이력 줄은 값들이 서로 비슷하다. 눈금 줄은 값이 넓게 늘어서므로 걸러진다.
+      const sorted = vals.slice().sort(function (a, b) { return a - b; });
+      const med = sorted[Math.floor(sorted.length / 2)];
+      if (!med || Math.abs(v - med) > med * 0.25) continue;
+      pick = v; bestCount = nums.length;
     }
     return pick;
   }
