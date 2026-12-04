@@ -6661,7 +6661,7 @@ window.WITHPT_CLOUD = {
     const detail = document.getElementById('diet-goal-detail');
     if (info.hasWeight) {
       const diff = info.diff;
-      valsEl.innerHTML = `현재 ${dietKg(info.weight)}kg → ${info.target ? `<span style="color:#38bdf8;">목표 ${dietKg(info.target)}kg</span> (${diff > 0 ? '+' : ''}${dietKg(Math.abs(diff))}kg)` : '목표 미입력'}`;
+      valsEl.innerHTML = `현재 ${dietKg(info.weight)}kg → ${info.target ? `<span style="color:#38bdf8;">목표 ${dietKg(info.target)}kg</span> (${diff > 0 ? '+' : (diff < 0 ? '-' : '')}${dietKg(Math.abs(diff))}kg)` : '목표 미입력'}`;
       badge.textContent = info.mode + ' 코칭 모드';
       const mealK = Math.round(info.dailyKcal / 3), mealP = dietRound(info.protein / 3, 1);
       detail.innerHTML = `하루 약 <b>${info.dailyKcal.toLocaleString()}kcal</b> · 단백질 <b>${info.protein}g</b> (한 끼 ${mealK}kcal / ${mealP}g)`;
