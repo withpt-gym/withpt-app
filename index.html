@@ -7241,14 +7241,17 @@ window.WITHPT_CLOUD = {
     });
   }
   async function ibSeedLangCache(force) {
-    if (ibLangSeeded) return;
+    // force: true = 모드와 무관하게 준비, 'rewrite' = 캐시에 있어도 이 파일의 자료로 다시 쓴다
+    if (ibLangSeeded && force !== 'rewrite') return;
     if (!force && !ibIsBackend()) return;
     const langs = ['kor', 'eng'];
     for (let i = 0; i < langs.length; i++) {
       const lang = langs[i];
       const key = './' + lang + '.traineddata';
       let has = false;
-      try { has = await ibIdbHas(key); } catch (e) { has = false; }
+      if (force !== 'rewrite') {
+        try { has = await ibIdbHas(key); } catch (e) { has = false; }
+      }
       if (has) continue;
       ibSetStatus('📦 인식 자료 준비 중… (' + (i + 1) + '/' + langs.length + ' · 처음 한 번만 오래 걸려요)', 'on');
       if (!(window.__WITHPT_OCR_LANG__ && window.__WITHPT_OCR_LANG__[lang])) await ibLoadLangScript(lang);
