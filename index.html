@@ -6,18 +6,22 @@
 <title>위드PT 그룹수업</title>
 <style>
   :root {
-    --bg: #0b0f19;
-    --surface: #131a2a;
-    --surface-2: #1b2438;
-    --border: rgba(148, 163, 184, 0.16);
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #2563eb;
-    --green: #22c55e;
-    --orange: #f59e0b;
-    --red: #f43f5e;
-    --purple: #c084fc;
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface-2: #F4F2EF;
+    --border: #E7E4DF;
+    --text: #18181B;
+    --muted: #6B7280;
+    --accent: #F37021;
+    --accent-2: #E05E12;
+    --accent-soft: #FFF3EB;
+    --accent-soft-2: #FFE8D6;
+    --green: #16A34A;
+    --green-soft: #ECFDF5;
+    --orange: #D97706;
+    --red: #DC2626;
+    --purple: #C2410C;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -39,8 +43,9 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    background: rgba(11, 15, 25, 0.92);
+    background: rgba(255,255,255,0.92);
     backdrop-filter: blur(10px);
+    box-shadow: 0 1px 0 rgba(24,24,27,0.04);
     padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 12px;
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -59,7 +64,7 @@
     justify-content: center;
     font-weight: 800;
     font-size: 14px;
-    color: #fff;
+    color: #FFFFFF;
   }
   .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -69,7 +74,7 @@
     border-radius: 999px;
     padding: 6px 12px;
     font-size: 12px;
-    color: #e2e8f0;
+    color: #27272A;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -83,8 +88,8 @@
 
   /* Ticket Banner */
   .ticket-card {
-    background: linear-gradient(135deg, #172554, #1e1b4b);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: linear-gradient(135deg, #FFF3EB, #FFE8D6);
+    border: 1px solid rgba(243,112,33,0.35);
     border-radius: 16px;
     padding: 14px 16px;
     margin-bottom: 16px;
@@ -92,14 +97,14 @@
     justify-content: space-between;
     align-items: center;
   }
-  .ticket-name { font-size: 13px; color: #bae6fd; font-weight: 600; }
+  .ticket-name { font-size: 13px; color: #C2410C; font-weight: 600; }
   .ticket-count { font-size: 22px; font-weight: 800; margin-top: 2px; }
-  .ticket-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .ticket-sub { font-size: 11px; color: #6B7280; margin-top: 2px; }
   .ticket-right { text-align: right; }
   .pill-tag {
     display: inline-block;
-    background: rgba(56, 189, 248, 0.2);
-    color: #7dd3fc;
+    background: rgba(243,112,33,0.2);
+    color: #C2410C;
     font-size: 11px;
     font-weight: 600;
     padding: 4px 9px;
@@ -129,9 +134,9 @@
     font-family: inherit;
   }
   .date-btn.active {
-    background: rgba(56, 189, 248, 0.16);
+    background: rgba(243,112,33,0.16);
     border-color: var(--accent);
-    color: #fff;
+    color: #C2410C;
   }
   .date-day { font-size: 11px; }
   .date-num { font-size: 15px; font-weight: 700; margin-top: 2px; }
@@ -172,18 +177,18 @@
     border-color: rgba(34, 197, 94, 0.5);
     background: rgba(34, 197, 94, 0.06);
   }
-  .c-time { font-size: 17px; font-weight: 800; color: #fff; }
-  .c-title { font-size: 13px; font-weight: 600; color: #cbd5e1; margin-top: 2px; }
+  .c-time { font-size: 17px; font-weight: 800; color: #18181B; }
+  .c-title { font-size: 13px; font-weight: 600; color: #3F3F46; margin-top: 2px; }
   .c-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; gap: 8px; align-items: center; }
   .cap-badge {
     font-size: 11px;
     padding: 2px 7px;
     border-radius: 6px;
     background: var(--surface-2);
-    color: #cbd5e1;
+    color: #3F3F46;
   }
-  .cap-badge.low { color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
-  .cap-badge.full { color: #fda4af; background: rgba(244, 63, 94, 0.14); }
+  .cap-badge.low { color: #B45309; background: rgba(245, 158, 11, 0.14); }
+  .cap-badge.full { color: #DC2626; background: rgba(244, 63, 94, 0.14); }
 
   .btn {
     border: none;
@@ -198,19 +203,19 @@
   .btn:active { transform: scale(0.96); }
   .btn-book {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
+    color: #FFFFFF;
   }
   .btn-cancel {
     background: rgba(244, 63, 94, 0.15);
     border: 1px solid rgba(244, 63, 94, 0.45);
-    color: #fda4af;
+    color: #DC2626;
   }
-  .btn-disabled { background: var(--surface-2); color: #64748b; cursor: not-allowed; }
+  .btn-disabled { background: var(--surface-2); color: #6B7280; cursor: not-allowed; }
 
   /* Workout Log */
   .wod-box {
-    background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(37,99,235,0.08));
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: linear-gradient(135deg, rgba(243,112,33,0.12), rgba(243,112,33,0.08));
+    border: 1px solid rgba(243,112,33,0.3);
     border-radius: 16px;
     padding: 14px 16px;
     margin-bottom: 14px;
@@ -220,12 +225,12 @@
     padding-left: 18px;
     font-size: 13px;
     line-height: 1.65;
-    color: #e2e8f0;
+    color: #27272A;
   }
   .wod-item-link {
     cursor: pointer;
     text-decoration: underline;
-    text-decoration-color: rgba(56,189,248,0.5);
+    text-decoration-color: rgba(243,112,33,0.5);
     text-underline-offset: 3px;
   }
   .wod-item-link:active { color: var(--accent); }
@@ -248,7 +253,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px 12px;
-    color: #fff;
+    color: #18181B;
     font-size: 14px;
     font-family: inherit;
     width: 100%;
@@ -275,23 +280,23 @@
     line-height: 1.5;
     padding: 2px 7px;
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.14);
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    color: #cbd5e1;
+    background: rgba(24,24,27,0.06);
+    border: 1px solid rgba(24,24,27,0.14);
+    color: #3F3F46;
     max-width: 100%;
     overflow-wrap: anywhere;
   }
   .mem-chip.addr {
-    background: rgba(56, 189, 248, 0.1);
-    border-color: rgba(56, 189, 248, 0.3);
-    color: #7dd3fc;
+    background: rgba(243,112,33,0.1);
+    border-color: rgba(243,112,33,0.3);
+    color: #C2410C;
   }
   .mem-memo {
     font-size: 11.5px;
     line-height: 1.5;
-    color: #cbd5e1;
-    background: rgba(56, 189, 248, 0.07);
-    border-left: 2px solid rgba(56, 189, 248, 0.45);
+    color: #3F3F46;
+    background: rgba(243,112,33,0.07);
+    border-left: 2px solid rgba(243,112,33,0.45);
     border-radius: 0 6px 6px 0;
     padding: 5px 8px;
     margin-top: 2px;
@@ -320,9 +325,9 @@
     gap: 3px;
   }
   .wk-btn.active {
-    background: rgba(56, 189, 248, 0.18);
+    background: rgba(243,112,33,0.18);
     border-color: var(--accent);
-    color: #fff;
+    color: #C2410C;
   }
   .wk-dot {
     width: 5px;
@@ -333,8 +338,8 @@
   }
   .wk-btn.has-log .wk-dot { opacity: 1; }
   .vol-summary-card {
-    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(56, 189, 248, 0.1));
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(243,112,33,0.1));
+    border: 1px solid rgba(243,112,33,0.3);
     border-radius: 14px;
     padding: 12px 14px;
     margin-bottom: 12px;
@@ -343,8 +348,8 @@
     align-items: center;
   }
   .prev-hint-box {
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(24,24,27,0.05);
+    border: 1px solid rgba(243,112,33,0.3);
     border-radius: 12px;
     padding: 10px 12px;
     margin-top: 10px;
@@ -362,12 +367,12 @@
   .overload-badge.ready {
     background: rgba(245, 158, 11, 0.2);
     border: 1px solid rgba(245, 158, 11, 0.45);
-    color: #fbbf24;
+    color: #B45309;
   }
   .overload-badge.build {
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #7dd3fc;
+    background: rgba(243,112,33,0.14);
+    border: 1px solid rgba(243,112,33,0.35);
+    color: #C2410C;
   }
   .log-ex { font-size: 14px; font-weight: 700; }
   .log-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -381,7 +386,7 @@
     gap: 8px;
     margin: 12px 0 6px;
   }
-  .sets-title { font-size: 12px; font-weight: 800; color: #e2e8f0; }
+  .sets-title { font-size: 12px; font-weight: 800; color: #27272A; }
   .sets-unit { font-size: 10.5px; color: var(--muted); text-align: right; }
   .set-row {
     display: grid;
@@ -393,10 +398,10 @@
   .set-no {
     font-size: 11px;
     font-weight: 800;
-    color: #7dd3fc;
+    color: #C2410C;
     text-align: center;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(243,112,33,0.12);
+    border: 1px solid rgba(243,112,33,0.3);
     border-radius: 8px;
     padding: 6px 0;
     white-space: nowrap;
@@ -405,23 +410,23 @@
     display: block;
     font-size: 9px;
     font-weight: 600;
-    color: #94a3b8;
+    color: #6B7280;
     margin-top: 1px;
   }
   .set-row input { padding: 9px 6px; font-size: 14px; text-align: center; }
   .set-body-tag {
     font-size: 11.5px;
     font-weight: 700;
-    color: #94a3b8;
+    color: #6B7280;
     text-align: center;
-    border: 1px dashed rgba(148, 163, 184, 0.4);
+    border: 1px dashed rgba(24,24,27,0.22);
     border-radius: 10px;
     padding: 9px 0;
   }
   .set-del {
     background: rgba(244, 63, 94, 0.12);
     border: 1px solid rgba(244, 63, 94, 0.32);
-    color: #fda4af;
+    color: #DC2626;
     border-radius: 8px;
     padding: 9px 0;
     font-size: 13px;
@@ -432,9 +437,9 @@
   .add-set-btn {
     width: 100%;
     margin-top: 2px;
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px dashed rgba(56, 189, 248, 0.45);
-    color: #7dd3fc;
+    background: rgba(243,112,33,0.1);
+    border: 1px dashed rgba(243,112,33,0.45);
+    color: #C2410C;
     border-radius: 10px;
     padding: 9px;
     font-size: 12.5px;
@@ -450,9 +455,9 @@
   .set-chip {
     font-size: 10.5px;
     font-weight: 600;
-    color: #cbd5e1;
-    background: rgba(148, 163, 184, 0.12);
-    border: 1px solid rgba(148, 163, 184, 0.24);
+    color: #3F3F46;
+    background: rgba(24,24,27,0.05);
+    border: 1px solid rgba(24,24,27,0.13);
     border-radius: 6px;
     padding: 2px 6px;
     line-height: 1.45;
@@ -461,8 +466,8 @@
 
   /* AI Diet Tab */
   .diet-goal-card {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(59, 130, 246, 0.12));
-    border: 1px solid rgba(192, 132, 252, 0.35);
+    background: linear-gradient(135deg, rgba(243,112,33,0.15), rgba(59, 130, 246, 0.12));
+    border: 1px solid rgba(243,112,33,0.35);
     border-radius: 16px;
     padding: 14px 16px;
     margin-bottom: 14px;
@@ -470,11 +475,11 @@
     justify-content: space-between;
     align-items: center;
   }
-  .goal-title { font-size: 12px; color: #e9d5ff; font-weight: 600; }
+  .goal-title { font-size: 12px; color: #C2410C; font-weight: 600; }
   .goal-vals { font-size: 16px; font-weight: 800; margin-top: 2px; }
   .goal-badge {
-    background: rgba(168, 85, 247, 0.25);
-    color: #d8b4fe;
+    background: rgba(243,112,33,0.25);
+    color: #C2410C;
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 11px;
@@ -487,7 +492,7 @@
     padding: 5px 10px;
     border-radius: 8px;
     font-size: 11px;
-    color: #cbd5e1;
+    color: #3F3F46;
     cursor: pointer;
     margin-right: 4px;
     margin-bottom: 4px;
@@ -496,7 +501,7 @@
 
   .ai-response-box {
     background: var(--surface-2);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    border: 1px solid rgba(243,112,33,0.35);
     border-radius: 14px;
     padding: 14px;
     margin-top: 14px;
@@ -508,7 +513,7 @@
     align-items: center;
     gap: 4px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
+    color: #FFFFFF;
     font-size: 11px;
     font-weight: 700;
     padding: 3px 8px;
@@ -522,13 +527,13 @@
     margin: 10px 0;
   }
   .macro-item {
-    background: rgba(11, 15, 25, 0.6);
+    background: rgba(24,24,27,0.05);
     border-radius: 8px;
     padding: 8px 4px;
     text-align: center;
   }
   .m-lbl { font-size: 10px; color: var(--muted); }
-  .m-val { font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px; }
+  .m-val { font-size: 13px; font-weight: 800; color: #18181B; margin-top: 2px; }
 
   .coach-quote {
     background: rgba(34, 197, 94, 0.1);
@@ -538,7 +543,7 @@
     font-size: 12px;
     line-height: 1.55;
     margin-top: 10px;
-    color: #e2e8f0;
+    color: #27272A;
   }
 
   .diet-history-item {
@@ -566,7 +571,7 @@
     width: 80px;
     height: 80px;
     border-radius: 12px;
-    background: #0f172a;
+    background: #FFFFFF;
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -580,16 +585,16 @@
     position: absolute;
     bottom: 4px;
     left: 4px;
-    background: rgba(37, 99, 235, 0.85);
-    color: #fff;
+    background: rgba(243,112,33,0.85);
+    color: #FFFFFF;
     font-size: 9px;
     font-weight: 700;
     padding: 1px 5px;
     border-radius: 4px;
   }
   .bf-info { flex: 1; min-width: 0; }
-  .bf-title { font-size: 15px; font-weight: 700; color: #fff; }
-  .bf-target { font-size: 12px; color: var(--accent); margin-top: 3px; font-weight: 600; }
+  .bf-title { font-size: 15px; font-weight: 700; color: #18181B; }
+  .bf-target { font-size: 12px; color: var(--accent-2); margin-top: 3px; font-weight: 700; }
   .bf-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
   /* InBody */
@@ -619,26 +624,26 @@
     margin-bottom: 14px;
   }
   .ib-ocr-box {
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px dashed rgba(148, 163, 184, 0.4);
+    background: rgba(24,24,27,0.05);
+    border: 1px dashed rgba(24,24,27,0.22);
     border-radius: 12px;
     padding: 10px;
     margin-top: 10px;
   }
-  .ib-ocr-status { font-size: 11.5px; line-height: 1.5; color: #94a3b8; margin-top: 8px; }
-  .ib-ocr-status.on { color: #7dd3fc; }
-  .ib-ocr-status.warn { color: #fbbf24; }
-  .ib-ocr-status.ok { color: #4ade80; }
+  .ib-ocr-status { font-size: 11.5px; line-height: 1.5; color: #6B7280; margin-top: 8px; }
+  .ib-ocr-status.on { color: #C2410C; }
+  .ib-ocr-status.warn { color: #B45309; }
+  .ib-ocr-status.ok { color: #16A34A; }
   .ib-photo-btn {
     width: 100%; padding: 11px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
-    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(37,99,235,0.22));
-    border: 1px solid rgba(56,189,248,0.5); color: #7dd3fc; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(243,112,33,0.22), rgba(243,112,33,0.22));
+    border: 1px solid rgba(243,112,33,0.5); color: #C2410C; border-radius: 12px;
   }
   .ib-photo-prev { margin-top: 10px; position: relative; }
-  .ib-photo-prev img { width: 100%; max-height: 210px; object-fit: contain; border-radius: 10px; background: #0b0f19; border: 1px solid var(--border); }
+  .ib-photo-prev img { width: 100%; max-height: 210px; object-fit: contain; border-radius: 10px; background: #F7F7F5; border: 1px solid var(--border); }
   .ib-raw-text {
     margin-top: 8px; max-height: 120px; overflow: auto; font-size: 10.5px; line-height: 1.5;
-    color: #94a3b8; white-space: pre-wrap; background: rgba(11,15,25,0.6); border: 1px solid var(--border);
+    color: #6B7280; white-space: pre-wrap; background: rgba(24,24,27,0.05); border: 1px solid var(--border);
     border-radius: 8px; padding: 8px;
   }
   #guide-btn {
@@ -646,10 +651,10 @@
     display: flex; align-items: center; gap: 3px;
     height: 34px; padding: 0 9px;
     background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
-    color: #7dd3fc; font-family: inherit; font-size: 11px; font-weight: 800;
+    color: #C2410C; font-family: inherit; font-size: 11px; font-weight: 800;
     cursor: pointer; white-space: nowrap;
   }
-  #guide-btn:active { border-color: #38bdf8; }
+  #guide-btn:active { border-color: #F37021; }
   @media (max-width: 359px) { #guide-btn .guide-label { display: none; } }
   .guide-sec {
     background: var(--surface); border: 1px solid var(--border);
@@ -657,35 +662,35 @@
   }
   .guide-sec > summary {
     list-style: none; cursor: pointer; padding: 11px 12px;
-    font-size: 12.8px; font-weight: 800; color: #e2e8f0;
+    font-size: 12.8px; font-weight: 800; color: #27272A;
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .guide-sec > summary::-webkit-details-marker { display: none; }
-  .guide-sec > summary::after { content: '▾'; color: #64748b; font-size: 12px; flex: 0 0 auto; }
+  .guide-sec > summary::after { content: '▾'; color: #6B7280; font-size: 12px; flex: 0 0 auto; }
   .guide-sec[open] > summary::after { content: '▴'; }
   .guide-sec-body {
-    padding: 0 12px 12px; font-size: 12.2px; line-height: 1.78; color: #cbd5e1;
-    border-top: 1px dashed rgba(148,163,184,0.16); padding-top: 9px; margin-top: 2px;
+    padding: 0 12px 12px; font-size: 12.2px; line-height: 1.78; color: #3F3F46;
+    border-top: 1px dashed rgba(24,24,27,0.09); padding-top: 9px; margin-top: 2px;
   }
-  .guide-sec-body b { color: #fff; }
+  .guide-sec-body b { color: #18181B; }
   .guide-sec-body .g-step { display: block; margin: 2px 0; }
   .guide-tip {
-    background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.28);
+    background: rgba(243,112,33,0.10); border: 1px solid rgba(243,112,33,0.28);
     border-radius: 9px; padding: 8px 10px; margin-top: 8px;
-    font-size: 11.4px; color: #bae6fd; line-height: 1.6;
+    font-size: 11.4px; color: #C2410C; line-height: 1.6;
   }
   .ib-rec {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 9px 11px; margin-bottom: 7px;
   }
   .ib-rec-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .ib-rec-date { font-size: 12.5px; font-weight: 800; color: #7dd3fc; }
-  .ib-rec-vals { font-size: 12px; color: #e2e8f0; margin-top: 4px; line-height: 1.55; }
-  .ib-rec-vals b { color: #fff; }
-  .ib-rec-memo { font-size: 11px; color: #94a3b8; margin-top: 4px; }
-  .ib-sync-note { font-size: 10.5px; color: #94a3b8; margin-top: 6px; line-height: 1.5; }
+  .ib-rec-date { font-size: 12.5px; font-weight: 800; color: #C2410C; }
+  .ib-rec-vals { font-size: 12px; color: #27272A; margin-top: 4px; line-height: 1.55; }
+  .ib-rec-vals b { color: #18181B; }
+  .ib-rec-memo { font-size: 11px; color: #6B7280; margin-top: 4px; }
+  .ib-sync-note { font-size: 10.5px; color: #6B7280; margin-top: 6px; line-height: 1.5; }
   .ib-sync-note button {
-    background: none; border: none; color: #7dd3fc; font-family: inherit; font-size: 10.5px;
+    background: none; border: none; color: #C2410C; font-family: inherit; font-size: 10.5px;
     text-decoration: underline; cursor: pointer; padding: 0 0 0 4px;
   }
   .coach-note {
@@ -703,7 +708,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    background: rgba(15, 23, 42, 0.96);
+    background: rgba(255,255,255,0.96);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
     display: grid;
@@ -724,7 +729,7 @@
     cursor: pointer;
     padding: 4px 0;
   }
-  .nav-btn.active { color: var(--accent); font-weight: 700; }
+  .nav-btn.active { color: var(--accent-2); font-weight: 700; }
   .nav-ico { font-size: 18px; line-height: 1; }
 
   /* BurnFit Motion Sheet Modal (Exact BurnFit White Theme Style) */
@@ -742,7 +747,7 @@
   .burnfit-sheet {
     width: 100%;
     max-width: 520px;
-    background: #ffffff;
+    background: #FFFFFF;
     color: #111827;
     border-radius: 24px 24px 0 0;
     max-height: 88vh;
@@ -801,12 +806,12 @@
     border-radius: 9px;
     font-size: 14px;
     font-weight: 600;
-    color: #64748b;
+    color: #6B7280;
     font-family: inherit;
     cursor: pointer;
   }
   .bf-tab-btn.active {
-    background: #ffffff;
+    background: #FFFFFF;
     color: #0f172a;
     font-weight: 700;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
@@ -814,7 +819,7 @@
 
   /* BurnFit 3D Motion Area */
   .bf-anim-stage {
-    background: #ffffff;
+    background: #FFFFFF;
     border-radius: 20px;
     height: 260px;
     display: flex;
@@ -823,15 +828,15 @@
     justify-content: center;
     position: relative;
     overflow: hidden;
-    border: 1px solid #f1f5f9;
+    border: 1px solid #F1EFEB;
   }
   .bf-motion-pill {
     position: absolute;
     top: 10px;
     right: 12px;
-    background: rgba(37, 99, 235, 0.1);
-    border: 1px solid rgba(37, 99, 235, 0.25);
-    color: #2563eb;
+    background: rgba(243,112,33,0.12);
+    border: 1px solid rgba(243,112,33,0.3);
+    color: #C2410C;
     font-size: 10px;
     font-weight: 700;
     padding: 3px 8px;
@@ -845,7 +850,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #2563eb;
+    background: #F37021;
     display: inline-block;
     animation: pulse 1.2s infinite;
   }
@@ -860,27 +865,27 @@
   }
   .bf-prop-box {
     background: #f8fafc;
-    border: 1px solid #f1f5f9;
+    border: 1px solid #F1EFEB;
     border-radius: 12px;
     padding: 12px 14px;
     text-align: center;
   }
-  .bf-prop-label { font-size: 11px; color: #94a3b8; font-weight: 500; }
+  .bf-prop-label { font-size: 11px; color: #6B7280; font-weight: 500; }
   .bf-prop-val { font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 3px; }
 
   /* Muscle target legend (Red Primary / Blue Synergist) */
   .bf-muscle-legend {
     background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #E7E4DF;
     border-radius: 12px;
     padding: 10px 14px;
     font-size: 12.5px;
     margin-bottom: 16px;
   }
   .legend-row { display: flex; align-items: center; gap: 8px; }
-  .dot-red { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px #ef4444; flex-shrink: 0; }
-  .dot-blue { width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 6px #3b82f6; flex-shrink: 0; }
-  .legend-lbl { font-weight: 700; color: #475569; white-space: nowrap; }
+  .dot-red { width: 10px; height: 10px; border-radius: 50%; background: #DC2626; box-shadow: 0 0 6px #EF4444; flex-shrink: 0; }
+  .dot-blue { width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 6px #3B82F6; flex-shrink: 0; }
+  .legend-lbl { font-weight: 700; color: #4B5563; white-space: nowrap; }
   .legend-val.red { color: #dc2626; font-weight: 700; }
   .legend-val.blue { color: #2563eb; font-weight: 600; }
 
@@ -898,12 +903,12 @@
     margin-bottom: 12px;
     font-size: 13.5px;
     line-height: 1.55;
-    color: #334155;
+    color: #374151;
   }
   .bf-step-num {
     font-weight: 800;
     font-size: 13.5px;
-    color: #94a3b8;
+    color: #6B7280;
     flex-shrink: 0;
   }
 
@@ -923,9 +928,10 @@
     top: calc(env(safe-area-inset-top, 14px) + 60px);
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.95);
+    background: #18181B;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18);
     border: 1px solid var(--accent);
-    color: #fff;
+    color: #FFFFFF;
     padding: 9px 16px;
     border-radius: 999px;
     font-size: 13px;
@@ -956,11 +962,11 @@
   }
   .mode-btn.active {
     background: var(--accent);
-    color: #0b1220;
+    color: #fff;
   }
   .mode-btn.admin.active {
-    background: #f59e0b;
-    color: #0b1220;
+    background: #E05E12;
+    color: #fff;
   }
   .admin-panel {
     display: none;
@@ -1011,20 +1017,20 @@
     gap: 3px;
   }
   .locker-box.used {
-    background: rgba(56, 189, 248, 0.14);
-    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(243,112,33,0.14);
+    border-color: rgba(243,112,33,0.45);
   }
   .locker-box.soon {
     background: rgba(245, 158, 11, 0.16);
     border-color: rgba(245, 158, 11, 0.5);
   }
-  .locker-num { font-size: 12px; font-weight: 800; color: #fff; }
-  .locker-user { font-size: 10.5px; color: #cbd5e1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .locker-exp { font-size: 9.5px; color: #94a3b8; }
+  .locker-num { font-size: 12px; font-weight: 800; color: #18181B; }
+  .locker-user { font-size: 10.5px; color: #3F3F46; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .locker-exp { font-size: 9.5px; color: #6B7280; }
   .admin-subtab-btn.active {
     background: rgba(245, 158, 11, 0.18);
-    border-color: #f59e0b;
-    color: #fbbf24;
+    border-color: #F37021;
+    color: #B45309;
   }
   .admin-sec { display: none; }
   .admin-sec.active { display: block; }
@@ -1042,11 +1048,11 @@
     text-align: center;
   }
   .crm-kpi-lbl { font-size: 11px; color: var(--muted); }
-  .crm-kpi-val { font-size: 16px; font-weight: 800; color: #fff; margin-top: 3px; }
+  .crm-kpi-val { font-size: 16px; font-weight: 800; color: #18181B; margin-top: 3px; }
   .mini-act-btn {
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #7dd3fc;
+    background: rgba(243,112,33,0.12);
+    border: 1px solid rgba(243,112,33,0.35);
+    color: #C2410C;
     border-radius: 7px;
     padding: 4px 8px;
     font-size: 11px;
@@ -1057,12 +1063,12 @@
   .mini-act-btn.warn {
     background: rgba(245, 158, 11, 0.14);
     border-color: rgba(245, 158, 11, 0.4);
-    color: #fbbf24;
+    color: #B45309;
   }
   .mini-act-btn.danger {
     background: rgba(244, 63, 94, 0.14);
     border-color: rgba(244, 63, 94, 0.35);
-    color: #fda4af;
+    color: #DC2626;
   }
   body.role-trainer .owner-only {
     opacity: 0.38;
@@ -1073,7 +1079,7 @@
     display: none;
     background: rgba(244, 63, 94, 0.14);
     border: 1px solid rgba(244, 63, 94, 0.35);
-    color: #fda4af;
+    color: #DC2626;
     border-radius: 10px;
     padding: 8px 12px;
     font-size: 11.5px;
@@ -1100,7 +1106,7 @@
     padding: 7px 13px;
     font-size: 12.5px;
     font-weight: 700;
-    color: #cbd5e1;
+    color: #3F3F46;
     font-family: inherit;
     cursor: pointer;
     white-space: nowrap;
@@ -1108,7 +1114,7 @@
   .cat-chip.active {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     border-color: transparent;
-    color: #fff;
+    color: #FFFFFF;
   }
   .cat-count {
     font-size: 11px;
@@ -1120,9 +1126,9 @@
     margin-top: 8px;
     padding: 8px 11px;
     border-radius: 10px;
-    background: rgba(56, 189, 248, 0.09);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    color: #bae6fd;
+    background: rgba(243,112,33,0.09);
+    border: 1px solid rgba(243,112,33,0.25);
+    color: #C2410C;
     font-size: 11.5px;
     line-height: 1.5;
   }
@@ -1131,8 +1137,8 @@
     position: absolute;
     left: 6px;
     top: 6px;
-    background: rgba(15, 23, 42, 0.72);
-    color: #e2e8f0;
+    background: rgba(24,24,27,0.05);
+    color: #27272A;
     font-size: 9.5px;
     font-weight: 700;
     padding: 2px 6px;
@@ -1148,19 +1154,19 @@
     justify-content: space-between;
     gap: 8px;
     margin: 10px 16px 0;
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: rgba(243,112,33,0.1);
+    border: 1px solid rgba(243,112,33,0.28);
     border-radius: 10px;
     padding: 6px 10px;
     font-size: 11.5px;
-    color: #bae6fd;
+    color: #C2410C;
   }
   #member-session.on { display: flex; }
-  #session-name { font-weight: 800; color: #fff; }
+  #session-name { font-weight: 800; color: #18181B; }
   #logout-btn {
-    background: rgba(148, 163, 184, 0.16);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    color: #e2e8f0;
+    background: rgba(24,24,27,0.07);
+    border: 1px solid rgba(24,24,27,0.17);
+    color: #27272A;
     font-size: 10.5px;
     font-weight: 700;
     font-family: inherit;
@@ -1180,11 +1186,11 @@
   .mlogin-card {
     width: 100%;
     max-width: 380px;
-    background: linear-gradient(165deg, #141c2e, #0d1424);
+    background: linear-gradient(165deg, #FFFFFF, #FFF7F1);
     border: 1px solid var(--border);
     border-radius: 20px;
     padding: 24px 20px 20px;
-    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55);
+    box-shadow: 0 18px 44px rgba(24,24,27,0.10);
   }
   .mlogin-logo {
     width: 52px;
@@ -1196,10 +1202,10 @@
     justify-content: center;
     font-weight: 800;
     font-size: 20px;
-    color: #fff;
+    color: #FFFFFF;
     margin: 0 auto 14px;
   }
-  .mlogin-title { font-size: 17px; font-weight: 800; text-align: center; color: #fff; }
+  .mlogin-title { font-size: 17px; font-weight: 800; text-align: center; color: #18181B; }
   .mlogin-sub {
     font-size: 11.5px;
     color: var(--muted);
@@ -1209,7 +1215,7 @@
   }
   .mlogin-err {
     font-size: 11.5px;
-    color: #fda4af;
+    color: #DC2626;
     font-weight: 600;
     margin-top: 10px;
     min-height: 16px;
@@ -1220,11 +1226,11 @@
     padding-top: 12px;
     border-top: 1px dashed var(--border);
     font-size: 10.5px;
-    color: #64748b;
+    color: #6B7280;
     text-align: center;
     line-height: 1.6;
   }
-  .mlogin-hint b { color: #94a3b8; }
+  .mlogin-hint b { color: #6B7280; }
 
   .my-avatar {
     width: 36px;
@@ -1237,7 +1243,7 @@
     justify-content: center;
     font-weight: 800;
     font-size: 15px;
-    color: #fff;
+    color: #FFFFFF;
   }
 
   /* ===== 관리자 PIN 게이트 ===== */
@@ -1245,7 +1251,7 @@
     position: fixed;
     inset: 0;
     z-index: 120;
-    background: rgba(2, 6, 23, 0.94);
+    background: rgba(15,23,42,0.55);
     backdrop-filter: blur(6px);
     display: none;
     align-items: center;
@@ -1265,10 +1271,10 @@
   .pin-input {
     width: 100%;
     margin-top: 14px;
-    background: #0b1220;
+    background: #F4F2EF;
     border: 1px solid var(--border);
     border-radius: 12px;
-    color: #fff;
+    color: #18181B;
     font-size: 22px;
     font-weight: 800;
     letter-spacing: 0.5em;
@@ -1279,7 +1285,7 @@
   }
   .pin-input:focus { border-color: var(--accent); }
   .pin-err {
-    color: #fda4af;
+    color: #DC2626;
     font-size: 12px;
     font-weight: 600;
     margin-top: 8px;
@@ -1290,7 +1296,7 @@
     margin: 0 0 12px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    color: #e2e8f0;
+    color: #27272A;
     border-radius: 12px;
     padding: 10px;
     font-size: 12.5px;
@@ -1298,6 +1304,38 @@
     font-family: inherit;
     cursor: pointer;
   }
+
+  /* ===== 라이트 테마 마감 (에르메스 오렌지) ===== */
+  .card, .stat-box, .chart-wrap, .burnfit-card, .log-item, .diet-history-item,
+  .ib-rec, .guide-sec, .locker-box, .crm-kpi-box, .pin-card, .mlogin-card,
+  .wod-box, .vol-summary-card, .ticket-card, .admin-banner, .coach-note,
+  .diet-goal-card, .ai-response-box, .prev-hint-box {
+    box-shadow: var(--shadow);
+  }
+  input, select, textarea { color: var(--text); }
+  input::placeholder, textarea::placeholder { color: #9CA3AF; }
+  select option { background: #FFFFFF; color: var(--text); }
+  .date-btn, .wk-btn, .admin-subtab-btn, .cat-chip, .mode-switch { background: #FFFFFF; }
+  .date-btn.active, .wk-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-2);
+  }
+  .pill-tag { background: var(--accent-soft); color: var(--accent-2); }
+  .ticket-card { border-color: #F6D8C4; }
+  .btn-book { box-shadow: 0 6px 16px rgba(243,112,33,0.28); }
+  .tabbar { box-shadow: 0 -2px 14px rgba(24,24,27,0.05); }
+  .bf-anim-stage { background: linear-gradient(180deg, #FFFDFB, #FFF6EE); border-color: #F1E7DE; }
+  .burnfit-sheet { box-shadow: 0 -12px 40px rgba(24,24,27,0.22); }
+  .guide-sec > summary { color: var(--text); }
+  .coach-note, .coach-quote { color: #14532D; }
+  .ai-response-box { background: linear-gradient(135deg, #FFF7F1, #FFFDFB); border-color: #F6D8C4; }
+  .macro-item { background: #FFF7F1; }
+  .m-val { color: #18181B; }
+  .bf-muscle-legend { background: #F8F7F4; border-color: #EDEAE4; }
+  .bf-prop-box { background: #F8F7F4; border-color: #EDEAE4; }
+  .bf-tabs { background: #F1EFEB; }
+  .burnfit-modal-bg, #notice-modal, #guide-modal, #contract-modal, #admin-contract-modal { backdrop-filter: blur(3px); }
 </style>
 </head>
 <body>
@@ -1314,7 +1352,7 @@
       <button id="guide-btn" type="button" title="앱 사용법" aria-label="앱 사용법 열기">❓<span class="guide-label"> 사용법</span></button>
       <button id="bell-btn" style="position:relative;background:var(--surface);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;">
         🔔
-        <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#DC2626;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;">0</span>
       </button>
       <div class="mode-switch" id="mode-switch">
         <button class="mode-btn active" id="mode-member-btn">👤 회원</button>
@@ -1329,10 +1367,10 @@
   </div>
 
   <!-- 🔔 알림함 모달 -->
-  <div id="notice-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.75);z-index:80;align-items:flex-end;justify-content:center;">
-    <div style="width:100%;max-width:480px;background:#111827;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px 28px;max-height:75vh;overflow-y:auto;">
+  <div id="notice-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:80;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:480px;background:#FFFFFF;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px 28px;max-height:75vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <strong style="font-size:15px;color:#fff;">🔔 위드PT 알림함</strong>
+        <strong style="font-size:15px;color:#18181B;">🔔 위드PT 알림함</strong>
         <div style="display:flex;gap:8px;align-items:center;">
           <button class="mini-act-btn" id="mark-all-read-btn">모두 읽음</button>
           <button class="mini-act-btn danger" id="clear-read-notices-btn">읽은 알림 지우기</button>
@@ -1344,14 +1382,14 @@
   </div>
 
   <!-- ❓ 회원용 사용법 모달 -->
-  <div id="guide-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:90;align-items:flex-end;justify-content:center;">
-    <div style="width:100%;max-width:480px;background:#111827;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:#111827;padding:2px 0 10px;z-index:2;border-bottom:1px solid rgba(148,163,184,0.16);">
+  <div id="guide-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.49);z-index:90;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:480px;background:#FFFFFF;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:#FFFFFF;padding:2px 0 10px;z-index:2;border-bottom:1px solid rgba(24,24,27,0.09);">
         <div style="min-width:0;">
-          <strong style="font-size:15.5px;color:#fff;">❓ 위드PT 앱 사용법</strong>
-          <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">궁금한 항목을 눌러 펼쳐 보세요</div>
+          <strong style="font-size:15.5px;color:#18181B;">❓ 위드PT 앱 사용법</strong>
+          <div style="font-size:10.5px;color:#6B7280;margin-top:2px;">궁금한 항목을 눌러 펼쳐 보세요</div>
         </div>
-        <button id="close-guide-modal" type="button" aria-label="사용법 닫기" style="flex:0 0 auto;background:#1f2937;border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#e2e8f0;font-size:14px;cursor:pointer;font-family:inherit;">✕</button>
+        <button id="close-guide-modal" type="button" aria-label="사용법 닫기" style="flex:0 0 auto;background:#F4F2EF;border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#27272A;font-size:14px;cursor:pointer;font-family:inherit;">✕</button>
       </div>
 
       <div id="guide-body" style="margin-top:10px;">
@@ -1434,99 +1472,99 @@
   </div>
 
   <!-- ✍️ 전자계약서 모달 -->
-  <div id="contract-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:85;align-items:flex-end;justify-content:center;">
-    <div style="width:100%;max-width:480px;background:#ffffff;color:#0f172a;border-radius:20px 20px 0 0;padding:18px 18px 28px;max-height:86vh;overflow-y:auto;">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+  <div id="contract-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.49);z-index:85;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:480px;background:#FFFFFF;color:#0f172a;border-radius:20px 20px 0 0;padding:18px 18px 28px;max-height:86vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E7E4DF;padding-bottom:10px;margin-bottom:12px;">
         <strong style="font-size:16px;color:#0f172a;">✍️ 위드PT 수강권 전자계약서</strong>
         <button id="close-contract-modal" style="background:#f1f5f9;border:none;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;">✕</button>
       </div>
-      <div id="contract-info-box" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.6;margin-bottom:12px;"></div>
-      <div id="contract-none-note" style="display:none;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:10px;padding:14px 12px;font-size:12px;color:#475569;line-height:1.6;text-align:center;margin-bottom:12px;">
+      <div id="contract-info-box" style="background:#f8fafc;border:1px solid #E7E4DF;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.6;margin-bottom:12px;"></div>
+      <div id="contract-none-note" style="display:none;background:#f1f5f9;border:1px dashed #D9D6D0;border-radius:10px;padding:14px 12px;font-size:12px;color:#4B5563;line-height:1.6;text-align:center;margin-bottom:12px;">
         아직 관리자가 보낸 계약서가 없어요.<br>계약서가 도착하면 상단에 <b>서명 배너</b>가 표시됩니다.
       </div>
-      <div id="contract-read-box" style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;">
+      <div id="contract-read-box" style="border:1px solid #E7E4DF;border-radius:12px;padding:12px;margin-bottom:10px;background:#FFFFFF;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <span style="font-size:11.5px;font-weight:800;color:#334155;">계약 내용</span>
-          <span style="font-size:10px;color:#64748b;background:#f1f5f9;border-radius:999px;padding:2px 8px;">🔒 관리자 작성 · 읽기 전용</span>
+          <span style="font-size:11.5px;font-weight:800;color:#374151;">계약 내용</span>
+          <span style="font-size:10px;color:#6B7280;background:#f1f5f9;border-radius:999px;padding:2px 8px;">🔒 관리자 작성 · 읽기 전용</span>
         </div>
         <div id="contract-doc" style="font-size:12px;line-height:1.7;color:#1e293b;"></div>
       </div>
-      <div style="font-size:10.5px;color:#94a3b8;line-height:1.5;margin-bottom:10px;">테스트 환경에서는 버튼으로 메일·문자·공유 앱이 열리며, 실제 서버 연동 시 완전 자동 발송됩니다.</div>
+      <div style="font-size:10.5px;color:#6B7280;line-height:1.5;margin-bottom:10px;">테스트 환경에서는 버튼으로 메일·문자·공유 앱이 열리며, 실제 서버 연동 시 완전 자동 발송됩니다.</div>
       <div id="contract-sign-area" style="display:none;">
         <div class="form-row" style="grid-template-columns:1fr;margin-bottom:8px;">
-          <label class="fld" style="color:#475569;">
+          <label class="fld" style="color:#4B5563;">
             회원 이메일 (사본 수신용)
-            <input type="email" id="contract-mem-email" placeholder="예: member@naver.com" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;" />
+            <input type="email" id="contract-mem-email" placeholder="예: member@naver.com" style="background:#f8fafc;border:1px solid #D9D6D0;color:#0f172a;" />
           </label>
         </div>
-        <div style="font-size:11px;color:#64748b;margin-bottom:8px;">체결 시 관리자(<b>with-pt@naver.com</b>) 및 회원에게 사본이 전송됩니다.</div>
+        <div style="font-size:11px;color:#6B7280;margin-bottom:8px;">체결 시 관리자(<b>with-pt@naver.com</b>) 및 회원에게 사본이 전송됩니다.</div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:12.5px;font-weight:700;color:#334155;">회원 자필 서명 (아래 칸에 사인해 주세요)</span>
-          <button id="clear-sign-btn" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;">다시 쓰기</button>
+          <span style="font-size:12.5px;font-weight:700;color:#374151;">회원 자필 서명 (아래 칸에 사인해 주세요)</span>
+          <button id="clear-sign-btn" style="background:#E9E7E2;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;">다시 쓰기</button>
         </div>
-        <canvas id="sign-canvas" width="340" height="130" style="width:100%;height:130px;background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:10px;touch-action:none;"></canvas>
+        <canvas id="sign-canvas" width="340" height="130" style="width:100%;height:130px;background:#f8fafc;border:1.5px dashed #C9C5BE;border-radius:10px;touch-action:none;"></canvas>
         <button class="btn btn-book" id="save-contract-btn" style="width:100%;margin-top:12px;">✅ 위 내용 확인 · 서명 완료</button>
-        <div style="font-size:10.5px;color:#64748b;line-height:1.5;margin-top:8px;text-align:center;">서명 완료 후 내 이메일·카톡·문자로 사본을 받아볼 수 있어요.</div>
+        <div style="font-size:10.5px;color:#6B7280;line-height:1.5;margin-top:8px;text-align:center;">서명 완료 후 내 이메일·카톡·문자로 사본을 받아볼 수 있어요.</div>
       </div>
       <div id="contract-done-area" style="display:none;">
         <div style="text-align:center;font-size:13px;color:#16a34a;font-weight:800;margin-bottom:4px;" id="contract-done-date"></div>
-        <div style="text-align:center;font-size:11px;color:#475569;margin-bottom:8px;" id="contract-done-emails"></div>
-        <img id="contract-done-img" style="width:100%;max-height:130px;object-fit:contain;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;" />
+        <div style="text-align:center;font-size:11px;color:#4B5563;margin-bottom:8px;" id="contract-done-emails"></div>
+        <img id="contract-done-img" style="width:100%;max-height:130px;object-fit:contain;background:#f8fafc;border:1px solid #D9D6D0;border-radius:10px;margin-bottom:12px;" />
         <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:7px;">📩 계약서 사본 받아보기</div>
         <div style="display:flex;flex-direction:column;gap:7px;">
           <a id="contract-mailto-btn" href="#" class="btn btn-book" style="text-decoration:none;text-align:center;">📧 내 이메일로 받기</a>
           <button id="contract-share-btn" class="btn btn-cancel" style="background:#fef9c3;border-color:#fde047;color:#854d0e;">💬 카톡·문자로 공유하기</button>
-          <a id="contract-dl-btn" download="위드PT_전자계약서_서명.png" href="#" class="btn btn-cancel" style="text-decoration:none;text-align:center;color:#0f172a;border-color:#cbd5e1;background:#f1f5f9;">🖼️ 서명본 이미지 저장</a>
-          <a id="contract-sms-link" href="#" style="display:none;text-align:center;font-size:11.5px;color:#1d4ed8;text-decoration:underline;">📱 문자 앱 열기</a>
-          <div id="contract-copy-fallback" style="display:none;text-align:left;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:10px;font-size:11px;color:#334155;">
+          <a id="contract-dl-btn" download="위드PT_전자계약서_서명.png" href="#" class="btn btn-cancel" style="text-decoration:none;text-align:center;color:#0f172a;border-color:#D9D6D0;background:#f1f5f9;">🖼️ 서명본 이미지 저장</a>
+          <a id="contract-sms-link" href="#" style="display:none;text-align:center;font-size:11.5px;color:#9A3412;text-decoration:underline;">📱 문자 앱 열기</a>
+          <div id="contract-copy-fallback" style="display:none;text-align:left;background:#f8fafc;border:1px dashed #C9C5BE;border-radius:10px;padding:10px;font-size:11px;color:#374151;">
             <div style="font-weight:800;margin-bottom:4px;">📋 아래 계약서 내용을 길게 눌러 복사해 주세요</div>
             <pre id="contract-copy-text" style="white-space:pre-wrap;font-family:inherit;font-size:10.5px;line-height:1.6;margin:0;max-height:170px;overflow-y:auto;-webkit-user-select:text;user-select:text;"></pre>
           </div>
         </div>
-        <div style="font-size:10.5px;color:#94a3b8;line-height:1.5;margin-top:9px;text-align:center;">테스트 환경에서는 버튼으로 메일·문자·공유 앱이 열리며, 실제 서버 연동 시 완전 자동 발송됩니다.</div>
+        <div style="font-size:10.5px;color:#6B7280;line-height:1.5;margin-top:9px;text-align:center;">테스트 환경에서는 버튼으로 메일·문자·공유 앱이 열리며, 실제 서버 연동 시 완전 자동 발송됩니다.</div>
       </div>
     </div>
   </div>
 
   <!-- 🧾 관리자 전자계약서 작성·발송 모달 -->
-  <div id="admin-contract-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:86;align-items:flex-end;justify-content:center;">
-    <div style="width:100%;max-width:520px;background:#0f172a;border:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px 30px;max-height:92vh;overflow-y:auto;">
+  <div id="admin-contract-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.49);z-index:86;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:520px;background:#FFFFFF;border:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px 30px;max-height:92vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;gap:8px;">
-        <strong style="font-size:15px;color:#fff;">🧾 전자계약서 작성·발송</strong>
+        <strong style="font-size:15px;color:#18181B;">🧾 전자계약서 작성·발송</strong>
         <div style="display:flex;gap:6px;align-items:center;">
-          <span id="ac-status" style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.2);color:#cbd5e1;">미발송</span>
-          <button id="ac-close" style="background:rgba(148,163,184,0.18);border:none;border-radius:50%;width:28px;height:28px;color:#e2e8f0;font-size:14px;cursor:pointer;">✕</button>
+          <span id="ac-status" style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(24,24,27,0.08);color:#3F3F46;">미발송</span>
+          <button id="ac-close" style="background:rgba(24,24,27,0.08);border:none;border-radius:50%;width:28px;height:28px;color:#27272A;font-size:14px;cursor:pointer;">✕</button>
         </div>
       </div>
-      <div id="ac-info" style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6;color:#e2e8f0;margin-bottom:12px;"></div>
+      <div id="ac-info" style="background:rgba(243,112,33,0.08);border:1px solid rgba(243,112,33,0.25);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6;color:#27272A;margin-bottom:12px;"></div>
       <div id="ac-edit-area">
         <div class="form-row">
-          <label class="fld">수강 상품<input type="text" id="ac-product" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
-          <label class="fld">계약 금액<input type="text" id="ac-amount" placeholder="예: 1,200,000원" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
+          <label class="fld">수강 상품<input type="text" id="ac-product" style="border:1px solid #D9D6D0;background:#F4F2EF;color:#18181B;" /></label>
+          <label class="fld">계약 금액<input type="text" id="ac-amount" placeholder="예: 1,200,000원" style="border:1px solid #D9D6D0;background:#F4F2EF;color:#18181B;" /></label>
         </div>
         <div class="form-row">
-          <label class="fld">유효기간<input type="text" id="ac-period" placeholder="예: 2026.12.03 ~ 2027.12.31" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
-          <label class="fld">결제수단<input type="text" id="ac-payment" placeholder="예: 카드" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;" /></label>
+          <label class="fld">유효기간<input type="text" id="ac-period" placeholder="예: 2026.12.03 ~ 2027.12.31" style="border:1px solid #D9D6D0;background:#F4F2EF;color:#18181B;" /></label>
+          <label class="fld">결제수단<input type="text" id="ac-payment" placeholder="예: 카드" style="border:1px solid #D9D6D0;background:#F4F2EF;color:#18181B;" /></label>
         </div>
         <label class="fld" style="display:block;margin-bottom:4px;">계약 본문 — 환불 규정·특약·안내 (자유롭게 수정·추가)
-          <textarea id="ac-body" rows="11" style="border:1px solid #334155;background:#1e293b;color:#f1f5f9;line-height:1.65;font-size:12.5px;"></textarea>
+          <textarea id="ac-body" rows="11" style="border:1px solid #D9D6D0;background:#F4F2EF;color:#18181B;line-height:1.65;font-size:12.5px;"></textarea>
         </label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px;">
           <button class="mini-act-btn" id="ac-restore-tpl">↩️ 기본 템플릿 불러오기</button>
           <button class="mini-act-btn" id="ac-preview-btn">👀 회원 화면 미리보기</button>
         </div>
-        <div id="ac-preview" style="display:none;background:#fff;color:#0f172a;border-radius:12px;padding:12px;margin-bottom:10px;"></div>
-        <div id="ac-sent-note" style="display:none;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:8px 11px;font-size:11.5px;color:#fbbf24;line-height:1.5;margin-bottom:10px;"></div>
+        <div id="ac-preview" style="display:none;background:#FFFFFF;color:#0f172a;border-radius:12px;padding:12px;margin-bottom:10px;"></div>
+        <div id="ac-sent-note" style="display:none;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:8px 11px;font-size:11.5px;color:#B45309;line-height:1.5;margin-bottom:10px;"></div>
         <button class="btn btn-book owner-only" id="ac-send-btn" style="width:100%;">📤 회원에게 계약서 보내기</button>
-        <div style="font-size:10.5px;color:#94a3b8;line-height:1.5;margin-top:8px;">발송하면 회원 화면에 <b style="color:#e2e8f0;">서명 배너</b>와 🔔 알림이 뜨고, 회원이 자필 서명하면 관리자 화면에 ✅ 계약완료로 표시됩니다.</div>
+        <div style="font-size:10.5px;color:#6B7280;line-height:1.5;margin-top:8px;">발송하면 회원 화면에 <b style="color:#27272A;">서명 배너</b>와 🔔 알림이 뜨고, 회원이 자필 서명하면 관리자 화면에 ✅ 계약완료로 표시됩니다.</div>
       </div>
       <div id="ac-signed-area" style="display:none;">
-        <div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#4ade80;font-weight:800;text-align:center;margin-bottom:10px;" id="ac-signed-date"></div>
-        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-bottom:8px;" id="ac-signed-memo"></div>
-        <img id="ac-signed-img" style="width:100%;max-height:150px;object-fit:contain;background:#f8fafc;border:1px solid #334155;border-radius:10px;margin-bottom:10px;" />
-        <div style="font-size:11.5px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">📄 서명 당시 계약 내용 (원본 보관)</div>
-        <div id="ac-signed-doc" style="background:#111827;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;color:#cbd5e1;white-space:pre-wrap;max-height:260px;overflow-y:auto;"></div>
-        <div style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">서명이 완료된 계약서는 원본으로 보관됩니다. 내용을 바꾸려면 새 계약서를 작성해 재발송해 주세요.</div>
+        <div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#16A34A;font-weight:800;text-align:center;margin-bottom:10px;" id="ac-signed-date"></div>
+        <div style="font-size:11px;color:#6B7280;text-align:center;margin-bottom:8px;" id="ac-signed-memo"></div>
+        <img id="ac-signed-img" style="width:100%;max-height:150px;object-fit:contain;background:#f8fafc;border:1px solid #D9D6D0;border-radius:10px;margin-bottom:10px;" />
+        <div style="font-size:11.5px;font-weight:800;color:#27272A;margin-bottom:6px;">📄 서명 당시 계약 내용 (원본 보관)</div>
+        <div id="ac-signed-doc" style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;color:#3F3F46;white-space:pre-wrap;max-height:260px;overflow-y:auto;"></div>
+        <div style="font-size:11px;color:#6B7280;line-height:1.5;margin-top:10px;">서명이 완료된 계약서는 원본으로 보관됩니다. 내용을 바꾸려면 새 계약서를 작성해 재발송해 주세요.</div>
         <button class="mini-act-btn owner-only" id="ac-new-contract-btn" style="width:100%;justify-content:center;margin-top:10px;">🔁 새 계약서 작성 (재계약)</button>
       </div>
     </div>
@@ -1537,13 +1575,13 @@
     <button class="admin-exit-btn" id="admin-exit-btn" style="display:none;">← 회원 화면으로 돌아가기</button>
     <div class="admin-banner">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div style="font-size:14px;font-weight:800;color:#fbbf24;" id="admin-role-title">👑 박주용 대표 · 전체 권한</div>
+        <div style="font-size:14px;font-weight:800;color:#B45309;" id="admin-role-title">👑 박주용 대표 · 전체 권한</div>
         <div class="mode-switch">
           <button class="mode-btn admin active" id="role-owner-btn">👑 대표</button>
           <button class="mode-btn" id="role-trainer-btn">🏋️ 트레이너</button>
         </div>
       </div>
-      <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;" id="admin-role-desc">모든 설정·상품·회원·삭제 권한을 사용할 수 있어요.</div>
+      <div style="font-size:11.5px;color:#3F3F46;margin-top:4px;" id="admin-role-desc">모든 설정·상품·회원·삭제 권한을 사용할 수 있어요.</div>
     </div>
 
     <div class="trainer-lock-note">
@@ -1628,7 +1666,7 @@
     </div>
 
     <!-- 2. 기간 지정 시간표 생성 -->
-    <div class="card" style="margin-bottom:14px;border-color:rgba(56,189,248,0.35);">
+    <div class="card" style="margin-bottom:14px;border-color:rgba(243,112,33,0.35);">
       <div class="sec-title" style="margin-bottom:4px;">📅 기간 지정 시간표 생성</div>
       <div class="sec-note">시작일~종료일을 직접 정하고, 선택한 요일에만 기본 시간표 수업을 만들어요. (기본: 오늘 ~ 30일 뒤)</div>
       <div class="form-row">
@@ -1643,8 +1681,8 @@
       </div>
       <div class="sec-note" style="margin-top:10px;">적용할 요일</div>
       <div class="weekday-strip" id="bulk-wk-strip" style="margin:8px 0 10px;"></div>
-      <div id="bulk-status-text" style="font-size:12px;color:#4ade80;margin-bottom:10px;font-weight:600;line-height:1.6;"></div>
-      <div id="gen-preview" style="display:none;font-size:12px;color:#fbbf24;margin-bottom:10px;line-height:1.6;"></div>
+      <div id="bulk-status-text" style="font-size:12px;color:#16A34A;margin-bottom:10px;font-weight:600;line-height:1.6;"></div>
+      <div id="gen-preview" style="display:none;font-size:12px;color:#B45309;margin-bottom:10px;line-height:1.6;"></div>
       <button class="btn btn-book owner-only" id="bulk-gen-btn" style="width:100%;">선택한 기간에 수업 생성하기</button>
     </div>
 
@@ -1670,9 +1708,9 @@
           <select id="del-time"></select>
         </label>
       </div>
-      <div id="del-preview" style="font-size:12px;color:#94a3b8;margin-top:10px;line-height:1.6;"></div>
-      <button class="btn owner-only" id="del-check-btn" style="width:100%;margin-top:12px;background:var(--surface-2);color:#e2e8f0;border:1px solid var(--border);">🔍 조건에 맞는 수업 확인</button>
-      <button class="btn owner-only" id="del-run-btn" disabled style="width:100%;margin-top:8px;background:rgba(244,63,94,0.16);color:#fda4af;border:1px solid rgba(244,63,94,0.4);opacity:0.5;">🗑️ 삭제하기</button>
+      <div id="del-preview" style="font-size:12px;color:#6B7280;margin-top:10px;line-height:1.6;"></div>
+      <button class="btn owner-only" id="del-check-btn" style="width:100%;margin-top:12px;background:var(--surface-2);color:#27272A;border:1px solid var(--border);">🔍 조건에 맞는 수업 확인</button>
+      <button class="btn owner-only" id="del-run-btn" disabled style="width:100%;margin-top:8px;background:rgba(244,63,94,0.16);color:#DC2626;border:1px solid rgba(244,63,94,0.4);opacity:0.5;">🗑️ 삭제하기</button>
     </div>
 
     <!-- 4. 날짜별 개별 삭제 -->
@@ -1740,10 +1778,10 @@
           <span class="sec-title" style="font-size:13px;">📋 현재 요일 루틴</span>
         </div>
         <div id="wod-admin-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <button class="btn owner-only" id="wod-reset-btn" style="width:100%;margin-top:10px;background:var(--surface-2);color:#e2e8f0;border:1px solid var(--border);">↩️ 이 요일을 기본 루틴으로 되돌리기</button>
+        <button class="btn owner-only" id="wod-reset-btn" style="width:100%;margin-top:10px;background:var(--surface-2);color:#27272A;border:1px solid var(--border);">↩️ 이 요일을 기본 루틴으로 되돌리기</button>
       </div>
 
-      <div class="card" style="margin-bottom:14px;border-color:rgba(56,189,248,0.35);">
+      <div class="card" style="margin-bottom:14px;border-color:rgba(243,112,33,0.35);">
         <div class="sec-title" style="margin-bottom:4px;">➕ 루틴에 종목 추가</div>
         <div class="sec-note">위에서 선택한 요일의 루틴 맨 뒤에 종목이 추가돼요. (3D 모션 가이드가 있는 29개 운동)<br>표기는 자유롭게 바꿀 수 있어요. 위드PT 기본은 <b>1·2세트 15회 · 3·4세트 10회</b>이고, 이미 넣은 종목도 위 목록의 <b>✏️ 수정</b>으로 바로 고칠 수 있어요.</div>
         <div class="form-row" style="grid-template-columns:1fr;">
@@ -1759,7 +1797,7 @@
             <button class="mini-act-btn owner-only" id="wod-add-set" style="margin-top:2px;">＋ 세트 추가</button>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center;">
-            <span style="font-size:10.5px;color:#64748b;">빠른 입력</span>
+            <span style="font-size:10.5px;color:#6B7280;">빠른 입력</span>
             <button class="mini-act-btn owner-only" data-wod-preset="default">위드PT 기본 (15·15·10·10)</button>
             <button class="mini-act-btn owner-only" data-wod-preset="12x4">12회 × 4세트</button>
             <button class="mini-act-btn owner-only" data-wod-preset="10x3">10회 × 3세트</button>
@@ -1832,11 +1870,11 @@
         </div>
         <div class="crm-kpi-box">
           <div class="crm-kpi-lbl">이용 중</div>
-          <div class="crm-kpi-val" style="color:#4ade80;" id="kpi-active-mem">0명</div>
+          <div class="crm-kpi-val" style="color:#16A34A;" id="kpi-active-mem">0명</div>
         </div>
         <div class="crm-kpi-box">
           <div class="crm-kpi-lbl">만료 임박</div>
-          <div class="crm-kpi-val" style="color:#fbbf24;" id="kpi-exp-mem">0명</div>
+          <div class="crm-kpi-val" style="color:#B45309;" id="kpi-exp-mem">0명</div>
         </div>
       </div>
 
@@ -1907,7 +1945,7 @@
         <span class="sec-note" id="admin-mem-count">0명</span>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <input type="text" id="mem-search" placeholder="🔍 이름 또는 전화번호 검색..." style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 11px;color:#fff;font-size:13px;font-family:inherit;" />
+        <input type="text" id="mem-search" placeholder="🔍 이름 또는 전화번호 검색..." style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 11px;color:#18181B;font-size:13px;font-family:inherit;" />
       </div>
 
       <!-- 회원 홀딩/기간연장 날짜 지정 편집기 -->
@@ -1927,15 +1965,15 @@
       <div class="crm-kpi-grid">
         <div class="crm-kpi-box">
           <div class="crm-kpi-lbl">사용 중</div>
-          <div class="crm-kpi-val" style="color:#38bdf8;" id="kpi-lock-used">0개</div>
+          <div class="crm-kpi-val" style="color:#C2410C;" id="kpi-lock-used">0개</div>
         </div>
         <div class="crm-kpi-box">
           <div class="crm-kpi-lbl">빈 락커</div>
-          <div class="crm-kpi-val" style="color:#4ade80;" id="kpi-lock-free">0개</div>
+          <div class="crm-kpi-val" style="color:#16A34A;" id="kpi-lock-free">0개</div>
         </div>
         <div class="crm-kpi-box">
           <div class="crm-kpi-lbl">만료 임박</div>
-          <div class="crm-kpi-val" style="color:#fbbf24;" id="kpi-lock-soon">0개</div>
+          <div class="crm-kpi-val" style="color:#B45309;" id="kpi-lock-soon">0개</div>
         </div>
       </div>
 
@@ -1952,8 +1990,8 @@
         <span class="sec-note">파랑:사용 · 주황:임박</span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-        <span style="font-size:12px;color:#cbd5e1;white-space:nowrap;">총 락커 수</span>
-        <input type="number" id="locker-total-input" value="24" min="4" max="200" style="width:76px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;font-weight:700;text-align:center;" />
+        <span style="font-size:12px;color:#3F3F46;white-space:nowrap;">총 락커 수</span>
+        <input type="number" id="locker-total-input" value="24" min="4" max="200" style="width:76px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:#18181B;font-size:13px;font-weight:700;text-align:center;" />
         <button class="mini-act-btn owner-only" id="locker-total-apply" style="padding:7px 12px;">적용</button>
       </div>
       <div class="locker-grid" id="locker-grid"></div>
@@ -1988,7 +2026,7 @@
         <div class="form-row" style="grid-template-columns:1fr;">
           <label class="fld">
             내용
-            <textarea id="push-body" rows="3" placeholder="회원들에게 보낼 공지나 안내 메시지를 입력하세요." style="background:rgba(15,23,42,0.8);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:#fff;font-size:13px;font-family:inherit;resize:vertical;"></textarea>
+            <textarea id="push-body" rows="3" placeholder="회원들에게 보낼 공지나 안내 메시지를 입력하세요." style="background:rgba(24,24,27,0.05);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:#18181B;font-size:13px;font-family:inherit;resize:vertical;"></textarea>
           </label>
         </div>
         <button class="btn btn-book" id="send-push-btn" style="width:100%;margin-top:12px;">공지·알림 발송하기</button>
@@ -2007,7 +2045,7 @@
     <div class="mlogin-card">
       <div class="mlogin-logo">W</div>
       <div class="mlogin-title">위드PT 회원 로그인</div>
-      <div class="mlogin-sub">센터에 등록된 <b style="color:#cbd5e1;">이름</b>·<b style="color:#cbd5e1;">휴대폰 번호</b>와 <b style="color:#cbd5e1;">비밀번호</b>로 입장해 주세요.</div>
+      <div class="mlogin-sub">센터에 등록된 <b style="color:#3F3F46;">이름</b>·<b style="color:#3F3F46;">휴대폰 번호</b>와 <b style="color:#3F3F46;">비밀번호</b>로 입장해 주세요.</div>
       <div class="form-row" style="grid-template-columns:1fr;">
         <label class="fld">
           이름
@@ -2036,17 +2074,17 @@
     <!-- 1. 수업 예약/취소 -->
     <section class="tab-panel active" id="tab-book">
       <!-- ✍️ 서명 대기 계약서 배너 (관리자가 발송하면 자동 표시) -->
-      <div id="contract-banner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:14px;padding:13px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(245,158,11,0.22);">
+      <div id="contract-banner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#F37021,#FB923C);border-radius:14px;padding:13px 14px;margin-bottom:12px;box-shadow:0 8px 20px rgba(243,112,33,0.28);">
         <div style="min-width:0;">
           <div style="font-size:13.5px;font-weight:800;color:#fff;">✍️ 서명 대기 중인 계약서가 있어요</div>
-          <div id="contract-banner-sub" style="font-size:11px;color:#fff7ed;margin-top:2px;line-height:1.45;">관리자가 보낸 수강권 계약서를 확인하고 서명해 주세요.</div>
+          <div id="contract-banner-sub" style="font-size:11px;color:rgba(255,255,255,0.92);margin-top:2px;line-height:1.45;">관리자가 보낸 수강권 계약서를 확인하고 서명해 주세요.</div>
         </div>
-        <button id="contract-banner-btn" style="flex:0 0 auto;background:#fff;color:#c2410c;border:none;border-radius:9px;padding:9px 11px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;">확인 및 서명하기</button>
+        <button id="contract-banner-btn" style="flex:0 0 auto;background:#FFFFFF;color:#c2410c;border:none;border-radius:9px;padding:9px 11px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;">확인 및 서명하기</button>
       </div>
 
       <div class="ticket-card">
         <div>
-          <div class="ticket-sub" id="ticket-mem-name" style="font-size:12px;color:#e0f2fe;font-weight:700;margin-bottom:2px;">김회원 님</div>
+          <div class="ticket-sub" id="ticket-mem-name" style="font-size:12px;color:#C2410C;font-weight:700;margin-bottom:2px;">김회원 님</div>
           <div class="ticket-name" id="ticket-prod-name">1년권 연말특가 (100회)</div>
           <div class="ticket-count"><span id="remain-cnt">84</span>회 남음</div>
           <div class="ticket-sub">이번 주 출석 2회 · 예약 중 <span id="my-book-cnt">0</span>건</div>
@@ -2063,26 +2101,26 @@
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
             <div class="my-avatar" id="my-avatar">김</div>
             <div style="min-width:0;">
-              <div id="my-profile-name" style="font-size:14.5px;font-weight:800;color:#fff;">김회원 님</div>
-              <div id="my-profile-meta" style="font-size:11px;color:#94a3b8;margin-top:2px;line-height:1.45;"></div>
+              <div id="my-profile-name" style="font-size:14.5px;font-weight:800;color:#18181B;">김회원 님</div>
+              <div id="my-profile-meta" style="font-size:11px;color:#6B7280;margin-top:2px;line-height:1.45;"></div>
             </div>
           </div>
           <span id="my-contract-pill" class="pill-tag" style="flex:0 0 auto;">✍️ 계약 미체결</span>
         </div>
-        <div id="my-profile-address" style="font-size:11.5px;color:#cbd5e1;margin-top:9px;display:none;line-height:1.5;overflow-wrap:anywhere;"></div>
+        <div id="my-profile-address" style="font-size:11.5px;color:#3F3F46;margin-top:9px;display:none;line-height:1.5;overflow-wrap:anywhere;"></div>
         <div id="my-profile-memo" class="mem-memo" style="display:none;"></div>
         <button id="my-contract-view-btn" class="mini-act-btn" style="display:none;width:100%;margin-top:10px;justify-content:center;">✅ 전자계약서 완료 · 사본 보기</button>
         <button id="my-pin-open" class="mini-act-btn" style="width:100%;margin-top:8px;justify-content:center;">🔑 비밀번호 변경</button>
         <div id="my-pin-box" style="display:none;margin-top:10px;border-top:1px dashed var(--border);padding-top:10px;">
-          <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;margin-bottom:8px;">새 비밀번호(숫자 4~8자리)를 두 번 입력해 주세요.</div>
+          <div style="font-size:11.5px;color:#6B7280;line-height:1.5;margin-bottom:8px;">새 비밀번호(숫자 4~8자리)를 두 번 입력해 주세요.</div>
           <div class="form-row" style="grid-template-columns:1fr 1fr;">
             <label class="fld">새 비밀번호<input type="password" id="my-pin-new" inputmode="numeric" maxlength="8" autocomplete="new-password" /></label>
             <label class="fld">한 번 더<input type="password" id="my-pin-new2" inputmode="numeric" maxlength="8" autocomplete="new-password" /></label>
           </div>
-          <div id="my-pin-err" style="font-size:11.5px;color:#fda4af;min-height:16px;line-height:1.4;"></div>
+          <div id="my-pin-err" style="font-size:11.5px;color:#DC2626;min-height:16px;line-height:1.4;"></div>
           <div style="display:flex;gap:8px;">
             <button class="btn btn-book" id="my-pin-save" style="flex:1;">변경하기</button>
-            <button class="btn btn-cancel" id="my-pin-cancel" style="flex:0 0 auto;background:var(--surface-2);color:#cbd5e1;border-color:var(--border);">취소</button>
+            <button class="btn btn-cancel" id="my-pin-cancel" style="flex:0 0 auto;background:var(--surface-2);color:#3F3F46;border-color:var(--border);">취소</button>
           </div>
         </div>
       </div>
@@ -2104,20 +2142,20 @@
       <!-- 요일 총 볼륨 요약 -->
       <div class="vol-summary-card">
         <div>
-          <div style="font-size:11px;color:#94a3b8;" id="vol-day-label">수요일 총 운동 볼륨</div>
-          <div style="font-size:20px;font-weight:800;color:#fff;margin-top:2px;" id="vol-day-total">0 kg</div>
+          <div style="font-size:11px;color:#6B7280;" id="vol-day-label">수요일 총 운동 볼륨</div>
+          <div style="font-size:20px;font-weight:800;color:#18181B;margin-top:2px;" id="vol-day-total">0 kg</div>
         </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;">
-            <div style="font-size:11px;color:#4ade80;font-weight:700;" id="vol-day-count">0종목 완료</div>
-            <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">세트별 무게 × 횟수 합산</div>
-            <div style="font-size:10px;color:#94a3b8;margin-top:2px;" id="vol-day-extra"></div>
+            <div style="font-size:11px;color:#16A34A;font-weight:700;" id="vol-day-count">0종목 완료</div>
+            <div style="font-size:10.5px;color:#3F3F46;margin-top:2px;">세트별 무게 × 횟수 합산</div>
+            <div style="font-size:10px;color:#6B7280;margin-top:2px;" id="vol-day-extra"></div>
           </div>
       </div>
 
       <div class="wod-box">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="color:#7dd3fc;font-size:14px;">🔥 오늘의 그룹피티 루틴 (터치: 모션 가이드)</strong>
-          <span style="font-size:11px;color:#94a3b8;" id="wod-sub">50분 수업</span>
+          <strong style="color:#C2410C;font-size:14px;">🔥 오늘의 그룹피티 루틴 (터치: 모션 가이드)</strong>
+          <span style="font-size:11px;color:#6B7280;" id="wod-sub">50분 수업</span>
         </div>
         <ol class="wod-list" id="wod-list"></ol>
       </div>
@@ -2125,7 +2163,7 @@
       <div class="card" style="margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span class="sec-title">✍️ 운동 기록 &amp; 예전 기록 불러오기</span>
-          <span style="font-size:11px;color:#38bdf8;" id="cur-log-day-badge">수요일</span>
+          <span style="font-size:11px;color:#C2410C;" id="cur-log-day-badge">수요일</span>
         </div>
         <div class="sec-note">세트마다 무게(칸수)와 횟수를 다르게 입력할 수 있어요. 종목을 고르면 직전 기록을 자동으로 불러와 증량 타이밍을 알려줘요! (위드PT 기준: 4세트 이상 · 1·2세트 15회↑ · 3·4세트 10회↑ · 같은 무게 2회 연속 성공 시 증량)</div>
 
@@ -2174,7 +2212,7 @@
           <div style="min-width:0;">
             <div class="goal-title" id="diet-goal-title">🎯 회원 님 목표 체중 플랜</div>
             <div class="goal-vals" id="diet-goal-vals">체중을 입력하면 맞춤 기준이 계산돼요</div>
-            <div id="diet-goal-detail" style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.5;"></div>
+            <div id="diet-goal-detail" style="font-size:11px;color:#3F3F46;margin-top:4px;line-height:1.5;"></div>
           </div>
           <span class="goal-badge" id="diet-goal-mode" style="flex-shrink:0;">체중 입력 필요</span>
         </div>
@@ -2196,7 +2234,7 @@
               <option value="1.725">많음 (주 6회 이상)</option>
             </select>
           </label>
-          <button type="button" id="diet-profile-save" style="grid-column:1 / -1;padding:9px;font-size:12px;font-weight:700;font-family:inherit;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;border-radius:10px;cursor:pointer;">체중·목표 저장</button>
+          <button type="button" id="diet-profile-save" style="grid-column:1 / -1;padding:9px;font-size:12px;font-weight:700;font-family:inherit;background:rgba(243,112,33,0.16);border:1px solid rgba(243,112,33,0.4);color:#C2410C;border-radius:10px;cursor:pointer;">체중·목표 저장</button>
         </div>
         <div class="ib-sync-note" id="diet-weight-src"></div>
       </div>
@@ -2206,7 +2244,7 @@
         <div class="sec-note">먹은 메뉴를 편하게 적으면 목표 체중에 맞춰 즉시 분석해 드려요.</div>
 
         <div style="margin:10px 0 6px;">
-          <span style="font-size:11px;color:#94a3b8;margin-right:6px;">빠른 예시:</span>
+          <span style="font-size:11px;color:#6B7280;margin-right:6px;">빠른 예시:</span>
           <span class="quick-chip" data-fill="참치 200g, 밥 100g">참치+밥</span>
           <span class="quick-chip" data-fill="닭가슴살 150g, 고구마 1개, 계란 2알">클린식</span>
           <span class="quick-chip" data-fill="제육볶음 1인분, 밥 1공기, 된장찌개 1그릇">제육백반</span>
@@ -2234,7 +2272,7 @@
           <textarea id="diet-input" rows="2" placeholder="예: 참치 200g, 밥 100g / 닭가슴살 150g, 고구마 1개, 계란 2알"></textarea>
         </label>
 
-        <button class="btn btn-book" id="analyze-diet-btn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#c084fc,#2563eb);">
+        <button class="btn btn-book" id="analyze-diet-btn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#F37021,#E05E12);">
           ✨ AI 식단 분석 &amp; 목표체중 피드백 받기
         </button>
 
@@ -2245,7 +2283,7 @@
           <div class="macro-grid">
             <div class="macro-item">
               <div class="m-lbl">추정 칼로리</div>
-              <div class="m-val" id="m-cal" style="color:#fbbf24;">-</div>
+              <div class="m-val" id="m-cal" style="color:#B45309;">-</div>
             </div>
             <div class="macro-item">
               <div class="m-lbl">탄수화물</div>
@@ -2253,7 +2291,7 @@
             </div>
             <div class="macro-item">
               <div class="m-lbl">단백질</div>
-              <div class="m-val" id="m-prot" style="color:#4ade80;">-</div>
+              <div class="m-val" id="m-prot" style="color:#16A34A;">-</div>
             </div>
             <div class="macro-item">
               <div class="m-lbl">지방</div>
@@ -2261,12 +2299,12 @@
             </div>
           </div>
 
-          <div id="diet-item-list" style="margin-top:10px;background:rgba(11,15,25,0.55);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.55;color:#cbd5e1;"></div>
-          <div id="diet-unknown-note" style="display:none;margin-top:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.6;color:#fcd34d;"></div>
+          <div id="diet-item-list" style="margin-top:10px;background:rgba(24,24,27,0.05);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.55;color:#3F3F46;"></div>
+          <div id="diet-unknown-note" style="display:none;margin-top:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.6;color:#B45309;"></div>
 
-          <div style="font-size:12.5px;line-height:1.6;color:#e2e8f0;margin-top:8px;" id="ai-analysis-text"></div>
+          <div style="font-size:12.5px;line-height:1.6;color:#27272A;margin-top:8px;" id="ai-analysis-text"></div>
           <div class="coach-quote" id="ai-coach-advice"></div>
-          <div style="font-size:10.5px;color:#64748b;margin-top:8px;line-height:1.5;">📊 식약처·농촌진흥청 국가표준식품성분표(10.4) 100g 기준 값으로 계산했어요. 브랜드·조리법에 따라 실제 값은 달라질 수 있어요.</div>
+          <div style="font-size:10.5px;color:#6B7280;margin-top:8px;line-height:1.5;">📊 식약처·농촌진흥청 국가표준식품성분표(10.4) 100g 기준 값으로 계산했어요. 브랜드·조리법에 따라 실제 값은 달라질 수 있어요.</div>
         </div>
       </div>
 
@@ -2327,9 +2365,9 @@
           <span style="font-size:11px;color:var(--muted);">단위: kg / %</span>
         </div>
         <canvas id="inbody-chart" style="width:100%;height:170px;"></canvas>
-        <div style="display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:11px;color:#94a3b8;">
-          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:4px;"></span>골격근량</span>
-          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-right:4px;"></span>체지방률</span>
+        <div style="display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:11px;color:#6B7280;">
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16A34A;margin-right:4px;"></span>골격근량</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#F37021;margin-right:4px;"></span>체지방률</span>
         </div>
       </div>
 
@@ -2375,7 +2413,7 @@
           </label>
         </div>
         <button class="btn btn-book" id="inbody-save-btn" style="width:100%;margin-top:12px;">💾 인바디 기록 저장</button>
-        <div style="font-size:10.5px;color:#64748b;margin-top:8px;line-height:1.5;">
+        <div style="font-size:10.5px;color:#6B7280;margin-top:8px;line-height:1.5;">
           저장하면 이 기기와 클라우드에 함께 남고, AI식단의 ‘현재 체중’도 최신 인바디 체중으로 맞춰집니다.
         </div>
       </div>
@@ -2420,7 +2458,7 @@
     <!-- Header: Bookmark + Title + Close -->
     <div class="bf-sheet-head">
       <button class="bf-bookmark-btn" id="bf-bookmark" title="즐겨찾기">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="#2563eb">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#F37021">
           <path d="M5 3h14a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z"/>
         </svg>
       </button>
@@ -2480,11 +2518,11 @@
   <div class="pin-card">
     <div style="font-size:30px;line-height:1;">🔐</div>
     <div style="font-size:15px;font-weight:800;margin-top:8px;">관리자 모드</div>
-    <div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">대표님 전용 화면입니다. PIN 4자리를 입력해 주세요.</div>
+    <div style="font-size:11.5px;color:#6B7280;margin-top:4px;">대표님 전용 화면입니다. PIN 4자리를 입력해 주세요.</div>
     <input class="pin-input" id="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" />
     <div class="pin-err" id="pin-err"></div>
     <button class="btn btn-book" id="pin-submit" style="width:100%;margin-top:6px;">확인</button>
-    <button class="btn btn-cancel" id="pin-close" style="width:100%;margin-top:8px;background:var(--surface-2);color:#cbd5e1;border-color:var(--border);">회원 화면으로</button>
+    <button class="btn btn-cancel" id="pin-close" style="width:100%;margin-top:8px;background:var(--surface-2);color:#3F3F46;border-color:var(--border);">회원 화면으로</button>
   </div>
 </div>
 
@@ -2590,14 +2628,14 @@ window.WITHPT_CLOUD = {
   // ── 상단 상태 표시 ────────────────────────────────────────────────
   var badge = document.createElement('div');
   badge.id = 'cloud-status';
-  badge.style.cssText = 'position:fixed;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#64748b;z-index:9999;opacity:.75;box-shadow:0 0 0 2px rgba(15,23,42,.45);transition:background .3s';
+  badge.style.cssText = 'position:fixed;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#64748b;z-index:9999;opacity:.75;box-shadow:0 0 0 2px rgba(24,24,27,.10);transition:background .3s';
   badge.title = '위드PT 연결 확인 중…';
   function mountBadge() { if (document.body && !document.getElementById('cloud-status')) document.body.appendChild(badge); }
   if (document.body) mountBadge(); else document.addEventListener('DOMContentLoaded', mountBadge);
 
   function setStatus(state, msg) {
     lastState = state; lastDetail = msg || '';
-    var color = (state === 'ok' || state === 'live') ? '#22c55e' : (state === 'error' ? '#ef4444' : (state === 'off' ? '#94a3b8' : '#f59e0b'));
+    var color = (state === 'ok' || state === 'live') ? '#16A34A' : (state === 'error' ? '#DC2626' : (state === 'off' ? '#9CA3AF' : '#F37021'));
     badge.style.background = color;
     badge.title = '위드PT 연결 · ' + (msg || state);
     try { console.log('[withpt-api]', state, msg || ''); } catch (e) {}
@@ -3537,18 +3575,18 @@ window.WITHPT_CLOUD = {
 
     if (listEl) {
       if (myNotices.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:#64748b;font-size:13px;">도착한 알림이 없어요.</div>`;
+        listEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:#6B7280;font-size:13px;">도착한 알림이 없어요.</div>`;
       } else {
         listEl.innerHTML = myNotices.map(n => `
           <div style="background:${n.read ? 'var(--surface)' : 'rgba(56,189,248,0.1)'};border:1px solid ${n.read ? 'var(--border)' : 'rgba(56,189,248,0.4)'};border-radius:12px;padding:10px 12px;margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
-              <span style="font-size:11px;font-weight:800;color:#7dd3fc;">📅 ${n.time}</span>
+              <span style="font-size:11px;font-weight:800;color:#C2410C;">📅 ${n.time}</span>
               <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <span style="font-size:10.5px;font-weight:700;color:${n.read ? '#94a3b8' : '#38bdf8'};">${n.read ? '읽음' : '● 새 알림'}</span>
-                ${member ? `<button type="button" class="btn-del-notice" data-notice-id="${escHtml(n.id)}" aria-label="알림 삭제" title="알림 삭제" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:6px;padding:0 7px;height:20px;line-height:18px;font-size:12px;font-family:inherit;cursor:pointer;">×</button>` : ''}
+                <span style="font-size:10.5px;font-weight:700;color:${n.read ? '#6B7280' : '#C2410C'};">${n.read ? '읽음' : '● 새 알림'}</span>
+                ${member ? `<button type="button" class="btn-del-notice" data-notice-id="${escHtml(n.id)}" aria-label="알림 삭제" title="알림 삭제" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#DC2626;border-radius:6px;padding:0 7px;height:20px;line-height:18px;font-size:12px;font-family:inherit;cursor:pointer;">×</button>` : ''}
               </span>
             </div>
-            <div style="font-size:13px;color:#f1f5f9;line-height:1.45;">${n.msg}</div>
+            <div style="font-size:13px;color:#18181B;line-height:1.45;">${n.msg}</div>
           </div>
         `).join('');
         listEl.querySelectorAll('.btn-del-notice').forEach(btn => {
@@ -3827,7 +3865,7 @@ window.WITHPT_CLOUD = {
     const activeDays = inRange.filter(id => (monthSchedules[id] || []).length > 0).length;
     const statusEl = document.getElementById('bulk-status-text');
     if (statusEl) {
-      statusEl.innerHTML = `현재 기간 <b>${fmtDay(schedRange.start)} ~ ${fmtDay(schedRange.end)}</b>: ${activeDays}일 · 총 ${totalClasses}개 수업<br><span style="color:#94a3b8;font-weight:500;">기본 시간표 ${scheduleTemplate.length}타임 · 회원 화면은 오늘부터 ${days.length}일치까지 보여요</span>`;
+      statusEl.innerHTML = `현재 기간 <b>${fmtDay(schedRange.start)} ~ ${fmtDay(schedRange.end)}</b>: ${activeDays}일 · 총 ${totalClasses}개 수업<br><span style="color:#6B7280;font-weight:500;">기본 시간표 ${scheduleTemplate.length}타임 · 회원 화면은 오늘부터 ${days.length}일치까지 보여요</span>`;
     }
   }
 
@@ -3921,7 +3959,7 @@ window.WITHPT_CLOUD = {
     }
     const box = document.getElementById('del-preview');
     if (box) {
-      box.style.color = '#94a3b8';
+      box.style.color = '#6B7280';
       box.innerHTML = '기간·요일·시간을 고른 뒤 <b>조건에 맞는 수업 확인</b>을 눌러 주세요.';
     }
   }
@@ -3933,15 +3971,15 @@ window.WITHPT_CLOUD = {
     if (!box || !btn) return;
     if (!t.clsCnt) {
       resetDelArm();
-      box.style.color = '#94a3b8';
+      box.style.color = '#6B7280';
       box.innerHTML = '조건에 맞는 수업이 없어요. 기간·요일·시간을 다시 확인해 주세요.';
       return;
     }
     const wkTxt = delWeekdays.size ? '매주 ' + ['월', '화', '수', '목', '금', '토', '일'].filter(w => delWeekdays.has(w)).join('·') + '요일' : '모든 요일';
     const timeTxt = t.time ? `${t.time} 시간대` : '모든 시간';
     const sample = t.ids.slice(0, 6).map(id => `${fmtDay(id)} ${(monthSchedules[id] || []).length}타임`).join(' · ');
-    box.style.color = '#fbbf24';
-    box.innerHTML = `<b>${t.dayCnt}일 · ${t.clsCnt}개 수업</b>이 삭제 대상이에요.<br>${fmtDay(t.start)} ~ ${fmtDay(t.end)} · ${wkTxt} · ${timeTxt}<br><span style="color:#94a3b8;">${sample}${t.ids.length > 6 ? ' 외 ' + (t.ids.length - 6) + '일' : ''}</span><br>아래 버튼을 누르면 바로 지워져요.`;
+    box.style.color = '#B45309';
+    box.innerHTML = `<b>${t.dayCnt}일 · ${t.clsCnt}개 수업</b>이 삭제 대상이에요.<br>${fmtDay(t.start)} ~ ${fmtDay(t.end)} · ${wkTxt} · ${timeTxt}<br><span style="color:#6B7280;">${sample}${t.ids.length > 6 ? ' 외 ' + (t.ids.length - 6) + '일' : ''}</span><br>아래 버튼을 누르면 바로 지워져요.`;
     delArmed = true;
     btn.disabled = false;
     btn.style.opacity = '1';
@@ -3977,7 +4015,7 @@ window.WITHPT_CLOUD = {
     const id = isYmd(inp.value) ? inp.value : TODAY_ID;
     const arr = [...(monthSchedules[id] || [])].sort((a, b) => a.h.localeCompare(b.h));
     if (!arr.length) {
-      box.innerHTML = `<div style="text-align:center;padding:18px 14px;color:#64748b;font-size:12.5px;background:var(--surface);border-radius:12px;border:1px solid var(--border);">${fmtDay(id)}에는 개설된 수업이 없어요.</div>`;
+      box.innerHTML = `<div style="text-align:center;padding:18px 14px;color:#6B7280;font-size:12.5px;background:var(--surface);border-radius:12px;border:1px solid var(--border);">${fmtDay(id)}에는 개설된 수업이 없어요.</div>`;
       return;
     }
     box.innerHTML = arr.map(s => {
@@ -3992,7 +4030,7 @@ window.WITHPT_CLOUD = {
         <button class="mini-act-btn danger owner-only" data-day-del="${key}">${armed ? '정말 삭제?' : '삭제'}</button>
       </div>`;
     }).join('') + `
-      <button class="btn owner-only" data-day-del-all="${id}" style="width:100%;margin-top:4px;background:rgba(244,63,94,0.14);color:#fda4af;border:1px solid rgba(244,63,94,0.35);">${dayDelArmed === 'ALL|' + id ? '정말 이 날 전체 삭제?' : '이 날 수업 전체 삭제'}</button>`;
+      <button class="btn owner-only" data-day-del-all="${id}" style="width:100%;margin-top:4px;background:rgba(244,63,94,0.14);color:#DC2626;border:1px solid rgba(244,63,94,0.35);">${dayDelArmed === 'ALL|' + id ? '정말 이 날 전체 삭제?' : '이 날 수업 전체 삭제'}</button>`;
 
     box.querySelectorAll('[data-day-del]').forEach(b => {
       b.addEventListener('click', () => {
@@ -4209,19 +4247,19 @@ window.WITHPT_CLOUD = {
     if (m.birth) info.push(fmtBirthDate(m.birth));
     return `
       <div style="text-align:center;font-size:13.5px;font-weight:800;color:#0f172a;letter-spacing:-0.2px;">위드PT 그룹수업 수강권 전자계약서</div>
-      <div style="margin-top:9px;border-top:1px solid #e2e8f0;padding-top:9px;font-size:11.5px;color:#475569;line-height:1.7;">
+      <div style="margin-top:9px;border-top:1px solid #E7E4DF;padding-top:9px;font-size:11.5px;color:#4B5563;line-height:1.7;">
         <div><b style="color:#0f172a;">${escHtml(m.name)}</b> · ${escHtml(m.phone)}</div>
         ${info.length ? `<div>${info.join(' · ')}</div>` : ''}
         ${m.address ? `<div style="overflow-wrap:anywhere;">📍 ${escHtml(m.address)}</div>` : ''}
       </div>
-      <div style="margin-top:9px;border-top:1px dashed #cbd5e1;padding-top:9px;font-size:12px;color:#0f172a;line-height:1.85;">
-        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">수강 상품</span><b style="text-align:right;">${escHtml(f.product)}</b></div>
-        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">계약 금액</span><b>${escHtml(f.amount)}</b></div>
-        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">유효기간</span><b>${escHtml(f.period)}</b></div>
-        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#64748b;">결제수단</span><b>${escHtml(f.payment)}</b></div>
+      <div style="margin-top:9px;border-top:1px dashed #D9D6D0;padding-top:9px;font-size:12px;color:#0f172a;line-height:1.85;">
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#6B7280;">수강 상품</span><b style="text-align:right;">${escHtml(f.product)}</b></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#6B7280;">계약 금액</span><b>${escHtml(f.amount)}</b></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#6B7280;">유효기간</span><b>${escHtml(f.period)}</b></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#6B7280;">결제수단</span><b>${escHtml(f.payment)}</b></div>
       </div>
-      <div style="margin-top:9px;border-top:1px dashed #cbd5e1;padding-top:9px;white-space:pre-wrap;font-size:11.5px;line-height:1.75;color:#1e293b;overflow-wrap:anywhere;">${escHtml(contractBodyOf(m))}</div>
-      <div style="margin-top:11px;font-size:10.5px;color:#64748b;text-align:center;line-height:1.5;">위 계약 내용을 확인하였으며, 자필 전자서명으로 동의합니다.</div>
+      <div style="margin-top:9px;border-top:1px dashed #D9D6D0;padding-top:9px;white-space:pre-wrap;font-size:11.5px;line-height:1.75;color:#1e293b;overflow-wrap:anywhere;">${escHtml(contractBodyOf(m))}</div>
+      <div style="margin-top:11px;font-size:10.5px;color:#6B7280;text-align:center;line-height:1.5;">위 계약 내용을 확인하였으며, 자필 전자서명으로 동의합니다.</div>
     `;
   }
 
@@ -4231,8 +4269,8 @@ window.WITHPT_CLOUD = {
       <div class="log-item" style="cursor:default;align-items:flex-start;flex-direction:column;gap:8px;">
         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
           <div>
-            <div class="log-ex">${p.name} ${p.active ? '' : '<span style="font-size:10px;color:#fda4af;">(판매중지)</span>'}</div>
-            <div class="log-sub">${p.type} · ${p.count}회 · ${p.days}일 · <span style="color:#4ade80;font-weight:700;">${Number(p.price).toLocaleString()}원</span></div>
+            <div class="log-ex">${p.name} ${p.active ? '' : '<span style="font-size:10px;color:#DC2626;">(판매중지)</span>'}</div>
+            <div class="log-sub">${p.type} · ${p.count}회 · ${p.days}일 · <span style="color:#16A34A;font-weight:700;">${Number(p.price).toLocaleString()}원</span></div>
           </div>
         </div>
         <div style="display:flex;gap:6px;width:100%;justify-content:flex-end;">
@@ -4302,9 +4340,9 @@ window.WITHPT_CLOUD = {
           <div>
             <div class="log-ex">
               ${m.name}
-              ${contractStatusOf(m) === 'signed' ? `<span style="font-size:10px;background:rgba(34,197,94,0.18);color:#4ade80;padding:1px 6px;border-radius:4px;margin-left:4px;">✅ 계약완료</span>` : (contractStatusOf(m) === 'sent' ? `<span style="font-size:10px;background:rgba(245,158,11,0.18);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">✍️ 서명 대기</span>` : '')}
-              ${m.holding ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">⏸️ 홀딩중 (${m.holdStart})</span>` : ''}
-              <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${m.phone}</span>
+              ${contractStatusOf(m) === 'signed' ? `<span style="font-size:10px;background:rgba(34,197,94,0.18);color:#16A34A;padding:1px 6px;border-radius:4px;margin-left:4px;">✅ 계약완료</span>` : (contractStatusOf(m) === 'sent' ? `<span style="font-size:10px;background:rgba(245,158,11,0.18);color:#B45309;padding:1px 6px;border-radius:4px;margin-left:4px;">✍️ 서명 대기</span>` : '')}
+              ${m.holding ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#B45309;padding:1px 6px;border-radius:4px;margin-left:4px;">⏸️ 홀딩중 (${m.holdStart})</span>` : ''}
+              <span style="font-size:11px;color:#6B7280;font-weight:500;">· ${m.phone}</span>
             </div>
             <div class="log-sub">${m.prodName} · ~${m.expire} (${m.pay})</div>
             ${(m.gender || m.birth || m.address) ? `
@@ -4323,8 +4361,8 @@ window.WITHPT_CLOUD = {
             })()}
           </div>
           <div style="text-align:right;">
-            <div style="font-size:15px;font-weight:800;white-space:nowrap;color:${m.remain <= 5 ? '#fbbf24' : '#38bdf8'};">${m.remain}/${m.total}회</div>
-            ${m.remain <= 5 ? '<span style="font-size:10px;color:#fbbf24;">만료임박</span>' : ''}
+            <div style="font-size:15px;font-weight:800;white-space:nowrap;color:${m.remain <= 5 ? '#B45309' : '#C2410C'};">${m.remain}/${m.total}회</div>
+            ${m.remain <= 5 ? '<span style="font-size:10px;color:#B45309;">만료임박</span>' : ''}
           </div>
         </div>
         ${m.memo ? `<div class="mem-memo">📝 ${escHtml(m.memo)}</div>` : ''}
@@ -4368,7 +4406,7 @@ window.WITHPT_CLOUD = {
               <input type="date" id="ed-hold-end" value="${weekIso}" />
             </label>
           </div>
-          <div id="ed-hold-preview" style="font-size:12px;color:#fbbf24;margin-top:8px;font-weight:600;"></div>
+          <div id="ed-hold-preview" style="font-size:12px;color:#B45309;margin-top:8px;font-weight:600;"></div>
           <button class="btn btn-book" id="ed-hold-apply" style="width:100%;margin-top:10px;">선택한 날짜로 홀딩 적용</button>
         `;
         const updateHoldPreview = () => {
@@ -4479,14 +4517,14 @@ window.WITHPT_CLOUD = {
           if (r.muscle) bits.push('골격근 ' + r.muscle + 'kg');
           if (r.fat) bits.push('체지방 ' + r.fat + '%');
           if (r.bmr) bits.push(r.bmr + 'kcal');
-          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.15);">' +
-            '<div style="font-size:11.5px;color:#cbd5e1;"><b style="color:#7dd3fc;">' + inbodyDateDot(r.date) + '</b> · ' + bits.join(' · ') +
-            (r.memo ? '<div style="color:#94a3b8;font-size:10.5px;">📝 ' + escHtml(r.memo) + '</div>' : '') + '</div>' +
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid rgba(24,24,27,0.08);">' +
+            '<div style="font-size:11.5px;color:#3F3F46;"><b style="color:#C2410C;">' + inbodyDateDot(r.date) + '</b> · ' + bits.join(' · ') +
+            (r.memo ? '<div style="color:#6B7280;font-size:10.5px;">📝 ' + escHtml(r.memo) + '</div>' : '') + '</div>' +
             '<button class="mini-act-btn danger" data-adm-ib-del="' + escHtml(r.id) + '" style="font-size:10px;padding:2px 7px;">삭제</button>' +
           '</div>';
         }).join('');
         body.innerHTML = `
-          <div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+          <div style="font-size:11.5px;color:#6B7280;margin-bottom:8px;">
             ${ibList.length ? '최근 ' + ibList.length + '건 · 최신 ' + inbodyDateDot(ibList[0].date) : '아직 기록이 없어요. 회원 대신 첫 측정을 입력해 주세요.'}
           </div>
           <div class="form-row">
@@ -4547,7 +4585,7 @@ window.WITHPT_CLOUD = {
       } else {
         document.getElementById('mem-ed-title').textContent = `📅 ${m.name} 님 만료일 직접 변경`;
         body.innerHTML = `
-          <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">현재 만료일: <b style="color:#fff;">${m.expire}</b></div>
+          <div style="font-size:12px;color:#6B7280;margin-bottom:6px;">현재 만료일: <b style="color:#18181B;">${m.expire}</b></div>
           <div class="form-row" style="grid-template-columns:1fr;">
             <label class="fld">
               새 만료일 선택
@@ -4714,17 +4752,17 @@ window.WITHPT_CLOUD = {
     if (cst === 'signed') {
       pill.textContent = `✅ 계약 완료${m.contractSignedAt || m.contractDate ? ' ' + (m.contractSignedAt || m.contractDate) : ''}`;
       pill.style.background = 'rgba(34,197,94,0.18)';
-      pill.style.color = '#4ade80';
+      pill.style.color = '#16A34A';
       if (viewBtn) viewBtn.style.display = 'flex';
     } else if (cst === 'sent') {
       pill.textContent = '✍️ 서명 대기';
       pill.style.background = 'rgba(245,158,11,0.18)';
-      pill.style.color = '#fbbf24';
+      pill.style.color = '#B45309';
       if (viewBtn) viewBtn.style.display = 'none';
     } else {
       pill.textContent = '✍️ 계약 미체결';
       pill.style.background = 'rgba(244,63,94,0.16)';
-      pill.style.color = '#fda4af';
+      pill.style.color = '#DC2626';
       if (viewBtn) viewBtn.style.display = 'none';
     }
     const addrEl = document.getElementById('my-profile-address');
@@ -4849,7 +4887,7 @@ window.WITHPT_CLOUD = {
     saveBtn.addEventListener('click', () => {
       const a = onlyDigits(document.getElementById('my-pin-new').value);
       const b = onlyDigits(document.getElementById('my-pin-new2').value);
-      errEl.style.color = '#fda4af';
+      errEl.style.color = '#DC2626';
       if (a.length < 4 || a.length > 8) { errEl.textContent = '숫자 4~8자리로 정해 주세요.'; return; }
       if (a !== b) { errEl.textContent = '두 번 입력한 비밀번호가 달라요.'; return; }
       if (!window.WithptCloud || !window.WithptCloud.changePin) { errEl.textContent = '연결할 수 없어요. 잠시 후 다시 시도해 주세요.'; return; }
@@ -4857,7 +4895,7 @@ window.WITHPT_CLOUD = {
       window.WithptCloud.changePin(a).then(res => {
         saveBtn.disabled = false;
         if (!res.ok) { errEl.textContent = res.error || '비밀번호를 바꾸지 못했어요.'; return; }
-        errEl.style.color = '#4ade80';
+        errEl.style.color = '#16A34A';
         errEl.textContent = '✅ 비밀번호가 바뀌었어요. 다음 로그인부터 새 비밀번호를 써 주세요.';
         document.getElementById('my-pin-new').value = '';
         document.getElementById('my-pin-new2').value = '';
@@ -4904,8 +4942,8 @@ window.WITHPT_CLOUD = {
 
     if (info) {
       document.getElementById('locker-ed-body').innerHTML = `
-        <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">
-          사용자: <b style="color:#fff;">${info.member}</b> 님 · 만료일: <b style="color:${info.soon ? '#fbbf24' : '#38bdf8'};">${info.expire}</b>
+        <div style="font-size:13px;color:#3F3F46;margin-bottom:10px;">
+          사용자: <b style="color:#18181B;">${info.member}</b> 님 · 만료일: <b style="color:${info.soon ? '#B45309' : '#C2410C'};">${info.expire}</b>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-book" id="lock-ext-btn" style="flex:1;">+30일 연장</button>
@@ -5286,7 +5324,7 @@ window.WITHPT_CLOUD = {
     const st = contractStatusOf(m);
     document.getElementById('ac-info').innerHTML = `
       <div><b>👤 ${escHtml(m.name)}</b> · ${escHtml(m.phone)}</div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:2px;">현재 수강: ${escHtml(m.prodName || '-')} (${m.remain}/${m.total}회) · 만료 ${escHtml(m.expire || '-')}</div>
+      <div style="font-size:11px;color:#6B7280;margin-top:2px;">현재 수강: ${escHtml(m.prodName || '-')} (${m.remain}/${m.total}회) · 만료 ${escHtml(m.expire || '-')}</div>
     `;
     const f = contractFieldsOf(m);
     document.getElementById('ac-product').value = f.product;
@@ -5307,7 +5345,7 @@ window.WITHPT_CLOUD = {
       signedArea.style.display = 'block';
       statusEl.textContent = '✅ 서명 완료';
       statusEl.style.background = 'rgba(34,197,94,0.18)';
-      statusEl.style.color = '#4ade80';
+      statusEl.style.color = '#16A34A';
       document.getElementById('ac-signed-date').textContent = `✅ 전자계약 체결 완료 (${m.contractSignedAt || m.contractDate || ''})`;
       document.getElementById('ac-signed-memo').textContent = m.email
         ? `회원 사본 수신 이메일: ${m.email}`
@@ -5320,14 +5358,14 @@ window.WITHPT_CLOUD = {
       if (st === 'sent') {
         statusEl.textContent = '✍️ 서명 대기';
         statusEl.style.background = 'rgba(245,158,11,0.18)';
-        statusEl.style.color = '#fbbf24';
+        statusEl.style.color = '#B45309';
         sentNote.style.display = 'block';
         sentNote.innerHTML = `📤 <b>${escHtml(m.contractSentAt || '')}</b> 발송됨 · 회원 서명 대기 중입니다. 내용을 고쳐 다시 보내면 회원 화면에 새 계약서로 갱신되고 알림이 다시 발송됩니다.`;
         sendBtn.textContent = '📝 내용 수정·재발송';
       } else {
         statusEl.textContent = adminContractRenew ? '🔁 재계약 작성' : '미발송';
         statusEl.style.background = 'rgba(148,163,184,0.2)';
-        statusEl.style.color = '#cbd5e1';
+        statusEl.style.color = '#3F3F46';
         sentNote.style.display = 'none';
         sendBtn.textContent = adminContractRenew ? '📤 새 계약서 보내기' : '📤 회원에게 계약서 보내기';
       }
@@ -5448,15 +5486,15 @@ window.WITHPT_CLOUD = {
 
     document.getElementById('push-log-count').textContent = `${memberNotices.length}건`;
     if (memberNotices.length === 0) {
-      document.getElementById('push-log-list').innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:12.5px;">아직 발송된 공지나 알림이 없어요.</div>`;
+      document.getElementById('push-log-list').innerHTML = `<div style="text-align:center;padding:20px;color:#6B7280;font-size:12.5px;">아직 발송된 공지나 알림이 없어요.</div>`;
     } else {
       document.getElementById('push-log-list').innerHTML = memberNotices.map(n => `
         <div class="log-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:4px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:11px;font-weight:700;color:${n.member === 'ALL' ? '#38bdf8' : '#fbbf24'};">${n.member === 'ALL' ? '📢 전체 공지' : '👤 ' + n.member + ' 님'}</span>
-            <span style="font-size:10.5px;color:#94a3b8;">${n.time}</span>
+            <span style="font-size:11px;font-weight:700;color:${n.member === 'ALL' ? '#C2410C' : '#B45309'};">${n.member === 'ALL' ? '📢 전체 공지' : '👤 ' + n.member + ' 님'}</span>
+            <span style="font-size:10.5px;color:#6B7280;">${n.time}</span>
           </div>
-          <div style="font-size:12.5px;color:#e2e8f0;line-height:1.45;">${n.msg}</div>
+          <div style="font-size:12.5px;color:#27272A;line-height:1.45;">${n.msg}</div>
         </div>
       `).join('');
     }
@@ -5517,7 +5555,7 @@ window.WITHPT_CLOUD = {
           <div class="log-ex">${s.h} · ${s.name}</div>
           <div class="log-sub">${s.coach} · 정원 ${s.max}명</div>
         </div>
-        <button class="btn-del-cls owner-only" data-id="${s.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:8px;padding:6px 10px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
+        <button class="btn-del-cls owner-only" data-id="${s.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#DC2626;border-radius:8px;padding:6px 10px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
       </div>
     `).join('');
 
@@ -5614,7 +5652,7 @@ window.WITHPT_CLOUD = {
       if (kimMem.holding) {
         pill.textContent = `⏸️ 홀딩중 (${kimMem.holdStart})`;
         pill.style.background = 'rgba(245,158,11,0.22)';
-        pill.style.color = '#fbbf24';
+        pill.style.color = '#B45309';
       } else {
         pill.textContent = '이용 중';
         pill.style.background = '';
@@ -5628,13 +5666,13 @@ window.WITHPT_CLOUD = {
 
     const daySlots = monthSchedules[curDay.id] || [];
     if (daySlots.length === 0) {
-      list.innerHTML = `<div style="text-align:center;padding:30px 16px;color:#64748b;font-size:13px;background:var(--surface);border-radius:14px;border:1px solid var(--border);">${curDay.full}에는 개설된 그룹수업이 없어요.<br>(정기휴무 또는 미개설)</div>`;
+      list.innerHTML = `<div style="text-align:center;padding:30px 16px;color:#6B7280;font-size:13px;background:var(--surface);border-radius:14px;border:1px solid var(--border);">${curDay.full}에는 개설된 그룹수업이 없어요.<br>(정기휴무 또는 미개설)</div>`;
       return;
     }
 
     const isBeyondAdvance = curDay.offset > policy.advanceDays;
     const noticeHtml = isBeyondAdvance
-      ? `<div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:10px;">🔒 예약은 오늘부터 <b>${policy.advanceDays}일 앞</b>까지만 가능해요. (${curDay.offset - policy.advanceDays}일 뒤 오픈)</div>`
+      ? `<div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#B45309;border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:10px;">🔒 예약은 오늘부터 <b>${policy.advanceDays}일 앞</b>까지만 가능해요. (${curDay.offset - policy.advanceDays}일 뒤 오픈)</div>`
       : '';
 
     const sorted = [...daySlots].sort((a, b) => a.h.localeCompare(b.h));
@@ -5671,7 +5709,7 @@ window.WITHPT_CLOUD = {
       return `
         <div class="card class-card ${isBooked ? 'booked' : ''}">
           <div>
-            <div class="c-time">${slot.h} ${isBooked ? '<span style="font-size:11px;color:#4ade80;">✓ 예약됨</span>' : ''}</div>
+            <div class="c-time">${slot.h} ${isBooked ? '<span style="font-size:11px;color:#16A34A;">✓ 예약됨</span>' : ''}</div>
             <div class="c-title">${slot.name}</div>
             <div class="c-meta">
               <span>${slot.coach}</span>
@@ -5817,8 +5855,8 @@ window.WITHPT_CLOUD = {
     return setsOf(l).reduce((acc, s) => acc + s.reps, 0);
   }
   function volText(l) {
-    if (metricOf(l) === 'kg') return `<span style="color:#4ade80;font-weight:600;">볼륨 ${calcVol(l).toLocaleString()}kg</span>`;
-    return `<span style="color:#4ade80;font-weight:600;">총 ${calcReps(l)}회</span>`;
+    if (metricOf(l) === 'kg') return `<span style="color:#16A34A;font-weight:600;">볼륨 ${calcVol(l).toLocaleString()}kg</span>`;
+    return `<span style="color:#16A34A;font-weight:600;">총 ${calcReps(l)}회</span>`;
   }
   function volBigText(l) {
     if (metricOf(l) === 'kg') return `${calcVol(l).toLocaleString()}<span style="font-size:10px;font-weight:600;">kg</span>`;
@@ -5981,7 +6019,7 @@ window.WITHPT_CLOUD = {
     const rec = getOverloadRecommendation(ex);
     const hintBox = document.getElementById('prev-hint-box');
     const prevLine = rec.prev
-      ? `<div style="color:#94a3b8;margin-bottom:4px;">📌 <b>직전 기록 (${rec.prev.day} · ${rec.prev.date})</b>: <span style="color:#fff;font-weight:700;">${setsSummaryText(rec.prev)}</span> (${metricOf(rec.prev) === 'kg' ? '총 볼륨 ' + calcVol(rec.prev).toLocaleString() + 'kg' : '총 ' + calcReps(rec.prev) + '회'})</div>`
+      ? `<div style="color:#6B7280;margin-bottom:4px;">📌 <b>직전 기록 (${rec.prev.day} · ${rec.prev.date})</b>: <span style="color:#18181B;font-weight:700;">${setsSummaryText(rec.prev)}</span> (${metricOf(rec.prev) === 'kg' ? '총 볼륨 ' + calcVol(rec.prev).toLocaleString() + 'kg' : '총 ' + calcReps(rec.prev) + '회'})</div>`
       : '';
     hintBox.innerHTML = `${prevLine}<div class="overload-badge ${rec.ready ? 'ready' : 'build'}">${rec.msg}</div>`;
   }
@@ -6100,7 +6138,7 @@ window.WITHPT_CLOUD = {
     document.getElementById('log-count').textContent = `${dayLogs.length}건 · 클릭하면 불러와요`;
 
     if (dayLogs.length === 0) {
-      document.getElementById('log-list').innerHTML = `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13px;">${selectedWk}요일에 아직 기록된 운동이 없어요.<br>위에서 종목을 골라 첫 기록을 남겨보세요!</div>`;
+      document.getElementById('log-list').innerHTML = `<div style="text-align:center;padding:24px 12px;color:#6B7280;font-size:13px;">${selectedWk}요일에 아직 기록된 운동이 없어요.<br>위에서 종목을 골라 첫 기록을 남겨보세요!</div>`;
     } else {
       document.getElementById('log-list').innerHTML = dayLogs.map(l => {
         const rec = getOverloadRecommendation(l.ex);
@@ -6109,14 +6147,14 @@ window.WITHPT_CLOUD = {
             <div style="flex:1;min-width:0;">
               <div class="log-ex">
                 ${l.ex}
-                <span style="font-size:11px;color:#94a3b8;font-weight:500;">· ${l.date}</span>
-                ${rec.ready ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:1px 6px;border-radius:4px;margin-left:4px;">🔥${metricOf(l) === 'kg' ? '증량추천' : '난이도상향'}</span>` : ''}
+                <span style="font-size:11px;color:#6B7280;font-weight:500;">· ${l.date}</span>
+                ${rec.ready ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:#B45309;padding:1px 6px;border-radius:4px;margin-left:4px;">🔥${metricOf(l) === 'kg' ? '증량추천' : '난이도상향'}</span>` : ''}
               </div>
               <div class="log-sub">${setsOf(l).length}세트 · ${setsSummaryText(l)}${l.memo ? ' · ' + l.memo : ''}</div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex:0 0 auto;">
               <div class="log-wt">${volBigText(l)}</div>
-              <button class="btn-del-log" data-del-id="${l.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:8px;padding:5px 8px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
+              <button class="btn-del-log" data-del-id="${l.id}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#DC2626;border-radius:8px;padding:5px 8px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
             </div>
           </div>
         `;
@@ -6318,9 +6356,9 @@ window.WITHPT_CLOUD = {
     const edit = mode === 'edit';
     return arr.map((n, i) => `
       <div style="display:flex;align-items:center;gap:6px;">
-        <span style="font-size:11px;color:#94a3b8;width:44px;flex-shrink:0;">${i + 1}세트</span>
-        <input type="number" min="1" max="200" inputmode="numeric" ${edit ? 'data-wod-edit-val' : 'data-wod-set-val'}="${i}" value="${Number(n) || ''}" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:#e2e8f0;font-family:inherit;font-size:13px;" />
-        <span style="font-size:11px;color:#94a3b8;">회</span>
+        <span style="font-size:11px;color:#6B7280;width:44px;flex-shrink:0;">${i + 1}세트</span>
+        <input type="number" min="1" max="200" inputmode="numeric" ${edit ? 'data-wod-edit-val' : 'data-wod-set-val'}="${i}" value="${Number(n) || ''}" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:#27272A;font-family:inherit;font-size:13px;" />
+        <span style="font-size:11px;color:#6B7280;">회</span>
         <button type="button" class="mini-act-btn danger owner-only" ${edit ? 'data-wod-edit-del' : 'data-wod-set-del'}="${i}" style="flex-shrink:0;visibility:${arr.length > 1 ? 'visible' : 'hidden'};">×</button>
       </div>`).join('');
   }
@@ -6338,14 +6376,14 @@ window.WITHPT_CLOUD = {
     const data = getWodDay(selectedWk);
     subEl.textContent = data.sub || '50분 수업';
     if (!data.items.length) {
-      listEl.innerHTML = `<li style="color:#94a3b8;">이 요일 루틴이 아직 없어요. 관리자 화면 🔥 루틴 탭에서 설정해 주세요!</li>`;
+      listEl.innerHTML = `<li style="color:#6B7280;">이 요일 루틴이 아직 없어요. 관리자 화면 🔥 루틴 탭에서 설정해 주세요!</li>`;
       return;
     }
     listEl.innerHTML = data.items.map(it => {
       const exKey = wodExKeyOf(it);
       const namePart = exKey
         ? `<span class="wod-item-link" data-ex="${exKey}">${it.title}</span>`
-        : `<span style="color:#7dd3fc;">${it.title}</span>`;
+        : `<span style="color:#C2410C;">${it.title}</span>`;
       return `<li>${namePart} — ${escHtml(wodSpecText(it))}</li>`;
     }).join('');
   }
@@ -6378,12 +6416,12 @@ window.WITHPT_CLOUD = {
 
     const listEl = document.getElementById('wod-admin-list');
     if (!data.items.length) {
-      listEl.innerHTML = `<div style="text-align:center;padding:16px;color:#64748b;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">이 요일에 등록된 종목이 없어요. 아래에서 추가해 주세요.</div>`;
+      listEl.innerHTML = `<div style="text-align:center;padding:16px;color:#6B7280;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">이 요일에 등록된 종목이 없어요. 아래에서 추가해 주세요.</div>`;
     } else {
       listEl.innerHTML = data.items.map((it, idx) => {
         if (wodEditIdx === idx) {
-          return `<div class="log-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;border-color:rgba(56,189,248,0.55);">
-            <div class="log-ex">${idx + 1}. ${escHtml(it.title)} <span style="font-size:10.5px;color:#7dd3fc;">수정 중</span></div>
+          return `<div class="log-item" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;border-color:rgba(243,112,33,0.55);">
+            <div class="log-ex">${idx + 1}. ${escHtml(it.title)} <span style="font-size:10.5px;color:#C2410C;">수정 중</span></div>
             <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);">
               <div>세트별 횟수</div>
               <div data-wod-edit-rows style="display:flex;flex-direction:column;gap:6px;">${wodSetRowsHtml(wodEditReps, 'edit')}</div>
@@ -6983,11 +7021,11 @@ window.WITHPT_CLOUD = {
     return (m && m.name) ? m.name : '회원';
   }
   function inbodyDiffHtml(cur, base, unit, goodDown) {
-    if (!base || !cur) return '<span style="color:#64748b;">비교할 이전 기록 없음</span>';
+    if (!base || !cur) return '<span style="color:#6B7280;">비교할 이전 기록 없음</span>';
     const d = Math.round((Number(cur) - Number(base)) * 10) / 10;
-    if (!isFinite(d) || Math.abs(d) < 0.05) return '<span style="color:#94a3b8;">직전 측정과 같음</span>';
+    if (!isFinite(d) || Math.abs(d) < 0.05) return '<span style="color:#6B7280;">직전 측정과 같음</span>';
     const good = goodDown ? d < 0 : d > 0;
-    const color = good ? '#38bdf8' : '#f87171';
+    const color = good ? '#16A34A' : '#DC2626';
     return '<span style="color:' + color + ';">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + unit + ' (직전 대비)</span>';
   }
 
@@ -7011,9 +7049,9 @@ window.WITHPT_CLOUD = {
     const mEl = document.getElementById('ib-stat-muscle');
     const fEl = document.getElementById('ib-stat-fat');
     const unit = '<span style="font-size:12px;font-weight:500;">';
-    if (wEl) wEl.innerHTML = (latest && latest.weight) ? latest.weight + unit + 'kg</span>' : '<span style="color:#64748b;">-</span>';
-    if (mEl) mEl.innerHTML = (latest && latest.muscle) ? latest.muscle + unit + 'kg</span>' : '<span style="color:#64748b;">-</span>';
-    if (fEl) fEl.innerHTML = (latest && latest.fat) ? latest.fat + unit + '%</span>' : '<span style="color:#64748b;">-</span>';
+    if (wEl) wEl.innerHTML = (latest && latest.weight) ? latest.weight + unit + 'kg</span>' : '<span style="color:#6B7280;">-</span>';
+    if (mEl) mEl.innerHTML = (latest && latest.muscle) ? latest.muscle + unit + 'kg</span>' : '<span style="color:#6B7280;">-</span>';
+    if (fEl) fEl.innerHTML = (latest && latest.fat) ? latest.fat + unit + '%</span>' : '<span style="color:#6B7280;">-</span>';
     const dw = document.getElementById('ib-diff-weight');
     const dm = document.getElementById('ib-diff-muscle');
     const df = document.getElementById('ib-diff-fat');
@@ -7053,7 +7091,7 @@ window.WITHPT_CLOUD = {
     if (!recs.length) return '';
     const latest = recs[0];
     const name = escHtml(inbodyName());
-    const head = '<strong style="color:#4ade80;">💬 ' + name + ' 님 인바디 코칭</strong><br>';
+    const head = '<strong style="color:#16A34A;">💬 ' + name + ' 님 인바디 코칭</strong><br>';
     if (recs.length === 1) {
       const parts = [];
       if (latest.weight) parts.push('체중 ' + latest.weight + 'kg');
@@ -7102,7 +7140,7 @@ window.WITHPT_CLOUD = {
 
     const recs = inbodyMine().slice(0, 6).reverse();   // 오래된 → 최신
     if (!recs.length) {
-      c.fillStyle = '#64748b';
+      c.fillStyle = '#6B7280';
       c.font = '12px sans-serif';
       c.textAlign = 'center';
       c.fillText('인바디 기록을 저장하면 변화 그래프가 그려져요', w / 2, h / 2);
@@ -7113,7 +7151,7 @@ window.WITHPT_CLOUD = {
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
 
-    c.strokeStyle = 'rgba(148,163,184,0.14)';
+    c.strokeStyle = 'rgba(24,24,27,0.08)';
     c.lineWidth = 1;
     for (let i = 0; i <= 3; i++) {
       const y = padT + (plotH / 3) * i;
@@ -7149,18 +7187,18 @@ window.WITHPT_CLOUD = {
         if (p.y == null) return;
         c.fillStyle = color;
         c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#e2e8f0';
+        c.fillStyle = '#3F3F46';
         c.font = '10px sans-serif';
         c.textAlign = 'center';
         c.fillText(p.v + unit, p.x, p.y - 9);
       });
     }
-    plotSeries(function (r) { return r.muscle || 0; }, '#22c55e', '');
-    plotSeries(function (r) { return r.fat || 0; }, '#38bdf8', '');
+    plotSeries(function (r) { return r.muscle || 0; }, '#16A34A', '');
+    plotSeries(function (r) { return r.fat || 0; }, '#F37021', '');
 
     recs.forEach(function (r, i) {
       const x = recs.length === 1 ? padL + plotW / 2 : padL + (plotW / (recs.length - 1)) * i;
-      c.fillStyle = '#94a3b8';
+      c.fillStyle = '#6B7280';
       c.font = '10px sans-serif';
       c.textAlign = 'center';
       c.fillText(inbodyDateShort(r.date), x, h - 8);
@@ -7526,7 +7564,7 @@ window.WITHPT_CLOUD = {
       const v = res[def.key];
       if (!el || v == null) return;
       el.value = String(v);
-      el.style.borderColor = '#4ade80';
+      el.style.borderColor = '#16A34A';
       setTimeout(function () { el.style.borderColor = ''; }, 5000);
       filled++;
     });
@@ -7780,7 +7818,7 @@ window.WITHPT_CLOUD = {
     const detail = document.getElementById('diet-goal-detail');
     if (info.hasWeight) {
       const diff = info.diff;
-      valsEl.innerHTML = `현재 ${dietKg(info.weight)}kg → ${info.target ? `<span style="color:#38bdf8;">목표 ${dietKg(info.target)}kg</span> (${diff > 0 ? '+' : (diff < 0 ? '-' : '')}${dietKg(Math.abs(diff))}kg)` : '목표 미입력'}`;
+      valsEl.innerHTML = `현재 ${dietKg(info.weight)}kg → ${info.target ? `<span style="color:#C2410C;">목표 ${dietKg(info.target)}kg</span> (${diff > 0 ? '+' : (diff < 0 ? '-' : '')}${dietKg(Math.abs(diff))}kg)` : '목표 미입력'}`;
       badge.textContent = info.mode + ' 코칭 모드';
       const mealK = Math.round(info.dailyKcal / 3), mealP = dietRound(info.protein / 3, 1);
       detail.innerHTML = `하루 약 <b>${info.dailyKcal.toLocaleString()}kcal</b> · 단백질 <b>${info.protein}g</b> (한 끼 ${mealK}kcal / ${mealP}g)`;
@@ -7801,7 +7839,7 @@ window.WITHPT_CLOUD = {
     if (srcEl) {
       const ib = (typeof inbodyLatest === 'function') ? inbodyLatest() : null;
       if (ib && ib.weight && !p.weightManual) {
-        srcEl.innerHTML = `📊 인바디 최신 기록(${inbodyDateDot(ib.date)}) 체중 <b style="color:#e2e8f0;">${ib.weight}kg</b>을 쓰고 있어요.`;
+        srcEl.innerHTML = `📊 인바디 최신 기록(${inbodyDateDot(ib.date)}) 체중 <b style="color:#27272A;">${ib.weight}kg</b>을 쓰고 있어요.`;
       } else if (ib && ib.weight && p.weightManual) {
         srcEl.innerHTML = `✍️ 직접 입력한 체중(${p.weight}kg)을 쓰고 있어요.<button type="button" id="diet-weight-inbody">인바디 ${ib.weight}kg로 맞추기</button>`;
         const b = document.getElementById('diet-weight-inbody');
@@ -7864,15 +7902,15 @@ window.WITHPT_CLOUD = {
     document.getElementById('diet-history-list').innerHTML = diets.map((d, idx) => `
       <div class="diet-history-item">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:13px;color:#7dd3fc;">${d.date}</strong>
+          <strong style="font-size:13px;color:#C2410C;">${d.date}</strong>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(34,197,94,0.15);color:#4ade80;">${d.grade}</span>
-            <button class="btn-del-diet" data-idx="${idx}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
+            <span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(34,197,94,0.15);color:#16A34A;">${d.grade}</span>
+            <button class="btn-del-diet" data-idx="${idx}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#DC2626;border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
           </div>
         </div>
         <div style="font-size:14px;font-weight:700;margin:4px 0 2px;">${d.menu}</div>
-        <div style="font-size:11px;color:#94a3b8;">열량: ${d.cal} · 단백질: ${d.prot}${d.carbs ? ` · 탄수화물: ${d.carbs}` : ''}${d.fat ? ` · 지방: ${d.fat}` : ''}</div>
-        <div style="font-size:12px;color:#cbd5e1;background:rgba(15,23,42,0.6);padding:8px;border-radius:8px;margin-top:6px;line-height:1.45;">
+        <div style="font-size:11px;color:#6B7280;">열량: ${d.cal} · 단백질: ${d.prot}${d.carbs ? ` · 탄수화물: ${d.carbs}` : ''}${d.fat ? ` · 지방: ${d.fat}` : ''}</div>
+        <div style="font-size:12px;color:#3F3F46;background:rgba(24,24,27,0.05);padding:8px;border-radius:8px;margin-top:6px;line-height:1.45;">
           💬 ${d.advice}
         </div>
       </div>
@@ -7973,9 +8011,9 @@ window.WITHPT_CLOUD = {
           : (unit === 'g' ? `${dietG(it.grams)}g`
             : unit === 'ml' ? `${dietG(it.qty)}ml (${dietG(it.grams)}g)`
             : `${dietG(it.qty)}${unit} (${dietG(it.grams)}g)`);
-        return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:4px 0;border-bottom:1px dashed rgba(148,163,184,0.18);">
-          <span style="color:#e2e8f0;font-weight:700;flex:1 1 58%;min-width:0;">${it.name}${it.note ? ` <span style="font-weight:500;color:#94a3b8;font-size:10px;">(${it.note})</span>` : ''}</span>
-          <span style="flex:0 0 auto;text-align:right;font-size:11px;line-height:1.45;">${qtyTxt}<br><span style="color:#fbbf24;">${Math.round(it.kcal)}kcal</span> · 탄 ${dietRound(it.carb, 1)}g · 단 ${dietRound(it.prot, 1)}g · 지 ${dietRound(it.fat, 1)}g</span>
+        return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:4px 0;border-bottom:1px dashed rgba(24,24,27,0.10);">
+          <span style="color:#27272A;font-weight:700;flex:1 1 58%;min-width:0;">${it.name}${it.note ? ` <span style="font-weight:500;color:#6B7280;font-size:10px;">(${it.note})</span>` : ''}</span>
+          <span style="flex:0 0 auto;text-align:right;font-size:11px;line-height:1.45;">${qtyTxt}<br><span style="color:#B45309;">${Math.round(it.kcal)}kcal</span> · 탄 ${dietRound(it.carb, 1)}g · 단 ${dietRound(it.prot, 1)}g · 지 ${dietRound(it.fat, 1)}g</span>
         </div>`;
       }).join('');
 
@@ -8043,15 +8081,15 @@ window.WITHPT_CLOUD = {
     const list = EXDB.filter(e => videoCat === '전체' || e.cat === videoCat);
     bfGrid.innerHTML = list.map(e => `
       <div class="burnfit-card" data-ex="${e.key}">
-        <div class="burnfit-thumb bf-thumb-wrap" style="background:#fff;">
+        <div class="burnfit-thumb bf-thumb-wrap" style="background:#FFFFFF;">
           <span class="bf-cat-tag">${e.cat}</span>
           <img src="${e.imgDown}" style="width:100%;height:100%;object-fit:contain;" alt="${e.title}" loading="lazy" />
           <span class="bf-tag">3D모션</span>
         </div>
         <div class="bf-info">
           <div class="bf-title">${e.title}</div>
-          <div class="bf-target" style="color:#f87171;">🔴 ${e.primary.split('(')[0]}</div>
-          <div class="bf-meta" style="color:#60a5fa;">🔵 ${e.synergist.split(',')[0]} · ${e.tool}</div>
+          <div class="bf-target" style="color:#DC2626;">🔴 ${e.primary.split('(')[0]}</div>
+          <div class="bf-meta" style="color:#C2410C;">🔵 ${e.synergist.split(',')[0]} · ${e.tool}</div>
         </div>
       </div>
     `).join('');
