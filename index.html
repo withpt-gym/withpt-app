@@ -234,17 +234,69 @@
     text-underline-offset: 3px;
   }
   .wod-item-link:active { color: var(--accent); }
+  .wod-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0;
+  }
+  .wod-ex-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    padding: 5px 0;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #27272A;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .wod-ex-btn:active { background: rgba(243,112,33,0.08); }
+  .wod-ex-name {
+    font-weight: 800;
+    color: #C2410C;
+    text-decoration: underline;
+    text-decoration-color: rgba(243,112,33,0.45);
+    text-underline-offset: 3px;
+  }
+  .wod-ex-spec { font-size: 12.5px; color: #3F3F46; }
+  .wod-motion-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #9A3412;
+    background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(243,112,33,0.35);
+    border-radius: 999px;
+    padding: 4px 9px;
+    cursor: pointer;
+  }
+  .wod-motion-btn:active { background: rgba(243,112,33,0.16); }
 
   .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
     margin-top: 10px;
+  }
+  .form-row > *, .grid-2 > * {
+    min-width: 0;
+    max-width: 100%;
   }
   label.fld {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
     font-size: 11px;
     color: var(--muted);
   }
@@ -257,6 +309,30 @@
     font-size: 14px;
     font-family: inherit;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  /* iOS·안드로이드 날짜/시간 입력: 브라우저 기본 최소 폭 때문에 2열 그리드가
+     카드 테두리를 뚫는 문제를 막는다. (좁은 화면에서는 .date-pair 가 1열로 쌓임) */
+  input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 10px 8px;
+    text-align: left;
+    overflow: hidden;
+  }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; min-width: 0; }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin-left: auto; }
+  .date-pair { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 480px) {
+    .date-pair { grid-template-columns: 1fr; gap: 8px; }
   }
   .log-item {
     display: flex;
@@ -655,7 +731,20 @@
     cursor: pointer; white-space: nowrap;
   }
   #guide-btn:active { border-color: #F37021; }
-  @media (max-width: 359px) { #guide-btn .guide-label { display: none; } }
+  /* 좁은 폭(아이폰 390 / 안드로이드 360)에서도 제목과 버튼이 한 줄에 깔끔히 들어가게 */
+  @media (max-width: 430px) {
+    #guide-btn .guide-label { display: none; }
+    header { gap: 6px; padding-left: 12px; padding-right: 12px; }
+    .brand { gap: 8px; }
+    .logo-badge { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
+    .mode-switch .mode-btn { padding: 5px 7px; font-size: 11px; }
+    .brand-title { font-size: 15px; }
+  }
+  @media (max-width: 380px) {
+    .logo-badge { width: 28px; height: 28px; font-size: 12px; }
+    .mode-switch .mode-btn { padding: 4px 6px; font-size: 10.5px; }
+    #bell-btn { width: 30px !important; height: 30px !important; font-size: 14px; }
+  }
   .guide-sec {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 12px; margin-bottom: 8px; overflow: hidden;
@@ -1454,6 +1543,7 @@
           <div class="guide-sec-body">
             <span class="g-step">· <b>🏋️ 운동일지</b> 탭 위쪽에 오늘 요일의 <b>오늘의 루틴</b>이 자동으로 떠요.</span>
             <span class="g-step">· 종목을 누르고 <b>세트마다 무게와 횟수</b>를 따로 적어 주세요. 푸쉬업은 높이 <b>칸</b>으로, 크런치처럼 맨몸 운동은 <b>맨몸</b>으로 기록해요.</span>
+            <span class="g-step">· <b>오늘의 루틴</b>에서 종목을 톡 누르면 아래 <b>운동 기록</b>의 종목이 그 종목으로 바뀌고 <b>직전 무게·횟수</b>가 자동으로 채워져요. 숫자만 고쳐 <b>저장</b>하면 끝! 3D 동작을 보고 싶으면 옆의 <b>🎬 모션</b>을 누르세요.</span>
             <span class="g-step">· 지난번 기록을 불러오면 <b>이전 무게 그대로</b> 시작할 수 있어요.</span>
             <span class="g-step">· 4세트 이상에서 <b>1·2세트 15회 이상, 3·4세트 10회 이상</b>을 <b>같은 무게로 2회 연속</b> 성공하면 <b>🔥 증량 타이밍</b> 신호가 떠요. 실제로 올릴 무게는 코치와 상의해 주세요.</span>
           </div>
@@ -1721,7 +1811,7 @@
     <div class="card" style="margin-bottom:14px;border-color:rgba(243,112,33,0.35);">
       <div class="sec-title" style="margin-bottom:4px;">📅 기간 지정 시간표 생성</div>
       <div class="sec-note">시작일~종료일을 직접 정하고, 선택한 요일에만 기본 시간표 수업을 만들어요. (기본: 오늘 ~ 30일 뒤)</div>
-      <div class="form-row">
+      <div class="form-row date-pair">
         <label class="fld">
           시작일
           <input type="date" id="gen-start" />
@@ -1742,7 +1832,7 @@
     <div class="card" style="margin-bottom:14px;border-color:rgba(244,63,94,0.35);">
       <div class="sec-title" style="margin-bottom:4px;">🗑️ 요일별·시간별 수업 일괄 삭제</div>
       <div class="sec-note">기간·요일·시간대를 골라 조건에 맞는 수업만 지워요. 요일을 하나도 안 고르면 모든 요일이 대상이에요.</div>
-      <div class="form-row">
+      <div class="form-row date-pair">
         <label class="fld">
           시작일
           <input type="date" id="del-start" />
@@ -1943,7 +2033,7 @@
             <input type="tel" id="mem-phone" placeholder="010-1234-5678" />
           </label>
         </div>
-        <div class="form-row">
+        <div class="form-row date-pair">
           <label class="fld">
             성별
             <select id="mem-gender">
@@ -2206,7 +2296,7 @@
 
       <div class="wod-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <strong style="color:#C2410C;font-size:14px;flex:1 1 auto;min-width:0;line-height:1.35;">🔥 오늘의 그룹피티 루틴 <span style="font-weight:600;font-size:11.5px;color:#9A3412;">(터치: 모션 가이드)</span></strong>
+          <strong style="color:#C2410C;font-size:14px;flex:1 1 auto;min-width:0;line-height:1.35;">🔥 오늘의 그룹피티 루틴 <span style="font-weight:600;font-size:11.5px;color:#9A3412;">(터치 → 기록 채우기)</span></strong>
           <span style="font-size:11px;color:#6B7280;flex:0 0 auto;white-space:nowrap;" id="wod-sub">50분 수업</span>
         </div>
         <ol class="wod-list" id="wod-list"></ol>
@@ -4568,7 +4658,7 @@ window.WITHPT_CLOUD = {
         const todayIso = toIsoDate(addDaysStr(0));
         const weekIso = toIsoDate(addDaysStr(7));
         body.innerHTML = `
-          <div class="form-row">
+          <div class="form-row date-pair">
             <label class="fld">
               홀딩 시작일
               <input type="date" id="ed-hold-start" value="${todayIso}" />
@@ -4619,7 +4709,7 @@ window.WITHPT_CLOUD = {
               <input type="tel" id="ed-phone" value="${escHtml(m.phone)}" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row date-pair">
             <label class="fld">
               성별
               <select id="ed-gender">
@@ -4699,7 +4789,7 @@ window.WITHPT_CLOUD = {
           <div style="font-size:11.5px;color:#6B7280;margin-bottom:8px;">
             ${ibList.length ? '최근 ' + ibList.length + '건 · 최신 ' + inbodyDateDot(ibList[0].date) : '아직 기록이 없어요. 회원 대신 첫 측정을 입력해 주세요.'}
           </div>
-          <div class="form-row">
+          <div class="form-row date-pair">
             <label class="fld">측정일<input type="date" id="adm-ib-date" value="${todayIsoStr()}" /></label>
             <label class="fld">체중 (kg)<input type="number" inputmode="decimal" step="0.1" id="adm-ib-weight" placeholder="예: 72.4" /></label>
           </div>
@@ -6394,7 +6484,7 @@ window.WITHPT_CLOUD = {
     });
   }
 
-  function loadPrevExerciseIntoForm(exName, specificLog = null, silent = false) {
+  function loadPrevExerciseIntoForm(exName, specificLog = null, silent = false, routineReps = null) {
     const sel = document.getElementById('log-ex');
     if (![...sel.options].some(o => o.value === exName)) {
       const meta = exMeta(exName);
@@ -6420,13 +6510,11 @@ window.WITHPT_CLOUD = {
       if (!silent) toast(`'${exName}' 예전 기록(${setsOf(target).length}세트 · ${loadText(target)})을 불러왔어요!`);
     } else {
       const dflt = m === 'kg' ? 20 : 0;
-      renderSetRows([
-        { weight: dflt, reps: 15 },
-        { weight: dflt, reps: 15 },
-        { weight: dflt, reps: 10 },
-        { weight: dflt, reps: 10 }
-      ], m);
-      if (!silent) toast(`'${exName}' 선택됨`);
+      const reps = (Array.isArray(routineReps) && routineReps.length)
+        ? routineReps.map(n => Math.max(1, Number(n) || 10))
+        : [15, 15, 10, 10];
+      renderSetRows(reps.map(function (r) { return { weight: dflt, reps: r }; }), m);
+      if (!silent) toast(`'${exName}' 선택됨 — 오늘 루틴 세트로 채웠어요. 무게·횟수만 고쳐 저장하세요!`);
     }
     updateFormPreview();
   }
@@ -6707,12 +6795,20 @@ window.WITHPT_CLOUD = {
       listEl.innerHTML = `<li style="color:#6B7280;">이 요일 루틴이 아직 없어요. 관리자 화면 🔥 루틴 탭에서 설정해 주세요!</li>`;
       return;
     }
-    listEl.innerHTML = data.items.map(it => {
+    listEl.innerHTML = data.items.map((it, i) => {
       const exKey = wodExKeyOf(it);
-      const namePart = exKey
-        ? `<span class="wod-item-link" data-ex="${exKey}">${it.title}</span>`
-        : `<span style="color:#C2410C;">${it.title}</span>`;
-      return `<li>${namePart} — ${escHtml(wodSpecText(it))}</li>`;
+      const name = it.title;
+      const spec = escHtml(wodSpecText(it));
+      if (!exKey) {
+        return `<li class="wod-item"><span style="color:#C2410C;flex:1;min-width:0;">${name} — ${spec}</span></li>`;
+      }
+      return `<li class="wod-item">
+        <button type="button" class="wod-ex-btn" data-ex="${exKey}" data-idx="${i}" title="기록 칸에 불러오기">
+          <span class="wod-ex-name">${name}</span>
+          <span class="wod-ex-spec">${spec}</span>
+        </button>
+        <button type="button" class="wod-motion-btn" data-motion="${exKey}" title="3D 모션 가이드" aria-label="${name} 3D 모션 가이드">🎬 모션</button>
+      </li>`;
     }).join('');
   }
 
@@ -7535,9 +7631,13 @@ window.WITHPT_CLOUD = {
 
   // ── 결과지/앱 캡처 숫자 인식 (Tesseract.js, 같은 폴더 자산) ──────────
   var IB_OCR_FIELDS = [
-    { key: 'weight', label: '체중', re: /(체\s*중|제\s*중)/, lo: 20, hi: 250, unit: 'kg', inputId: 'ib-weight' },
-    { key: 'muscle', label: '골격근량', re: /(골격\s*근\s*량|골격근|근\s*육량)/, lo: 5, hi: 80, unit: 'kg', inputId: 'ib-muscle' },
-    { key: 'fat', label: '체지방률', re: /(체\s*지\s*방\s*률|체\s*지\s*방\s*율|지\s*방\s*률)/, lo: 3, hi: 70, unit: '%', inputId: 'ib-fat' },
+    { key: 'weight', label: '체중', re: /(체\s*중|제\s*중)/, lo: 20, hi: 250, unit: 'kg', inputId: 'ib-weight',
+      skip: /적정\s*체중|체중\s*조절|표준\s*체중|목표\s*체중|체중\s*변화/ },
+    { key: 'muscle', label: '골격근량', re: /(골격\s*근\s*량|골격근|근\s*육량)/, lo: 5, hi: 80, unit: 'kg', inputId: 'ib-muscle',
+      skip: /골격근\s*[·ㆍ.\-]\s*지방|지방\s*분석/ },
+    { key: 'fat', label: '체지방률', re: /(체\s*지\s*방\s*률|체\s*지\s*방\s*율|지\s*방\s*률)/, lo: 3, hi: 70, unit: '%', inputId: 'ib-fat',
+      anchorRe: /체\s*지\s*방\s*[률를율릎름:：]|지\s*방\s*[률를율]/,
+      skip: /비만\s*분석|부위별\s*체지방|복부\s*지방|체지방량/ },
     { key: 'bmr', label: '기초대사량', re: /(기초\s*대사량|기초\s*대사|대사량)/, lo: 500, hi: 4000, unit: 'kcal', inputId: 'ib-bmr' }
   ];
   var ibWorkerPromise = null;
@@ -7672,9 +7772,16 @@ window.WITHPT_CLOUD = {
     });
     return ibWorkerPromise;
   }
-  async function ibRecognize(dataUrl) {
+  async function ibRecognize(dataUrl, opt) {
     await ibSeedLangCache(false);       // 미니앱이면 캐시에 넣고, 웹이면 그냥 지나간다
     const w = await ibEnsureWorker('ocr');
+    const o = opt || {};
+    // psm 4: 여러 줄 문서 / psm 6: 한 덩어리 / psm 7: 한 줄 — 잘라 낸 영역에 맞춰 바꾼다.
+    await w.setParameters({
+      tessedit_pageseg_mode: String(o.psm || 4),
+      preserve_interword_spaces: '1',
+      tessedit_char_whitelist: o.whitelist || ''
+    });
     return w.recognize(dataUrl);
   }
 
@@ -7686,7 +7793,11 @@ window.WITHPT_CLOUD = {
         try {
           const iw = img.naturalWidth || img.width || 1;
           const ih = img.naturalHeight || img.height || 1;
-          const scale = Math.min(2.2, Math.max(1, 1400 / iw));
+          // 글자가 작은 결과지를 통째로 줄이면 숫자가 깨진다 → 가로 1750px 이상으로 키워서 읽는다.
+          let scale = 1750 / iw;
+          if (scale > 2.6) scale = 2.6;
+          if (iw * scale > 2400) scale = 2400 / iw;
+          if (!(scale > 0.2)) scale = 1;
           const cv = document.createElement('canvas');
           cv.width = Math.round(iw * scale);
           cv.height = Math.round(ih * scale);
@@ -7780,6 +7891,152 @@ window.WITHPT_CLOUD = {
     return IB_OCR_FIELDS.filter(function (d) { return res[d.key] != null; }).length;
   }
 
+  // ── 막대 행 정밀 판독 ────────────────────────────────────────────────
+  //  InBody 결과지는 체중·골격근량·체지방률을 [눈금 숫자 + 막대 + 실제 값] 한 줄로 보여 준다.
+  //  눈금(55 70 85 100 …, 0.0 5.0 10.0 …)과 막대가 글자와 섞여 통째로 읽으면 엉뚱한 값이 잡힌다.
+  //  → 줄 안에서 '가로로 꽉 찬 검은 띠(막대)'를 찾아, 그 오른쪽에 찍힌 값만 떼어 확대해 읽는다.
+  function ibCropDataUrl(cv, x, y, w, h, scale) {
+    try {
+      x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y));
+      w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+      w = Math.max(1, Math.min(w, cv.width - x));
+      h = Math.max(1, Math.min(h, cv.height - y));
+      const sc = scale || 3;
+      const pad = Math.round(16 * sc);
+      const c2 = document.createElement('canvas');
+      c2.width = Math.round(w * sc) + pad * 2;
+      c2.height = Math.round(h * sc) + pad * 2;
+      const ctx = c2.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c2.width, c2.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cv, x, y, w, h, pad, pad, Math.round(w * sc), Math.round(h * sc));
+      return c2.toDataURL('image/png');
+    } catch (e) { return null; }
+  }
+  // 눈금 숫자 나열(등차수열)을 줄에서 지운다. 55 70 85 100 … / 0.0 5.0 10.0 …
+  function ibStripScales(line) {
+    const src = String(line || '');
+    const re = /\d+(?:[.,]\d+)?/g;
+    const ms = [];
+    let m;
+    while ((m = re.exec(src))) ms.push({ s: m.index, e: m.index + m[0].length, v: ibCleanNumber(m[0]) });
+    if (ms.length < 4) return src;
+    const drop = ms.map(function () { return false; });
+    for (let i = 0; i < ms.length - 3; i++) {
+      const step = ms[i + 1].v - ms[i].v;
+      if (!(Math.abs(step) >= 0.4)) continue;
+      const tol = Math.max(0.35, Math.abs(step) * 0.06);
+      let j = i + 1;
+      while (j + 1 < ms.length && Math.abs((ms[j + 1].v - ms[j].v) - step) <= tol) j++;
+      if (j - i + 1 >= 4) for (let k = i; k <= j; k++) drop[k] = true;
+    }
+    if (drop.indexOf(true) < 0) return src;
+    let out = '', last = 0;
+    for (let i = 0; i < ms.length; i++) {
+      if (!drop[i]) continue;
+      out += src.slice(last, ms[i].s);
+      last = ms[i].e;
+    }
+    return out + src.slice(last);
+  }
+  function ibLooseInline(line) { return String(line || '').replace(/[\(\[][^\)\]]*[\)\]]/g, ' '); }
+  // 막대 오른쪽 띠에서 읽은 글자 → 값.  눈금 줄(숫자 3개 이상)은 후보에서 뺀다.
+  function ibPickValueFromStrip(txt, def) {
+    const lines = String(txt || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    let pick = null;
+    for (let i = 0; i < lines.length; i++) {
+      const l = ibStripScales(ibLooseInline(lines[i]));
+      const nums = l.match(/\d+(?:[.,]\d+)?/g) || [];
+      if (!nums.length || nums.length >= 3) continue;      // 눈금 줄(숫자 3개 이상)은 뺀다
+      for (let n = nums.length - 1; n >= 0; n--) {
+        const raw = nums[n];
+        const digits = raw.replace(/[^\d]/g, '');
+        if (digits.length > 4) continue;                   // '7985.0' 같은 잡음
+        const v = ibFixRange(ibCleanNumber(raw), def);
+        if (v != null) { pick = v; break; }
+      }
+    }
+    return pick;
+  }
+  async function ibReadRowValue(cv, box, def) {
+    const __d = { key: def.key, box: box, txt: '', val: null };
+    try { (window.__ibRowDbg = window.__ibRowDbg || []).push(__d); } catch (e) {}
+    try {
+      const W = cv.width, H = cv.height;
+      const lh = Math.max(8, (box.y1 || 0) - (box.y0 || 0));
+      const bx0 = Math.max(0, Math.round(box.x0) - 2);
+      // 결과지 왼쪽 표만 본다 (오른쪽 '연구항목' 칸 글자가 섞이지 않게)
+      const bx1 = Math.min(W, Math.round(Math.min(box.x1 + 0.03 * W, W * 0.62)));
+      if (bx1 - bx0 < 150) return null;
+      __d.bw = bx1 - bx0;
+      const tries = [
+        [Math.round(box.y0 - 0.30 * lh), Math.round(box.y1 + 1.20 * lh)],
+        [Math.round(box.y0 - 0.30 * lh), Math.round(box.y1 + 2.80 * lh)]
+      ];
+      for (let i = 0; i < tries.length; i++) {
+        const y0 = Math.max(0, tries[i][0]);
+        const y1 = Math.min(H, tries[i][1]);
+        if (y1 - y0 < 10) continue;
+        const strip = ibCropDataUrl(cv, bx0, y0, bx1 - bx0, y1 - y0, 3);
+        if (!strip) continue;
+        const out = await ibRecognize(strip, { psm: 6, whitelist: '0123456789.' });
+        const txt = (out && out.data && out.data.text) || '';
+        __d.txt = (__d.txt ? __d.txt + ' || ' : '') + txt;
+        const v = ibPickValueFromStrip(txt, def);
+        if (v != null) { __d.val = v; return v; }
+      }
+      return null;
+    } catch (e) { return null; }
+  }
+  // 라벨이 있는 줄을 찾아, 그 줄의 막대 오른쪽 값을 읽어 채운다. (결과지형 레이아웃)
+  async function ibRefineFromRows(cv, lines, res, onTry) {
+    const keys = ['weight', 'muscle', 'fat'];
+    for (let k = 0; k < keys.length; k++) {
+      const def = IB_OCR_FIELDS.filter(function (d) { return d.key === keys[k]; })[0];
+      if (!def) continue;
+      if (keys[k] === 'weight' && res.weight != null) continue;   // 체중은 표에서 먼저 읽힌 값을 믿는다
+      const anchors = [];
+      for (let i = 0; i < lines.length && anchors.length < 3; i++) {
+        const t = lines[i].text || '';
+        const are = def.anchorRe || def.re;
+        if (!are.test(t)) continue;
+        if (def.skip && def.skip.test(t)) continue;
+        // 눈금 숫자가 여러 개 보이는 줄만 '막대 행' 후보로 본다 (설명문·단위만 있는 줄 배제)
+        if (((ibLooseInline(t).match(/\d+(?:[.,]\d+)?/g) || []).length) < 3) continue;
+        anchors.push(lines[i]);
+      }
+      for (let a = 0; a < anchors.length; a++) {
+        if (onTry) onTry(def.label, a + 1, anchors.length);
+        const v = await ibReadRowValue(cv, anchors[a].bbox || {}, def);
+        try {
+          (window.__ibOcrDebug = window.__ibOcrDebug || {}).refine = (window.__ibOcrDebug.refine || []);
+          window.__ibOcrDebug.refine.push({ k: keys[k], lang: def.label, anchor: (anchors[a].text || '').slice(0, 60), v: v });
+        } catch (e) {}
+        if (v != null) { res[keys[k]] = v; break; }
+      }
+    }
+    return res;
+  }
+
+  // 결과지 하단 '신체변화' 표는 지난 측정값을 왼쪽→오른쪽으로 늘어놓고 마지막에 이번 값을 찍는다.
+  //  (글자가 작아 막대 행을 못 읽었을 때의 마지막 카드)
+  function ibReadHistoryValue(lines, def) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = String(lines[i] || '');
+      if (!(def.anchorRe || def.re).test(line)) continue;
+      if (def.skip && def.skip.test(line)) continue;
+      const nums = ibLooseInline(line).match(/\d+(?:[.,]\d+)?/g) || [];
+      if (nums.length < 3) continue;
+      for (let k = nums.length - 1; k >= Math.max(0, nums.length - 3); k--) {
+        const v = ibFixRange(ibCleanNumber(nums[k]), def);
+        if (v != null) return v;
+      }
+    }
+    return null;
+  }
+
   function ibCleanNumber(tok) {
     let t = String(tok || '').replace(/[^0-9.,]/g, '').replace(/,/g, '');
     if (!t) return null;
@@ -7813,14 +8070,29 @@ window.WITHPT_CLOUD = {
   function ibFindField(lines, def) {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      const m = line.match(def.re);
-      if (!m) continue;
-      const after = ibStripUnits(line.slice((m.index || 0) + m[0].length));
-      let n = ibFirstNumber(after);
-      if (n == null && i + 1 < lines.length && !def.re.test(lines[i + 1])) n = ibFirstNumber(ibStripUnits(lines[i + 1]));
-      if (n == null) continue;
-      const fixed = ibFixRange(n, def);
-      if (fixed != null) return fixed;
+      const labelRe = new RegExp(def.re.source, 'g');
+      let m;
+      while ((m = labelRe.exec(line))) {
+        // '적정체중 95.5' '체중조절 0.0' 처럼 다른 항목 이름에 붙은 라벨은 건너뛴다.
+        const before = line.slice(Math.max(0, m.index - 6), m.index);
+        if (/적정|표준|목표|조절|목표\s*$/.test(before)) continue;
+        // 단위(kg)·범위(64.0~86.6) 표기를 지우고, 눈금 나열도 지운 뒤 숫자를 본다.
+        const after = ibStripScales(ibStripUnits(ibLooseInline(line.slice((m.index || 0) + m[0].length))));
+        const nums = after.match(/\d+(?:[.,]\d+)?/g) || [];
+        if (nums.length >= 6) continue;                      // 신체변화 이력 줄(값이 6개 이상)
+        for (let n = 0; n < nums.length; n++) {
+          const fixed = ibFixRange(ibCleanNumber(nums[n]), def);
+          if (fixed != null) return fixed;
+        }
+      }
+      if (!def.re.test(line)) continue;
+      // 라벨 아래 줄에 값이 찍힌 레이아웃(인바디앱 캡처)
+      if (i + 1 < lines.length && !def.re.test(lines[i + 1]) && !(def.skip && def.skip.test(lines[i + 1]))) {
+        const next = ibStripScales(ibStripUnits(ibLooseInline(lines[i + 1])));
+        const n2 = ibFirstNumber(next);
+        const fixed2 = n2 != null ? ibFixRange(n2, def) : null;
+        if (fixed2 != null) return fixed2;
+      }
     }
     return null;
   }
@@ -7858,6 +8130,22 @@ window.WITHPT_CLOUD = {
     IB_OCR_FIELDS.forEach(function (def) { out[def.key] = ibFindField(lines, def); });
     out.date = ibFindDate(lines);
 
+    // 기초대사량: 라벨을 놓쳤을 때 '2178 kcal' 또는 '2178 ( 1948~2298 )' 모양으로 찾는다.
+    if (out.bmr == null) {
+      const def = IB_OCR_FIELDS[3];
+      let m = text.match(/(\d{3,4}(?:[.,]\d)?)\s*k\s*cal/i);
+      if (m) out.bmr = ibFixRange(ibCleanNumber(m[1]), def);
+      if (out.bmr == null) {
+        const re = /(\d{3,4})[^\n]{0,12}(\d{3,4})\s*[~\-–]\s*(\d{3,4})/g;
+        let r;
+        while ((r = re.exec(text))) {
+          const v = Number(String(r[1]).replace(/[^\d]/g, ''));
+          const lo = Number(r[2]), hi = Number(r[3]);
+          if (v >= 800 && v <= 3500 && lo < hi && v > lo * 0.55 && v < hi * 1.4) { out.bmr = v; break; }
+        }
+      }
+    }
+
     // 라벨을 못 읽은 경우: 단위(kg/%)가 붙은 숫자로 한 번 더 시도
     if (out.weight == null || out.muscle == null) {
       const kgs = [];
@@ -7879,9 +8167,12 @@ window.WITHPT_CLOUD = {
       }
     }
     if (out.fat == null) {
-      const m = text.match(/(\d{1,2}(?:[.,]\d)?)\s*%/);
+      // '205 %' 속 '05 %' 같은 조각을 잡지 않도록 앞 글자가 숫자가 아닌 경우만.
+      const m = text.match(/(?:^|[\s(\[])(\d{1,2}(?:[.,]\d)?)\s*%/);
       if (m) out.fat = ibFixRange(ibCleanNumber(m[1]), IB_OCR_FIELDS[2]);
     }
+    // 골격근량은 체중보다 클 수 없다 — 잘못 짜깁기된 값을 걸러 낸다.
+    if (out.weight != null && out.muscle != null && out.muscle >= out.weight) out.muscle = null;
     return out;
   }
 
@@ -7917,19 +8208,39 @@ window.WITHPT_CLOUD = {
         prevWrap.style.display = 'block';
         prevImg.onload = function () { try { URL.revokeObjectURL(prep.objUrl); } catch (e) {} };
       }
-      ibSetStatus('📷 사진에서 숫자를 찾는 중이에요…', 'on');
-      const out = await ibRecognize(prep.dataUrl);
+      ibSetStatus('📷 결과지에서 숫자를 찾는 중이에요…', 'on');
+      const out = await ibRecognize(prep.dataUrl, { psm: 4 });
       const rawText = (out && out.data && out.data.text) ? out.data.text : '';
+      const lines = ((out && out.data && out.data.lines) || []).map(function (l) {
+        return { text: l.text || '', bbox: l.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 } };
+      });
       let res = ibParseText(rawText);
       let usedText = rawText;
+      // 체중·골격근량·체지방률은 눈금·막대와 섞여 잘못 읽히기 쉬워, 그 행만 확대해서 다시 읽는다.
+      if (prep.canvas && lines.length) {
+        res = await ibRefineFromRows(prep.canvas, lines, res, function (label) {
+          ibSetStatus('🔍 ' + label + ' 칸을 그 줄만 확대해 다시 읽는 중…', 'on');
+        });
+      }
+      // 마지막 보루: 하단 '신체변화' 표의 마지막 값 (= 이번 측정값)
+      if (lines.length) {
+        const plainLines = lines.map(function (l) { return l.text; });
+        ['weight', 'muscle', 'fat'].forEach(function (k) {
+          if (res[k] != null) return;
+          const def = IB_OCR_FIELDS.filter(function (d) { return d.key === k; })[0];
+          if (!def) return;
+          const v = ibReadHistoryValue(plainLines, def);
+          if (v != null) res[k] = v;
+        });
+      }
       if (ibCountFound(res) === 0 && prep.canvas) {
         ibSetStatus('🔍 사진이 흐려서 흑백으로 바꿔 한 번 더 읽어보는 중…', 'on');
         const binUrl = ibBinarizeUrl(prep.canvas, prep.thr, prep.dark);
         if (binUrl) {
-          const out2 = await ibRecognize(binUrl);
+          const out2 = await ibRecognize(binUrl, { psm: 4 });
           const text2 = (out2 && out2.data && out2.data.text) ? out2.data.text : '';
           const res2 = ibParseText(text2);
-          if (ibCountFound(res2) > 0) { res = res2; usedText = text2; }
+          if (ibCountFound(res2) > ibCountFound(res)) { res = res2; usedText = text2; }
         }
       }
       if (textEl) {
@@ -7937,6 +8248,13 @@ window.WITHPT_CLOUD = {
         textEl.style.display = 'block';
       }
       const filled = ibFillFromOcr(res);
+      try {
+        window.__ibOcrDebug = window.__ibOcrDebug || {};
+        window.__ibOcrDebug.rows = window.__ibRowDbg || [];
+        window.__ibOcrDebug.res = res;
+        window.__ibOcrDebug.lines = lines.length;
+        window.__ibOcrDebug.text = String(usedText || '').slice(0, 20000);
+      } catch (e) {}
       const got = IB_OCR_FIELDS.filter(function (d) { return res[d.key] != null; }).map(function (d) { return d.label; });
       const miss = IB_OCR_FIELDS.filter(function (d) { return res[d.key] == null && d.key !== 'bmr'; }).map(function (d) { return d.label; });
       if (filled === 0) {
@@ -8716,8 +9034,30 @@ window.WITHPT_CLOUD = {
   const wodListEl = document.getElementById('wod-list');
   if (wodListEl) {
     wodListEl.addEventListener('click', (e) => {
-      const link = e.target.closest('.wod-item-link');
-      if (link && link.dataset.ex) openBurnFitModal(link.dataset.ex);
+      const motion = e.target.closest('[data-motion]');
+      if (motion) { openBurnFitModal(motion.dataset.motion); return; }
+      const btn = e.target.closest('.wod-ex-btn');
+      if (!btn || !btn.dataset.ex) return;
+      // 종목 선택창의 값은 '한글 종목명'이라 키를 이름으로 바꿔 넘긴다
+      const key = btn.dataset.ex;
+      const meta = (typeof exByKey !== 'undefined' && exByKey[key]) ? exByKey[key] : null;
+      const exName = (meta && meta.title) || key;
+      // 그 요일 루틴의 세트·횟수 (직전 기록이 없을 때 기본값으로 채운다)
+      let repsList = null;
+      try {
+        const data = getWodDay(selectedWk);
+        const it = data.items[Number(btn.dataset.idx)];
+        if (it) repsList = wodEditRepsOf(it);
+      } catch (err) { repsList = null; }
+      const hadPrev = logs.some(l => l.ex === exName);
+      loadPrevExerciseIntoForm(exName, null, true, repsList);
+      toast(hadPrev
+        ? `'${exName}' 직전 무게·횟수를 기록 칸에 불러왔어요!`
+        : `'${exName}' 오늘 루틴 세트로 채웠어요!`);
+      const form = document.getElementById('log-ex');
+      const card = form ? form.closest('.card') : null;
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (form) setTimeout(function () { try { form.focus({ preventScroll: true }); } catch (err) {} }, 350);
     });
   }
 
