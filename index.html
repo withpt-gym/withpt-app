@@ -4312,11 +4312,15 @@ window.WITHPT_CLOUD = {
               ${m.gender ? `<span class="mem-chip">${escHtml(m.gender)}</span>` : ''}
               ${m.birth ? `<span class="mem-chip">🎂 ${escHtml(fmtBirthDate(m.birth))}${ageFromBirth(m.birth) !== null ? ` (만 ${ageFromBirth(m.birth)}세)` : ''}</span>` : ''}
               ${m.address ? `<span class="mem-chip addr">📍 ${escHtml(m.address)}</span>` : ''}
-              ${(function () {
-                const ib = inbodyListOf(String(m.id));
-                return ib.length && ib[0].weight ? `<span class="mem-chip">📊 최근 ${ib[0].weight}kg · ${inbodyDateShort(ib[0].date)}</span>` : '';
-              })()}
             </div>` : ''}
+            ${(function () {
+              const ib = inbodyListOf(String(m.id));
+              if (!ib.length || !ib[0].weight) return '';
+              return `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+                <span class="mem-chip">📊 최근 ${ib[0].weight}kg · ${inbodyDateShort(ib[0].date)}</span>
+                ${ib.length > 1 ? `<span class="mem-chip">기록 ${ib.length}건</span>` : ''}
+              </div>`;
+            })()}
           </div>
           <div style="text-align:right;">
             <div style="font-size:15px;font-weight:800;white-space:nowrap;color:${m.remain <= 5 ? '#fbbf24' : '#38bdf8'};">${m.remain}/${m.total}회</div>
