@@ -2640,7 +2640,7 @@ window.WITHPT_CLOUD = {
   // ── 상단 상태 표시 ────────────────────────────────────────────────
   var badge = document.createElement('div');
   badge.id = 'cloud-status';
-  badge.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom, 12px) + 78px);left:10px;width:6px;height:6px;border-radius:50%;background:#C9C5BE;z-index:2;opacity:.5;box-shadow:0 0 0 2px rgba(255,255,255,.6);transition:background .3s';
+  badge.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom, 12px) + 78px);left:max(10px, calc(50% - 440px));width:6px;height:6px;border-radius:50%;background:#C9C5BE;z-index:2;opacity:.5;box-shadow:0 0 0 2px rgba(255,255,255,.6);transition:background .3s';
   badge.title = '위드PT 연결 확인 중…';
   function mountBadge() { if (document.body && !document.getElementById('cloud-status')) document.body.appendChild(badge); }
   if (document.body) mountBadge(); else document.addEventListener('DOMContentLoaded', mountBadge);
