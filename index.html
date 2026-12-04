@@ -618,6 +618,43 @@
     padding: 14px;
     margin-bottom: 14px;
   }
+  .ib-ocr-box {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px dashed rgba(148, 163, 184, 0.4);
+    border-radius: 12px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .ib-ocr-status { font-size: 11.5px; line-height: 1.5; color: #94a3b8; margin-top: 8px; }
+  .ib-ocr-status.on { color: #7dd3fc; }
+  .ib-ocr-status.warn { color: #fbbf24; }
+  .ib-ocr-status.ok { color: #4ade80; }
+  .ib-photo-btn {
+    width: 100%; padding: 11px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(37,99,235,0.22));
+    border: 1px solid rgba(56,189,248,0.5); color: #7dd3fc; border-radius: 12px;
+  }
+  .ib-photo-prev { margin-top: 10px; position: relative; }
+  .ib-photo-prev img { width: 100%; max-height: 210px; object-fit: contain; border-radius: 10px; background: #0b0f19; border: 1px solid var(--border); }
+  .ib-raw-text {
+    margin-top: 8px; max-height: 120px; overflow: auto; font-size: 10.5px; line-height: 1.5;
+    color: #94a3b8; white-space: pre-wrap; background: rgba(11,15,25,0.6); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px;
+  }
+  .ib-rec {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 11px; margin-bottom: 7px;
+  }
+  .ib-rec-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .ib-rec-date { font-size: 12.5px; font-weight: 800; color: #7dd3fc; }
+  .ib-rec-vals { font-size: 12px; color: #e2e8f0; margin-top: 4px; line-height: 1.55; }
+  .ib-rec-vals b { color: #fff; }
+  .ib-rec-memo { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+  .ib-sync-note { font-size: 10.5px; color: #94a3b8; margin-top: 6px; line-height: 1.5; }
+  .ib-sync-note button {
+    background: none; border: none; color: #7dd3fc; font-family: inherit; font-size: 10.5px;
+    text-decoration: underline; cursor: pointer; padding: 0 0 0 4px;
+  }
   .coach-note {
     background: rgba(34, 197, 94, 0.08);
     border: 1px solid rgba(34, 197, 94, 0.3);
@@ -2037,6 +2074,7 @@
           </label>
           <button type="button" id="diet-profile-save" style="grid-column:1 / -1;padding:9px;font-size:12px;font-weight:700;font-family:inherit;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;border-radius:10px;cursor:pointer;">체중·목표 저장</button>
         </div>
+        <div class="ib-sync-note" id="diet-weight-src"></div>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -2125,42 +2163,106 @@
       <div class="class-grid" id="burnfit-grid"></div>
     </section>
 
-    <!-- 5. 회원 인바디 -->
+    <!-- 5. 회원 인바디 (실측 기록) -->
     <section class="tab-panel" id="tab-inbody">
       <div class="sec-head" style="margin-top:2px;">
         <span class="sec-title">📊 내 인바디 변화</span>
-        <span class="sec-note">최근 측정: 2026.11.28</span>
+        <span class="sec-note" id="inbody-last-note">기록 없음</span>
       </div>
-      <div class="stat-row">
+
+      <div class="stat-row" id="inbody-stats">
         <div class="stat-box">
           <div class="stat-lbl">체중</div>
-          <div class="stat-num">72.4<span style="font-size:12px;font-weight:500;">kg</span></div>
-          <div class="stat-diff down-good">▼ 2.1kg (1달 전比)</div>
+          <div class="stat-num" id="ib-stat-weight">-<span style="font-size:12px;font-weight:500;">kg</span></div>
+          <div class="stat-diff" id="ib-diff-weight">-</div>
         </div>
         <div class="stat-box">
           <div class="stat-lbl">골격근량</div>
-          <div class="stat-num">33.8<span style="font-size:12px;font-weight:500;">kg</span></div>
-          <div class="stat-diff up">▲ +0.9kg 증가</div>
+          <div class="stat-num" id="ib-stat-muscle">-<span style="font-size:12px;font-weight:500;">kg</span></div>
+          <div class="stat-diff" id="ib-diff-muscle">-</div>
         </div>
         <div class="stat-box">
           <div class="stat-lbl">체지방률</div>
-          <div class="stat-num">18.2<span style="font-size:12px;font-weight:500;">%</span></div>
-          <div class="stat-diff down-good">▼ 2.4% 감소</div>
+          <div class="stat-num" id="ib-stat-fat">-<span style="font-size:12px;font-weight:500;">%</span></div>
+          <div class="stat-diff" id="ib-diff-fat">-</div>
         </div>
       </div>
 
-      <div class="chart-wrap">
+      <div class="card" id="inbody-empty" style="display:none;text-align:center;margin-bottom:14px;">
+        <div style="font-size:26px;">📊</div>
+        <div style="font-size:14px;font-weight:800;margin-top:6px;">아직 등록된 인바디 기록이 없어요</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px;">
+          인바디앱 캡처나 결과지 사진을 올리면 숫자를 자동으로 읽어 채워드려요.<br>첫 측정을 기록하면 변화 그래프가 시작됩니다.
+        </div>
+        <button class="btn btn-book" id="inbody-empty-btn" style="width:100%;margin-top:10px;">첫 측정 입력하기</button>
+      </div>
+
+      <div class="chart-wrap" id="inbody-chart-wrap">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span style="font-size:13px;font-weight:700;">최근 4회 골격근량 vs 체지방률 추이</span>
+          <span style="font-size:13px;font-weight:700;">골격근량 vs 체지방률 추이</span>
           <span style="font-size:11px;color:var(--muted);">단위: kg / %</span>
         </div>
         <canvas id="inbody-chart" style="width:100%;height:170px;"></canvas>
+        <div style="display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:11px;color:#94a3b8;">
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:4px;"></span>골격근량</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-right:4px;"></span>체지방률</span>
+        </div>
       </div>
 
-      <div class="coach-note">
-        <strong style="color:#4ade80;">💬 박주용 대표님 맞춤 피드백</strong><br>
-        체중은 줄면서 골격근량이 +0.9kg 올라 아주 이상적인 재구성 흐름이에요! 하체 근력이 좋아졌으니 이번 주부터 스쿼트 무게를 5kg 올려보시고, 운동 직후 단백질 25~30g(두부·계란·닭가슴살) 챙겨주세요.
+      <div class="sec-head">
+        <span class="sec-title">✍️ 인바디 기록하기</span>
+        <span class="sec-note">사진으로 자동 인식</span>
       </div>
+      <div class="card" style="margin-bottom:14px;">
+        <input type="file" id="inbody-photo" accept="image/*" style="display:none" />
+        <button class="ib-photo-btn" id="inbody-photo-btn">📷 결과지 / 인바디앱 캡처 올리기</button>
+        <div class="ib-ocr-status" id="inbody-ocr-status">사진을 올리면 체중·골격근량·체지방률·기초대사량을 읽어 칸에 채워드려요. 저장 전에 꼭 숫자를 확인해 주세요.</div>
+        <div class="ib-photo-prev" id="inbody-photo-prev" style="display:none;"><img id="inbody-photo-img" alt="인바디 사진" /></div>
+        <div class="ib-raw-text" id="inbody-ocr-text" style="display:none;"></div>
+
+        <div class="form-row" style="margin-top:12px;">
+          <label class="fld">
+            측정일
+            <input type="date" id="ib-date" />
+          </label>
+          <label class="fld">
+            체중 (kg)
+            <input type="number" inputmode="decimal" step="0.1" min="20" max="250" id="ib-weight" placeholder="예: 72.4" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="fld">
+            골격근량 (kg)
+            <input type="number" inputmode="decimal" step="0.1" min="5" max="80" id="ib-muscle" placeholder="예: 33.8" />
+          </label>
+          <label class="fld">
+            체지방률 (%)
+            <input type="number" inputmode="decimal" step="0.1" min="3" max="70" id="ib-fat" placeholder="예: 18.2" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="fld">
+            기초대사량 (kcal, 선택)
+            <input type="number" inputmode="numeric" step="1" min="500" max="4000" id="ib-bmr" placeholder="예: 1560" />
+          </label>
+          <label class="fld">
+            메모 (선택)
+            <input type="text" id="ib-memo" maxlength="60" placeholder="예: 공복 측정" />
+          </label>
+        </div>
+        <button class="btn btn-book" id="inbody-save-btn" style="width:100%;margin-top:12px;">💾 인바디 기록 저장</button>
+        <div style="font-size:10.5px;color:#64748b;margin-top:8px;line-height:1.5;">
+          저장하면 이 기기와 클라우드에 함께 남고, AI식단의 ‘현재 체중’도 최신 인바디 체중으로 맞춰집니다.
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">최근 기록</span>
+        <span class="sec-note" id="inbody-count">0건</span>
+      </div>
+      <div id="inbody-list"></div>
+
+      <div class="coach-note" id="inbody-coach" style="display:none;"></div>
     </section>
   </main>
 
@@ -2283,7 +2385,8 @@ window.WITHPT_CLOUD = {
   var KEYS = [
     'withpt_demo_members', 'withpt_demo_products', 'withpt_demo_bookings', 'withpt_demo_policy',
     'withpt_demo_schedule', 'withpt_demo_month_sched', 'withpt_demo_sched_range', 'withpt_demo_notices',
-    'withpt_demo_lockers', 'withpt_demo_locker_count', 'withpt_demo_logs_v2', 'withpt_demo_wod', 'withpt_demo_diets'
+    'withpt_demo_lockers', 'withpt_demo_locker_count', 'withpt_demo_logs_v2', 'withpt_demo_wod', 'withpt_demo_diets',
+    'withpt_demo_inbody'
   ];
   var KEYMAP = {}; KEYS.forEach(function (k) { KEYMAP[k] = 1; });
 
@@ -2331,7 +2434,7 @@ window.WITHPT_CLOUD = {
 
   // 회원 토큰으로는 본인 몫(예약·일지·식단·계약서)만 바꿀 수 있다. 나머지 키는 서버로 보내지 않고 이 기기에만 둔다.
   var MEMBER_WRITABLE = {};
-  ['withpt_demo_members', 'withpt_demo_bookings', 'withpt_demo_logs_v2', 'withpt_demo_diets'].forEach(function (k) { MEMBER_WRITABLE[k] = 1; });
+  ['withpt_demo_members', 'withpt_demo_bookings', 'withpt_demo_logs_v2', 'withpt_demo_diets', 'withpt_demo_inbody'].forEach(function (k) { MEMBER_WRITABLE[k] = 1; });
   function canWrite(k) { return !auth || auth.role !== 'member' || !!MEMBER_WRITABLE[k]; }
 
   // ── API 호출 ─────────────────────────────────────────────────────
@@ -3091,7 +3194,7 @@ window.WITHPT_CLOUD = {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById(btn.dataset.tab).classList.add('active');
-      if (btn.dataset.tab === 'tab-inbody') drawChart();
+      if (btn.dataset.tab === 'tab-inbody') renderInbody();
     });
   });
 
@@ -4085,6 +4188,10 @@ window.WITHPT_CLOUD = {
               ${m.gender ? `<span class="mem-chip">${escHtml(m.gender)}</span>` : ''}
               ${m.birth ? `<span class="mem-chip">🎂 ${escHtml(fmtBirthDate(m.birth))}${ageFromBirth(m.birth) !== null ? ` (만 ${ageFromBirth(m.birth)}세)` : ''}</span>` : ''}
               ${m.address ? `<span class="mem-chip addr">📍 ${escHtml(m.address)}</span>` : ''}
+              ${(function () {
+                const ib = inbodyListOf(String(m.id));
+                return ib.length && ib[0].weight ? `<span class="mem-chip">📊 최근 ${ib[0].weight}kg · ${inbodyDateShort(ib[0].date)}</span>` : '';
+              })()}
             </div>` : ''}
           </div>
           <div style="text-align:right;">
@@ -4095,6 +4202,7 @@ window.WITHPT_CLOUD = {
         ${m.memo ? `<div class="mem-memo">📝 ${escHtml(m.memo)}</div>` : ''}
         <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
           <button class="mini-act-btn owner-only" data-mem-act="info" data-id="${m.id}">📝 정보</button>
+          <button class="mini-act-btn owner-only" data-mem-act="inbody" data-id="${m.id}">📊 인바디</button>
           <button class="mini-act-btn owner-only" data-mem-act="contract" data-id="${m.id}">${contractStatusOf(m) === 'signed' ? '📄 계약서 사본' : (contractStatusOf(m) === 'sent' ? '✏️ 계약서 수정' : '🧾 계약서 작성')}</button>
           <button class="mini-act-btn" data-mem-act="minus" data-id="${m.id}">출석 -1회</button>
           <button class="mini-act-btn owner-only" data-mem-act="plus" data-id="${m.id}">서비스 +1회</button>
@@ -4234,6 +4342,70 @@ window.WITHPT_CLOUD = {
           renderMyProfile();
           toast(`📝 ${m.name} 님 회원 정보가 저장되었어요`);
         });
+      } else if (mode === 'inbody') {
+        const ibList = inbodyListOf(String(m.id));
+        document.getElementById('mem-ed-title').textContent = `📊 ${m.name} 님 인바디 기록`;
+        const rows = ibList.map(function (r) {
+          const bits = [];
+          if (r.weight) bits.push('체중 ' + r.weight + 'kg');
+          if (r.muscle) bits.push('골격근 ' + r.muscle + 'kg');
+          if (r.fat) bits.push('체지방 ' + r.fat + '%');
+          if (r.bmr) bits.push(r.bmr + 'kcal');
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.15);">' +
+            '<div style="font-size:11.5px;color:#cbd5e1;"><b style="color:#7dd3fc;">' + inbodyDateDot(r.date) + '</b> · ' + bits.join(' · ') +
+            (r.memo ? '<div style="color:#94a3b8;font-size:10.5px;">📝 ' + escHtml(r.memo) + '</div>' : '') + '</div>' +
+            '<button class="mini-act-btn danger" data-adm-ib-del="' + escHtml(r.id) + '" style="font-size:10px;padding:2px 7px;">삭제</button>' +
+          '</div>';
+        }).join('');
+        body.innerHTML = `
+          <div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+            ${ibList.length ? '최근 ' + ibList.length + '건 · 최신 ' + inbodyDateDot(ibList[0].date) : '아직 기록이 없어요. 회원 대신 첫 측정을 입력해 주세요.'}
+          </div>
+          <div class="form-row">
+            <label class="fld">측정일<input type="date" id="adm-ib-date" value="${todayIsoStr()}" /></label>
+            <label class="fld">체중 (kg)<input type="number" inputmode="decimal" step="0.1" id="adm-ib-weight" placeholder="예: 72.4" /></label>
+          </div>
+          <div class="form-row">
+            <label class="fld">골격근량 (kg)<input type="number" inputmode="decimal" step="0.1" id="adm-ib-muscle" placeholder="예: 33.8" /></label>
+            <label class="fld">체지방률 (%)<input type="number" inputmode="decimal" step="0.1" id="adm-ib-fat" placeholder="예: 18.2" /></label>
+          </div>
+          <div class="form-row">
+            <label class="fld">기초대사량 (kcal)<input type="number" inputmode="numeric" step="1" id="adm-ib-bmr" placeholder="선택" /></label>
+            <label class="fld">메모<input type="text" id="adm-ib-memo" maxlength="60" placeholder="선택" /></label>
+          </div>
+          <button class="btn btn-book" id="adm-ib-save" style="width:100%;margin-top:10px;">이 회원 인바디 기록 저장</button>
+          ${rows ? '<div style="margin-top:12px;">' + rows + '</div>' : ''}
+        `;
+        document.getElementById('adm-ib-save').addEventListener('click', function () {
+          const date = document.getElementById('adm-ib-date').value;
+          const w = Number(document.getElementById('adm-ib-weight').value);
+          const mu = Number(document.getElementById('adm-ib-muscle').value);
+          const fa = Number(document.getElementById('adm-ib-fat').value);
+          const bm = Number(document.getElementById('adm-ib-bmr').value);
+          if (!date) { toast('측정일을 골라 주세요'); return; }
+          if (!isFinite(w) || w < 20 || w > 250) { toast('체중을 20~250kg 사이로 입력해 주세요'); return; }
+          if (!isFinite(mu) || mu < 5 || mu > 80) { toast('골격근량을 5~80kg 사이로 입력해 주세요'); return; }
+          if (!isFinite(fa) || fa < 3 || fa > 70) { toast('체지방률을 3~70% 사이로 입력해 주세요'); return; }
+          if (document.getElementById('adm-ib-bmr').value && (!isFinite(bm) || bm < 500 || bm > 4000)) { toast('기초대사량은 500~4000kcal 사이로 입력해 주세요'); return; }
+          inbodySaveRecord(String(m.id), {
+            date: date, weight: inbodyRound1(w), muscle: inbodyRound1(mu), fat: inbodyRound1(fa),
+            bmr: document.getElementById('adm-ib-bmr').value ? Math.round(bm) : 0,
+            memo: (document.getElementById('adm-ib-memo').value || '').trim().slice(0, 80)
+          });
+          renderMembers();
+          openMemEditor(m, 'inbody');
+          toast(`📊 ${m.name} 님 인바디 기록을 저장했어요`);
+        });
+        body.querySelectorAll('[data-adm-ib-del]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (!confirm('이 인바디 기록을 삭제할까요?')) return;
+            const rest = inbodyListOf(String(m.id)).filter(function (r) { return String(r.id) !== String(b.dataset.admIbDel); });
+            inbodySetList(String(m.id), rest);
+            renderMembers();
+            openMemEditor(m, 'inbody');
+            toast('인바디 기록을 삭제했어요');
+          });
+        });
       } else {
         document.getElementById('mem-ed-title').textContent = `📅 ${m.name} 님 만료일 직접 변경`;
         body.innerHTML = `
@@ -4286,6 +4458,9 @@ window.WITHPT_CLOUD = {
           return;
         } else if (act === 'info') {
           openMemEditor(m, 'info');
+          return;
+        } else if (act === 'inbody') {
+          openMemEditor(m, 'inbody');
           return;
         } else if (act === 'minus') {
           if (m.remain > 0) m.remain--;
@@ -6603,6 +6778,579 @@ window.WITHPT_CLOUD = {
     return { items: items, unknown: unknown, tot: tot };
   }
 
+
+  // ===================================================================
+  //  📊 인바디 — 회원별 실측 기록(저장·조회·삭제) + 결과지 사진 숫자 인식(OCR)
+  //  저장 형식: { "<memberId>": [ {id,date,weight,muscle,fat,bmr,memo,at} ] }
+  //  · 회원 화면에서는 서버가 본인 것만 배열로 내려주므로 배열도 그대로 읽는다.
+  //  · 관리자 화면에서는 회원별 맵을 그대로 읽고 쓴다.
+  // ===================================================================
+  var INBODY_KEY = 'withpt_demo_inbody';
+
+  function inbodyRound1(v) { return Math.round(Number(v) * 10) / 10; }
+  function inbodyCleanRec(rec) {
+    if (!rec || typeof rec !== 'object') return null;
+    const date = String(rec.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const num = v => { const n = Number(v); return isFinite(n) && n > 0 ? n : 0; };
+    const weight = num(rec.weight), muscle = num(rec.muscle), fat = num(rec.fat);
+    if (!weight && !muscle && !fat) return null;
+    return {
+      id: String(rec.id || ('ib' + date + Math.random().toString(36).slice(2, 6))),
+      date: date,
+      weight: weight ? inbodyRound1(weight) : 0,
+      muscle: muscle ? inbodyRound1(muscle) : 0,
+      fat: fat ? inbodyRound1(fat) : 0,
+      bmr: num(rec.bmr) ? Math.round(num(rec.bmr)) : 0,
+      memo: String(rec.memo || '').slice(0, 80),
+      at: String(rec.at || '')
+    };
+  }
+  function inbodyRawValue() {
+    try { return JSON.parse(localStorage.getItem(INBODY_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function inbodyListOf(memberId) {
+    const v = inbodyRawValue();
+    let arr = [];
+    if (Array.isArray(v)) arr = v;                                   // 회원 화면(본인 것만)
+    else if (v && typeof v === 'object') arr = Array.isArray(v[String(memberId)]) ? v[String(memberId)] : [];
+    return arr.map(inbodyCleanRec).filter(Boolean)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at).localeCompare(String(a.at)));
+  }
+  function inbodySetList(memberId, list) {
+    const v = inbodyRawValue();
+    const clean = list.map(inbodyCleanRec).filter(Boolean)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    let next;
+    if (Array.isArray(v)) next = clean;                              // 회원: 본인 배열 그대로 저장
+    else {
+      const map = (v && typeof v === 'object') ? v : {};
+      map[String(memberId)] = clean;
+      next = map;
+    }
+    try { localStorage.setItem(INBODY_KEY, JSON.stringify(next)); } catch (e) {}
+  }
+  function inbodyMine() {
+    const m = currentMember();
+    return m ? inbodyListOf(String(m.id)) : [];
+  }
+  function inbodyLatest() {
+    const a = inbodyMine();
+    return a.length ? a[0] : null;
+  }
+  function inbodyDateDot(d) { return String(d || '').replaceAll('-', '.'); }
+  function inbodyDateShort(d) { return String(d || '').slice(5).replace('-', '.'); }
+  function inbodyName() {
+    const m = currentMember();
+    return (m && m.name) ? m.name : '회원';
+  }
+  function inbodyDiffHtml(cur, base, unit, goodDown) {
+    if (!base || !cur) return '<span style="color:#64748b;">비교할 이전 기록 없음</span>';
+    const d = Math.round((Number(cur) - Number(base)) * 10) / 10;
+    if (!isFinite(d) || Math.abs(d) < 0.05) return '<span style="color:#94a3b8;">직전 측정과 같음</span>';
+    const good = goodDown ? d < 0 : d > 0;
+    const color = good ? '#38bdf8' : '#f87171';
+    return '<span style="color:' + color + ';">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + unit + ' (직전 대비)</span>';
+  }
+
+  // ── 인바디 탭 그리기 ────────────────────────────────────────────────
+  function renderInbody() {
+    const listEl = document.getElementById('inbody-list');
+    if (!listEl) return;
+    const recs = inbodyMine();
+    const latest = recs[0] || null;
+    const prev = recs[1] || null;
+
+    const noteEl = document.getElementById('inbody-last-note');
+    if (noteEl) noteEl.textContent = latest ? ('최근 측정: ' + inbodyDateDot(latest.date)) : '기록 없음';
+
+    const emptyEl = document.getElementById('inbody-empty');
+    const chartWrap = document.getElementById('inbody-chart-wrap');
+    if (emptyEl) emptyEl.style.display = recs.length ? 'none' : 'block';
+    if (chartWrap) chartWrap.style.display = recs.length ? 'block' : 'none';
+
+    const wEl = document.getElementById('ib-stat-weight');
+    const mEl = document.getElementById('ib-stat-muscle');
+    const fEl = document.getElementById('ib-stat-fat');
+    if (wEl) wEl.innerHTML = (latest && latest.weight ? latest.weight : '-') + '<span style="font-size:12px;font-weight:500;">kg</span>';
+    if (mEl) mEl.innerHTML = (latest && latest.muscle ? latest.muscle : '-') + '<span style="font-size:12px;font-weight:500;">kg</span>';
+    if (fEl) fEl.innerHTML = (latest && latest.fat ? latest.fat : '-') + '<span style="font-size:12px;font-weight:500;">%</span>';
+    const dw = document.getElementById('ib-diff-weight');
+    const dm = document.getElementById('ib-diff-muscle');
+    const df = document.getElementById('ib-diff-fat');
+    if (dw) dw.innerHTML = latest ? inbodyDiffHtml(latest.weight, prev && prev.weight, 'kg', true) : '-';
+    if (dm) dm.innerHTML = latest ? inbodyDiffHtml(latest.muscle, prev && prev.muscle, 'kg', false) : '-';
+    if (df) df.innerHTML = latest ? inbodyDiffHtml(latest.fat, prev && prev.fat, '%', true) : '-';
+
+    const countEl = document.getElementById('inbody-count');
+    if (countEl) countEl.textContent = recs.length + '건';
+
+    listEl.innerHTML = recs.map(function (r) {
+      const bits = [];
+      if (r.weight) bits.push('체중 <b>' + r.weight + 'kg</b>');
+      if (r.muscle) bits.push('골격근 <b>' + r.muscle + 'kg</b>');
+      if (r.fat) bits.push('체지방률 <b>' + r.fat + '%</b>');
+      if (r.bmr) bits.push('기초대사량 <b>' + r.bmr + 'kcal</b>');
+      return '<div class="ib-rec">' +
+        '<div class="ib-rec-top">' +
+          '<span class="ib-rec-date">' + inbodyDateDot(r.date) + '</span>' +
+          '<button class="mini-act-btn danger" data-ib-del="' + escHtml(r.id) + '" style="font-size:10.5px;padding:2px 8px;">삭제</button>' +
+        '</div>' +
+        '<div class="ib-rec-vals">' + bits.join(' · ') + '</div>' +
+        (r.memo ? '<div class="ib-rec-memo">📝 ' + escHtml(r.memo) + '</div>' : '') +
+      '</div>';
+    }).join('');
+
+    const coach = document.getElementById('inbody-coach');
+    if (coach) {
+      const txt = inbodyCoachText(recs);
+      coach.style.display = txt ? 'block' : 'none';
+      coach.innerHTML = txt;
+    }
+    drawChart();
+  }
+
+  function inbodyCoachText(recs) {
+    if (!recs.length) return '';
+    const latest = recs[0];
+    const name = escHtml(inbodyName());
+    const head = '<strong style="color:#4ade80;">💬 ' + name + ' 님 인바디 코칭</strong><br>';
+    if (recs.length === 1) {
+      const parts = [];
+      if (latest.weight) parts.push('체중 ' + latest.weight + 'kg');
+      if (latest.muscle) parts.push('골격근량 ' + latest.muscle + 'kg');
+      if (latest.fat) parts.push('체지방률 ' + latest.fat + '%');
+      return head + inbodyDateDot(latest.date) + ' 기준 ' + parts.join(' · ') + '로 첫 기록이 저장됐어요. 같은 조건(아침 공복·운동 전)에서 2주 뒤 다시 측정하면 변화를 그래프로 비교해 드려요.';
+    }
+    const first = recs[recs.length - 1];
+    const lines = [];
+    if (latest.weight && first.weight) {
+      const d = Math.round((latest.weight - first.weight) * 10) / 10;
+      lines.push('체중 ' + (d === 0 ? '변화 없음' : (d > 0 ? '+' : '') + d + 'kg'));
+    }
+    if (latest.muscle && first.muscle) {
+      const d = Math.round((latest.muscle - first.muscle) * 10) / 10;
+      lines.push('골격근량 ' + (d === 0 ? '변화 없음' : (d > 0 ? '+' : '') + d + 'kg'));
+    }
+    if (latest.fat && first.fat) {
+      const d = Math.round((latest.fat - first.fat) * 10) / 10;
+      lines.push('체지방률 ' + (d === 0 ? '변화 없음' : (d > 0 ? '+' : '') + d + '%'));
+    }
+    let verdict = '';
+    const dw = (latest.weight && first.weight) ? latest.weight - first.weight : 0;
+    const dm = (latest.muscle && first.muscle) ? latest.muscle - first.muscle : 0;
+    const df = (latest.fat && first.fat) ? latest.fat - first.fat : 0;
+    if (dm > 0.1 && df < -0.1) verdict = '체중이 ' + (dw < 0 ? '줄면서 ' : '') + '골격근량은 늘고 체지방률은 내려간, 아주 이상적인 재구성 흐름이에요! 지금 운동 강도와 단백질 섭취를 그대로 유지해 주세요.';
+    else if (df < -0.1) verdict = '체지방률이 내려가고 있어요. 골격근량이 같이 빠지지 않도록 단백질(체중 1kg당 1.5g 안팎)을 챙기고, 하체 위주 근력 운동 비중을 조금 늘려보세요.';
+    else if (dm > 0.1) verdict = '골격근량이 잘 늘고 있어요. 체지방률 변화가 아직 작으니, 식사량을 급하게 줄이기보다 활동량(걷기·유산소 20분)을 조금 더해보세요.';
+    else if (dw > 0.5 || df > 0.5) verdict = '최근 체중·체지방이 함께 늘었어요. 식사 기록을 며칠 남겨보면 원인을 찾기 쉬워요. AI식단 탭에 기록을 남겨보세요.';
+    else verdict = '최근 수치가 거의 그대로예요. 근력 운동 강도를 한 단계 올리거나 식단을 한 번 점검해 보는 시점이에요.';
+    return head + inbodyDateDot(first.date) + ' → ' + inbodyDateDot(latest.date) + ' 변화: ' + lines.join(' · ') + '<br>' + verdict;
+  }
+
+  // ── 그래프(골격근량·체지방률) — 실제 기록으로만 그린다 ───────────────
+  function drawChart() {
+    const cv = document.getElementById('inbody-chart');
+    if (!cv) return;
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(280, rect.width || 320);
+    const h = 170;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = w * dpr; cv.height = h * dpr;
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+
+    const recs = inbodyMine().slice(0, 6).reverse();   // 오래된 → 최신
+    if (!recs.length) {
+      c.fillStyle = '#64748b';
+      c.font = '12px sans-serif';
+      c.textAlign = 'center';
+      c.fillText('인바디 기록을 저장하면 변화 그래프가 그려져요', w / 2, h / 2);
+      return;
+    }
+
+    const padL = 34, padR = 28, padT = 24, padB = 26;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    c.strokeStyle = 'rgba(148,163,184,0.14)';
+    c.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (plotH / 3) * i;
+      c.beginPath(); c.moveTo(padL, y); c.lineTo(w - padR, y); c.stroke();
+    }
+
+    function extent(vals) {
+      const v = vals.filter(x => x > 0);
+      if (!v.length) return null;
+      let lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+      if (hi - lo < 0.8) { const mid = (hi + lo) / 2; lo = mid - 0.5; hi = mid + 0.5; }
+      const pad = (hi - lo) * 0.22;
+      return { lo: lo - pad, hi: hi + pad };
+    }
+    function plotSeries(pick, color, unit) {
+      const vals = recs.map(pick);
+      const ex = extent(vals);
+      if (!ex) return;
+      const n = recs.length;
+      const pts = vals.map(function (v, i) {
+        const x = n === 1 ? padL + plotW / 2 : padL + (plotW / (n - 1)) * i;
+        const y = v > 0 ? padT + plotH - ((v - ex.lo) / (ex.hi - ex.lo)) * plotH : null;
+        return { x: x, y: y, v: v };
+      });
+      c.strokeStyle = color; c.lineWidth = 2.5; c.beginPath();
+      let started = false;
+      pts.forEach(function (p) {
+        if (p.y == null) return;
+        if (!started) { c.moveTo(p.x, p.y); started = true; } else c.lineTo(p.x, p.y);
+      });
+      if (started) c.stroke();
+      pts.forEach(function (p) {
+        if (p.y == null) return;
+        c.fillStyle = color;
+        c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#e2e8f0';
+        c.font = '10px sans-serif';
+        c.textAlign = 'center';
+        c.fillText(p.v + unit, p.x, p.y - 9);
+      });
+    }
+    plotSeries(function (r) { return r.muscle || 0; }, '#22c55e', '');
+    plotSeries(function (r) { return r.fat || 0; }, '#38bdf8', '');
+
+    recs.forEach(function (r, i) {
+      const x = recs.length === 1 ? padL + plotW / 2 : padL + (plotW / (recs.length - 1)) * i;
+      c.fillStyle = '#94a3b8';
+      c.font = '10px sans-serif';
+      c.textAlign = 'center';
+      c.fillText(inbodyDateShort(r.date), x, h - 8);
+    });
+  }
+
+  // ── 결과지/앱 캡처 숫자 인식 (Tesseract.js, 같은 폴더 자산) ──────────
+  var IB_OCR_FIELDS = [
+    { key: 'weight', label: '체중', re: /(체\s*중|제\s*중)/, lo: 20, hi: 250, unit: 'kg', inputId: 'ib-weight' },
+    { key: 'muscle', label: '골격근량', re: /(골격\s*근\s*량|골격근|근\s*육량)/, lo: 5, hi: 80, unit: 'kg', inputId: 'ib-muscle' },
+    { key: 'fat', label: '체지방률', re: /(체\s*지\s*방\s*률|체\s*지\s*방\s*율|지\s*방\s*률)/, lo: 3, hi: 70, unit: '%', inputId: 'ib-fat' },
+    { key: 'bmr', label: '기초대사량', re: /(기초\s*대사량|기초\s*대사|대사량)/, lo: 500, hi: 4000, unit: 'kcal', inputId: 'ib-bmr' }
+  ];
+  var ibWorkerPromise = null;
+  var ibOcrBusy = false;
+
+  function ibSetStatus(msg, cls) {
+    const el = document.getElementById('inbody-ocr-status');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'ib-ocr-status' + (cls ? ' ' + cls : '');
+  }
+  function ibOcrUrl(p) { try { return new URL(p, location.href).href; } catch (e) { return p; } }
+  function ibLoadOcrLib() {
+    if (window.Tesseract) return Promise.resolve(true);
+    return new Promise(function (resolve, reject) {
+      const sc = document.createElement('script');
+      sc.src = ibOcrUrl('ocr/tesseract.min.js');
+      sc.async = true;
+      sc.onload = function () { window.Tesseract ? resolve(true) : reject(new Error('OCR 라이브러리를 열지 못했어요')); };
+      sc.onerror = function () { reject(new Error('OCR 라이브러리를 내려받지 못했어요')); };
+      document.head.appendChild(sc);
+    });
+  }
+  function ibGetWorker() {
+    if (ibWorkerPromise) return ibWorkerPromise;
+    ibSetStatus('⚙️ 인식 준비 중… (처음 한 번만 오래 걸려요)', 'on');
+    ibWorkerPromise = ibLoadOcrLib().then(function () {
+      return window.Tesseract.createWorker('kor+eng', 1, {
+        workerPath: ibOcrUrl('ocr/worker.min.js'),
+        corePath: ibOcrUrl('ocr/tesseract-core-simd.wasm.js'),
+        langPath: ibOcrUrl('ocr'),
+        logger: function (m) {
+          if (!m || !m.status) return;
+          if (m.status === 'recognizing text') ibSetStatus('🔍 숫자를 읽는 중… ' + Math.round((m.progress || 0) * 100) + '%', 'on');
+          else if (/^(loading|initializing|initialized|loading language|load)/.test(m.status)) ibSetStatus('⚙️ 인식 준비 중… (처음 한 번만 오래 걸려요)', 'on');
+        }
+      });
+    }).then(function (wk) {
+      return wk.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' }).then(function () { return wk; });
+    }).catch(function (e) { ibWorkerPromise = null; throw e; });
+    return ibWorkerPromise;
+  }
+  function ibPrepareImage(file) {
+    return new Promise(function (resolve, reject) {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const iw = img.naturalWidth || img.width || 1;
+          const ih = img.naturalHeight || img.height || 1;
+          const scale = Math.min(2.2, Math.max(1, 1400 / iw));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(iw * scale);
+          cv.height = Math.round(ih * scale);
+          const c = cv.getContext('2d');
+          c.fillStyle = '#fff';
+          c.fillRect(0, 0, cv.width, cv.height);
+          try { c.filter = 'grayscale(1) contrast(1.3)'; } catch (e) {}
+          c.drawImage(img, 0, 0, cv.width, cv.height);
+          let dataUrl;
+          try { dataUrl = cv.toDataURL('image/jpeg', 0.92); } catch (e) { dataUrl = cv.toDataURL(); }
+          resolve({ dataUrl: dataUrl, objUrl: objUrl });
+        } catch (e) {
+          URL.revokeObjectURL(objUrl);
+          reject(e);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(objUrl); reject(new Error('사진을 열지 못했어요')); };
+      img.src = objUrl;
+    });
+  }
+
+  function ibCleanNumber(tok) {
+    let t = String(tok || '').replace(/[^0-9.,]/g, '').replace(/,/g, '');
+    if (!t) return null;
+    const n = Number(t);
+    return isFinite(n) ? n : null;
+  }
+  function ibFirstNumber(text) {
+    const m = String(text || '').match(/(\d[\d,]*\.?\d*|\d[\d,]*)/);
+    return m ? ibCleanNumber(m[1]) : null;
+  }
+  function ibFixRange(n, def) {
+    if (n == null) return null;
+    let v = n;
+    for (let k = 0; k < 3 && v > def.hi; k++) v = v / 10;      // 342 → 34.2, 786 → 78.6
+    for (let k = 0; k < 3 && v < def.lo; k++) v = v * 10;      // 164 → 1640 (기초대사량)
+    v = def.key === 'bmr' ? Math.round(v) : Math.round(v * 10) / 10;
+    if (v < def.lo || v > def.hi) return null;
+    return v;
+  }
+  function ibFindField(lines, def) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const m = line.match(def.re);
+      if (!m) continue;
+      const after = line.slice((m.index || 0) + m[0].length);
+      let n = ibFirstNumber(after);
+      if (n == null && i + 1 < lines.length && !def.re.test(lines[i + 1])) n = ibFirstNumber(lines[i + 1]);
+      if (n == null) continue;
+      const fixed = ibFixRange(n, def);
+      if (fixed != null) return fixed;
+    }
+    return null;
+  }
+  function ibFindDate(lines) {
+    const today = new Date();
+    const iso = function (y, mo, d) {
+      if (!(y >= 2000 && y <= 2100) || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(y, mo - 1, d);
+      if (dt.getTime() > today.getTime() + 86400000) return null;
+      return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    };
+    const scan = function (txt) {
+      let m = String(txt || '').match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+      return m ? iso(Number(m[1]), Number(m[2]), Number(m[3])) : null;
+    };
+    for (let i = 0; i < lines.length; i++) {
+      if (!/측정|검사|날짜|일시/.test(lines[i])) continue;
+      const d1 = scan(lines[i]) || (i + 1 < lines.length ? scan(lines[i + 1]) : null);
+      if (d1) return d1;
+    }
+    for (let i = 0; i < lines.length; i++) {
+      const d = scan(lines[i]);
+      if (d) return d;
+    }
+    return null;
+  }
+  function ibParseText(rawText) {
+    const text = String(rawText || '')
+      .replace(/\r/g, '')
+      .replace(/[|｜]/g, ' ')
+      .replace(/[，、]/g, ',')
+      .replace(/[Oo](?=\s*[.,]?\d)/g, '0');
+    const lines = text.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    const out = { weight: null, muscle: null, fat: null, bmr: null, date: null };
+    IB_OCR_FIELDS.forEach(function (def) { out[def.key] = ibFindField(lines, def); });
+    out.date = ibFindDate(lines);
+
+    // 라벨을 못 읽은 경우: 단위(kg/%)가 붙은 숫자로 한 번 더 시도
+    if (out.weight == null || out.muscle == null) {
+      const kgs = [];
+      text.replace(/(\d{2,3}(?:[.,]\d)?)\s*(?:k\s*g|KG|Kg)/g, function (_, n) {
+        const v = ibCleanNumber(n);
+        if (v && v >= 10 && v <= 250) kgs.push(v);
+        return _;
+      });
+      if (kgs.length) {
+        const sorted = kgs.slice().sort(function (a, b) { return b - a; });
+        if (out.weight == null) {
+          const cand = sorted.find(function (v) { return v >= 30 && v <= 200; });
+          if (cand != null) out.weight = ibFixRange(cand, IB_OCR_FIELDS[0]);
+        }
+        if (out.muscle == null) {
+          const cand = sorted.find(function (v) { return v >= 10 && v <= 70 && v !== out.weight; });
+          if (cand != null) out.muscle = ibFixRange(cand, IB_OCR_FIELDS[1]);
+        }
+      }
+    }
+    if (out.fat == null) {
+      const m = text.match(/(\d{1,2}(?:[.,]\d)?)\s*%/);
+      if (m) out.fat = ibFixRange(ibCleanNumber(m[1]), IB_OCR_FIELDS[2]);
+    }
+    return out;
+  }
+
+  function ibFillFromOcr(res) {
+    let filled = 0;
+    IB_OCR_FIELDS.forEach(function (def) {
+      const el = document.getElementById(def.inputId);
+      const v = res[def.key];
+      if (!el || v == null) return;
+      el.value = String(v);
+      el.style.borderColor = '#4ade80';
+      setTimeout(function () { el.style.borderColor = ''; }, 5000);
+      filled++;
+    });
+    const dateEl = document.getElementById('ib-date');
+    if (dateEl && res.date) dateEl.value = res.date;
+    return filled;
+  }
+
+  async function ibHandlePhoto(file) {
+    if (ibOcrBusy) { toast('사진을 읽는 중이에요 · 잠시만 기다려 주세요'); return; }
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { toast('이미지 파일만 올릴 수 있어요'); return; }
+    if (file.size > 15 * 1024 * 1024) { toast('사진이 너무 커요 (15MB 이하로 올려 주세요)'); return; }
+    ibOcrBusy = true;
+    const prevWrap = document.getElementById('inbody-photo-prev');
+    const prevImg = document.getElementById('inbody-photo-img');
+    const textEl = document.getElementById('inbody-ocr-text');
+    try {
+      const prep = await ibPrepareImage(file);
+      if (prevWrap && prevImg) {
+        prevImg.src = prep.objUrl;
+        prevWrap.style.display = 'block';
+        prevImg.onload = function () { try { URL.revokeObjectURL(prep.objUrl); } catch (e) {} };
+      }
+      ibSetStatus('📷 사진에서 숫자를 찾는 중이에요…', 'on');
+      const worker = await ibGetWorker();
+      const out = await worker.recognize(prep.dataUrl);
+      const rawText = (out && out.data && out.data.text) ? out.data.text : '';
+      if (textEl) {
+        textEl.textContent = rawText.trim() ? rawText.trim().slice(0, 1200) : '(글자를 찾지 못했어요)';
+        textEl.style.display = 'block';
+      }
+      const res = ibParseText(rawText);
+      const filled = ibFillFromOcr(res);
+      const got = IB_OCR_FIELDS.filter(function (d) { return res[d.key] != null; }).map(function (d) { return d.label; });
+      const miss = IB_OCR_FIELDS.filter(function (d) { return res[d.key] == null && d.key !== 'bmr'; }).map(function (d) { return d.label; });
+      if (filled === 0) {
+        ibSetStatus('⚠️ 사진에서 숫자를 찾지 못했어요. 밝은 곳에서 결과지를 정면으로 다시 찍거나, 아래 칸에 직접 입력해 주세요.', 'warn');
+      } else {
+        ibSetStatus('✅ ' + got.join('·') + '을(를) 읽어 칸에 채웠어요. 숫자가 맞는지 눈으로 확인하고 [저장]을 눌러 주세요.' +
+          (miss.length ? ' (' + miss.join('·') + '은(는) 못 읽었어요)' : ''), 'ok');
+      }
+    } catch (e) {
+      ibSetStatus('⚠️ 사진 인식에 실패했어요(' + (e && e.message ? e.message : e) + '). 아래 칸에 직접 입력하시면 됩니다.', 'warn');
+    } finally {
+      ibOcrBusy = false;
+    }
+  }
+
+  function ibValidateForm() {
+    const date = (document.getElementById('ib-date').value || '').trim();
+    const weight = Number(document.getElementById('ib-weight').value);
+    const muscle = Number(document.getElementById('ib-muscle').value);
+    const fat = Number(document.getElementById('ib-fat').value);
+    const bmr = Number(document.getElementById('ib-bmr').value);
+    if (!date) { toast('측정일을 골라 주세요'); return null; }
+    if (!isFinite(weight) || weight < 20 || weight > 250) { toast('체중을 20~250kg 사이로 입력해 주세요'); return null; }
+    if (!isFinite(muscle) || muscle < 5 || muscle > 80) { toast('골격근량을 5~80kg 사이로 입력해 주세요'); return null; }
+    if (!isFinite(fat) || fat < 3 || fat > 70) { toast('체지방률을 3~70% 사이로 입력해 주세요'); return null; }
+    if (document.getElementById('ib-bmr').value && (!isFinite(bmr) || bmr < 500 || bmr > 4000)) { toast('기초대사량은 500~4000kcal 사이로 입력해 주세요'); return null; }
+    return {
+      date: date,
+      weight: inbodyRound1(weight),
+      muscle: inbodyRound1(muscle),
+      fat: inbodyRound1(fat),
+      bmr: document.getElementById('ib-bmr').value ? Math.round(bmr) : 0,
+      memo: (document.getElementById('ib-memo').value || '').trim().slice(0, 80)
+    };
+  }
+
+  function ibClearForm() {
+    ['ib-weight', 'ib-muscle', 'ib-fat', 'ib-bmr', 'ib-memo'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const dateEl = document.getElementById('ib-date');
+    if (dateEl) dateEl.value = todayIsoStr();
+    const textEl = document.getElementById('inbody-ocr-text');
+    if (textEl) { textEl.style.display = 'none'; textEl.textContent = ''; }
+    const prevWrap = document.getElementById('inbody-photo-prev');
+    if (prevWrap) prevWrap.style.display = 'none';
+  }
+
+  function inbodySaveRecord(memberId, rec, after) {
+    const list = inbodyListOf(String(memberId)).filter(function (r) { return r.date !== rec.date; });
+    rec.id = rec.id || ('ib' + Date.now());
+    rec.at = new Date().toISOString();
+    list.push(rec);
+    inbodySetList(String(memberId), list);
+  }
+
+  (function bindInbody() {
+    const dateEl = document.getElementById('ib-date');
+    if (dateEl && !dateEl.value) dateEl.value = todayIsoStr();
+
+    const photoInput = document.getElementById('inbody-photo');
+    const photoBtn = document.getElementById('inbody-photo-btn');
+    if (photoBtn && photoInput) {
+      photoBtn.addEventListener('click', function () { photoInput.value = ''; photoInput.click(); });
+      photoInput.addEventListener('change', function () {
+        const f = photoInput.files && photoInput.files[0];
+        if (f) ibHandlePhoto(f);
+      });
+    }
+
+    const emptyBtn = document.getElementById('inbody-empty-btn');
+    if (emptyBtn) emptyBtn.addEventListener('click', function () {
+      const d = document.getElementById('ib-date');
+      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (photoInput) { photoInput.value = ''; photoInput.click(); }
+    });
+
+    const saveBtn = document.getElementById('inbody-save-btn');
+    if (saveBtn) saveBtn.addEventListener('click', function () {
+      const m = currentMember();
+      if (!m) { toast('회원 로그인 후 저장할 수 있어요'); return; }
+      const rec = ibValidateForm();
+      if (!rec) return;
+      const dup = inbodyListOf(String(m.id)).some(function (r) { return r.date === rec.date; });
+      inbodySaveRecord(String(m.id), rec);
+      renderInbody();
+      try { if (typeof renderDietGoal === 'function') renderDietGoal(); } catch (e) {}
+      ibClearForm();
+      ibSetStatus('저장했어요. AI식단의 현재 체중도 최신 인바디 체중으로 맞춰졌어요.', 'ok');
+      toast(dup ? '같은 날짜 기록을 새 수치로 바꿨어요' : '인바디 기록을 저장했어요');
+    });
+
+    const listEl = document.getElementById('inbody-list');
+    if (listEl) listEl.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-ib-del]');
+      if (!b) return;
+      const m = currentMember();
+      if (!m) return;
+      if (!confirm('이 인바디 기록을 삭제할까요?')) return;
+      const rest = inbodyListOf(String(m.id)).filter(function (r) { return String(r.id) !== String(b.dataset.ibDel); });
+      inbodySetList(String(m.id), rest);
+      renderInbody();
+      try { if (typeof renderDietGoal === 'function') renderDietGoal(); } catch (e) {}
+      toast('인바디 기록을 삭제했어요');
+    });
+
+    renderInbody();
+  })();
+
   // ── 회원 체중·목표 저장 (기기별, 회원별) ───────────────────────────
   function dietProfileKey() {
     const m = currentMember();
@@ -6616,7 +7364,7 @@ window.WITHPT_CLOUD = {
     function num(v, dflt) { const n = Number(v); return isFinite(n) && n > 0 ? n : dflt; }
     return {
       weight: num(p.weight, 0), target: num(p.target, 0), height: num(p.height, 0),
-      activity: num(p.activity, 1.375), saved: !!p.weight
+      activity: num(p.activity, 1.375), saved: !!p.weight, weightManual: !!p.weightManual
     };
   }
   function dietSaveProfile(p) {
@@ -6630,10 +7378,12 @@ window.WITHPT_CLOUD = {
     const m = currentMember();
     const male = !(m && m.gender === '여성');
     const age = (m && m.birth && typeof ageFromBirth === 'function') ? (ageFromBirth(m.birth) || 35) : 35;
-    if (!p.weight) {
-      return { hasWeight: false, mode: '기본', weight: 0, target: 0, dailyKcal: 2000, protein: 60, bmr: 0, tdee: 0, diff: 0 };
+    // 인바디 최신 체중 연동: 사용자가 AI식단에서 직접 체중을 고친 적이 없으면 인바디 값을 쓴다.
+    const ib = (typeof inbodyLatest === 'function') ? inbodyLatest() : null;
+    const w = (p.weightManual || !ib || !ib.weight) ? p.weight : ib.weight;
+    if (!w) {
+      return { hasWeight: false, mode: '기본', weight: 0, target: 0, dailyKcal: 2000, protein: 60, bmr: 0, tdee: 0, diff: 0, weightManual: p.weightManual };
     }
-    const w = p.weight;
     const h = p.height || (male ? 172 : 160);
     const bmr = 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161);
     const tdee = bmr * (p.activity || 1.375);
@@ -6644,7 +7394,7 @@ window.WITHPT_CLOUD = {
     return {
       hasWeight: true, mode: mode, weight: w, target: p.target, height: h, activity: p.activity,
       bmr: bmr, tdee: tdee, dailyKcal: Math.round(daily), protein: protein,
-      diff: p.target ? dietRound(p.target - w, 1) : 0
+      diff: p.target ? dietRound(p.target - w, 1) : 0, weightManual: p.weightManual
     };
   }
 
@@ -6672,11 +7422,34 @@ window.WITHPT_CLOUD = {
     }
     const wEl = document.getElementById('diet-weight'), tEl = document.getElementById('diet-target');
     const hEl = document.getElementById('diet-height'), aEl = document.getElementById('diet-activity');
-    if (wEl && document.activeElement !== wEl) wEl.value = p.weight ? p.weight : '';
+    if (wEl && document.activeElement !== wEl) wEl.value = info.weight ? info.weight : '';
     if (tEl && document.activeElement !== tEl) tEl.value = p.target ? p.target : '';
     if (hEl && document.activeElement !== hEl) hEl.value = p.height ? p.height : '';
     if (aEl) aEl.value = String(p.activity || 1.375);
+
+    // 현재 체중의 출처(인바디 연동 / 직접 입력) 안내
+    const srcEl = document.getElementById('diet-weight-src');
+    if (srcEl) {
+      const ib = (typeof inbodyLatest === 'function') ? inbodyLatest() : null;
+      if (ib && ib.weight && !p.weightManual) {
+        srcEl.innerHTML = `📊 인바디 최신 기록(${inbodyDateDot(ib.date)}) 체중 <b style="color:#e2e8f0;">${ib.weight}kg</b>을 쓰고 있어요.`;
+      } else if (ib && ib.weight && p.weightManual) {
+        srcEl.innerHTML = `✍️ 직접 입력한 체중(${p.weight}kg)을 쓰고 있어요.<button type="button" id="diet-weight-inbody">인바디 ${ib.weight}kg로 맞추기</button>`;
+        const b = document.getElementById('diet-weight-inbody');
+        if (b) b.addEventListener('click', function () {
+          const all = dietProfileAll(); const k = dietProfileKey(); const cur = all[k] || {};
+          cur.weightManual = false; all[k] = cur;
+          try { localStorage.setItem(DIET_PROFILE_KEY, JSON.stringify(all)); } catch (e) {}
+          renderDietGoal();
+          toast('인바디 최신 체중으로 맞췄어요');
+        });
+      } else {
+        srcEl.textContent = '인바디 탭에 측정 기록을 저장하면 현재 체중이 자동으로 맞춰져요.';
+      }
+    }
   }
+
+  function dietProfileSaveCompat(p) { dietSaveProfile(p); }
 
   (function bindDietProfile() {
     const btn = document.getElementById('diet-profile-save');
@@ -6689,9 +7462,13 @@ window.WITHPT_CLOUD = {
       if (!isFinite(w) || w < 20 || w > 250) { toast('현재 체중을 20~250kg 사이로 입력해 주세요'); return; }
       if (t && (!isFinite(t) || t < 20 || t > 250)) { toast('목표 체중을 20~250kg 사이로 입력해 주세요'); return; }
       if (h && (!isFinite(h) || h < 120 || h > 220)) { toast('키를 120~220cm 사이로 입력해 주세요'); return; }
-      dietSaveProfile({ weight: dietRound(w, 1), target: t ? dietRound(t, 1) : 0, height: h ? Math.round(h) : 0, activity: a });
+      const ib = (typeof inbodyLatest === 'function') ? inbodyLatest() : null;
+      const manual = !!(ib && ib.weight && Math.abs(dietRound(w, 1) - dietRound(ib.weight, 1)) > 0.049);
+      dietProfileSaveCompat({ weight: dietRound(w, 1), target: t ? dietRound(t, 1) : 0, height: h ? Math.round(h) : 0, activity: a, weightManual: manual });
       renderDietGoal();
-      toast('체중·목표를 저장했어요 · 한 끼 기준을 다시 계산했습니다');
+      toast(manual
+        ? '체중·목표를 저장했어요 · 직접 입력한 체중을 씁니다'
+        : '체중·목표를 저장했어요 · 한 끼 기준을 다시 계산했습니다');
     });
   })();
 
@@ -7220,67 +7997,6 @@ window.WITHPT_CLOUD = {
     }
   });
 
-  // 5. InBody Chart
-  function drawChart() {
-    const cv = document.getElementById('inbody-chart');
-    const rect = cv.getBoundingClientRect();
-    const w = Math.max(280, rect.width || 320);
-    const h = 170;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = w * dpr;
-    cv.height = h * dpr;
-    const c = cv.getContext('2d');
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, w, h);
-
-    const labels = ['9월', '10월', '11초', '11말'];
-    const muscle = [32.1, 32.5, 32.9, 33.8];
-    const fatPct = [21.8, 20.9, 20.6, 18.2];
-
-    const padL = 32, padR = 26, padT = 22, padB = 26;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
-
-    c.strokeStyle = 'rgba(148,163,184,0.14)';
-    c.lineWidth = 1;
-    for (let i = 0; i <= 3; i++) {
-      const y = padT + (plotH / 3) * i;
-      c.beginPath(); c.moveTo(padL, y); c.lineTo(w - padR, y); c.stroke();
-    }
-
-    function plotLine(arr, minV, maxV, color, yOff) {
-      c.strokeStyle = color;
-      c.lineWidth = 2.5;
-      c.beginPath();
-      const pts = arr.map((v, i) => ({
-        x: padL + (plotW / (arr.length - 1)) * i,
-        y: padT + plotH - ((v - minV) / (maxV - minV)) * plotH
-      }));
-      pts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
-      c.stroke();
-
-      pts.forEach((p, i) => {
-        c.fillStyle = color;
-        c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#e2e8f0';
-        c.font = '10px sans-serif';
-        c.textAlign = 'center';
-        c.fillText(arr[i], p.x, p.y + yOff);
-      });
-    }
-
-    plotLine(muscle, 30, 36, '#22c55e', -9);
-    plotLine(fatPct, 16, 24, '#38bdf8', 15);
-
-    labels.forEach((lb, i) => {
-      const x = padL + (plotW / (labels.length - 1)) * i;
-      c.fillStyle = '#94a3b8';
-      c.font = '11px sans-serif';
-      c.textAlign = 'center';
-      c.fillText(lb, x, h - 6);
-    });
-  }
-
   // ===== 클라우드(Supabase) 동기화: 다른 기기 변경을 화면에 반영 =====
   window.__withptApplyRemote = function (keys) {
     const touched = {};
@@ -7319,6 +8035,7 @@ window.WITHPT_CLOUD = {
     if (touched[LOG_KEY]) { logs = ownerList(read(LOG_KEY, null), defaultLogs); renderLogs(); }
     if (touched[WOD_KEY]) { wodStore = read(WOD_KEY, {}); try { migrateLegacyWodSpecs(); } catch (e) {} renderWod(); renderWodAdmin(); }
     if (touched[DIET_KEY]) { diets = ownerList(read(DIET_KEY, null), defaultDiets); renderDietHistory(); }
+    if (touched[INBODY_KEY]) { renderInbody(); try { if (typeof renderDietGoal === 'function') renderDietGoal(); } catch (e) {} }
   };
 
   // 최초 시드 + 동기화 시작 (이 기기에 실제 데이터가 있으면 관리자 로그인 후 1회 업로드)
@@ -7345,7 +8062,8 @@ window.WITHPT_CLOUD = {
         [LOCK_CNT_KEY]: JSON.stringify(lockerTotalCount),
         [LOG_KEY]: JSON.stringify(logs),
         [WOD_KEY]: JSON.stringify(wodStore),
-        [DIET_KEY]: JSON.stringify(diets)
+        [DIET_KEY]: JSON.stringify(diets),
+        [INBODY_KEY]: localStorage.getItem(INBODY_KEY) || null
       }
     });
   }
