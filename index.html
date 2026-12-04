@@ -1264,6 +1264,7 @@
         <strong style="font-size:15px;color:#fff;">🔔 위드PT 알림함</strong>
         <div style="display:flex;gap:8px;align-items:center;">
           <button class="mini-act-btn" id="mark-all-read-btn">모두 읽음</button>
+          <button class="mini-act-btn danger" id="clear-read-notices-btn">읽은 알림 지우기</button>
           <button class="mini-act-btn danger" id="close-notice-modal">닫기</button>
         </div>
       </div>
@@ -2281,6 +2282,7 @@ window.WITHPT_CLOUD = {
   var ready = false;        // 서버에서 이미 읽어왔는가
   var started = false;
   var dirtyKeys = {};
+  var dirtySnapshot = {};   // 서버에서 처음 읽기 전에 이 기기에서 만든 변경(로드가 덮어쓰지 않게 보관)
   var lastState = 'connecting', lastDetail = '';
   var bookingCounts = {};   // 회원: 수업별 예약 인원수
   var pending = {}, pushTimer = null, retryTimer = null;
@@ -2298,7 +2300,13 @@ window.WITHPT_CLOUD = {
   function clearDataKeys() {
     KEYS.forEach(function (k) { delete store[k]; delete meta[k]; delete hasRow[k]; dropLocal(k); });
     bookingCounts = {}; rowCount = 0;
+    dirtyKeys = {}; dirtySnapshot = {}; pending = {};
   }
+
+  // 회원 토큰으로는 본인 몫(예약·일지·식단·계약서)만 바꿀 수 있다. 나머지 키는 서버로 보내지 않고 이 기기에만 둔다.
+  var MEMBER_WRITABLE = {};
+  ['withpt_demo_members', 'withpt_demo_bookings', 'withpt_demo_logs_v2', 'withpt_demo_diets'].forEach(function (k) { MEMBER_WRITABLE[k] = 1; });
+  function canWrite(k) { return !auth || auth.role !== 'member' || !!MEMBER_WRITABLE[k]; }
 
   // ── API 호출 ─────────────────────────────────────────────────────
   function apiFetch(path, opts) {
@@ -2359,6 +2367,11 @@ window.WITHPT_CLOUD = {
     var changed = [];
     (rows || []).forEach(function (r) {
       if (!r || !KEYMAP[r.key]) return;
+      // 서버가 이번 요청에 담지 않은 키를 빈 값으로 보내는 경우(updated_at 없음)는 적용하지 않는다.
+      if (!r.updated_at) return;
+      // 아직 서버에 올리지 못한 이 기기의 변경·방금 저장한 값이 있으면 서버 값으로 덮어쓰지 않는다.
+      if (dirtySnapshot[r.key] !== undefined) return;
+      if (pending[r.key] === 'upsert') return;
       var text = toLocal(r.key, r.value);
       var prev = store[r.key];
       store[r.key] = text; meta[r.key] = r.updated_at; hasRow[r.key] = 1;
@@ -2382,13 +2395,15 @@ window.WITHPT_CLOUD = {
     var text = String(v);
     if (store[k] === text) return;
     store[k] = text;
-    if (started && ready) queuePush(k); else dirtyKeys[k] = 1;
+    if (started && ready) { delete dirtySnapshot[k]; queuePush(k); }
+    else { dirtyKeys[k] = 1; dirtySnapshot[k] = text; }
   };
   proto.removeItem = function (k) {
     origRemove.call(this, k);
     if (this !== ls || !KEYMAP[k]) return;
     delete store[k];
-    if (started && ready) queueDelete(k); else dirtyKeys[k] = 1;
+    if (started && ready) { delete dirtySnapshot[k]; queueDelete(k); }
+    else { dirtyKeys[k] = 1; dirtySnapshot[k] = ''; }
   };
 
   // ── 쓰기 큐 ───────────────────────────────────────────────────────
@@ -2404,11 +2419,12 @@ window.WITHPT_CLOUD = {
     var failed = [];
     var tasks = [];
 
-    var upsertRows = jobs.filter(function (j) { return j.op !== 'delete' && store[j.k] !== undefined; })
+    var upsertRows = jobs.filter(function (j) { return j.op !== 'delete' && store[j.k] !== undefined && canWrite(j.k); })
       .map(function (j) { return { key: j.k, value: parseSafe(store[j.k]), updated_by: deviceId }; });
     if (upsertRows.length) {
       tasks.push(apiPost('/action', { action: 'upsert-rows', rows: upsertRows }).then(function (out) {
         (out && out.rows ? out.rows : []).forEach(function (r) { if (r && r.key) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; } });
+        upsertRows.forEach(function (u) { delete dirtySnapshot[u.key]; });
         if (out && out.rejected && out.rejected.length) setStatus('error', '저장 거부 · ' + out.rejected.join(','));
         else setStatus('ok', '저장 완료 · ' + upsertRows.length + '항목');
       }).catch(function (e) {
@@ -2417,8 +2433,9 @@ window.WITHPT_CLOUD = {
       }));
     }
     jobs.filter(function (j) { return j.op === 'delete'; }).forEach(function (j) {
+      if (!canWrite(j.k)) return;
       tasks.push(apiPost('/action', { action: 'delete-row', key: j.k }).then(function () {
-        delete hasRow[j.k]; delete meta[j.k];
+        delete hasRow[j.k]; delete meta[j.k]; delete dirtySnapshot[j.k];
       }).catch(function (e) { throw e; }));
     });
     if (!tasks.length) return;
@@ -2483,7 +2500,12 @@ window.WITHPT_CLOUD = {
         bookingCounts = {};
       }
       ready = true;
+      // 이 계정이 저장할 수 없는 키의 기기 변경은 버린다(그러지 않으면 서버 값을 계속 가린다)
+      Object.keys(dirtySnapshot || {}).forEach(function (k) { if (!canWrite(k)) delete dirtySnapshot[k]; });
       applyRows(rows, true);
+      // 첫 로드 전에 이 기기에서 고친 값이 있으면 그 값을 살리고(서버 값으로 되돌아가지 않게) 바로 올린다
+      var kept = Object.keys(dirtySnapshot || {}).filter(function (k) { return dirtySnapshot[k]; });
+      kept.forEach(function (k) { store[k] = dirtySnapshot[k]; writeLocal(k, dirtySnapshot[k]); });
       var all = KEYS.slice();
       if (typeof window.__withptApplyRemote === 'function') {
         try { window.__withptApplyRemote(all); } catch (e) {}
@@ -2520,6 +2542,13 @@ window.WITHPT_CLOUD = {
       if (v == null) return;
       store[k] = v;
       writeLocal(k, v);
+      pending[k] = 'upsert';
+    });
+    // 로드 전에 이 기기에서 저장한 값도 서버로 올린다(저장이 조용히 사라지지 않도록)
+    touched.forEach(function (k) {
+      if (!KEYMAP[k] || toUpload[k] || !canWrite(k)) return;
+      var v = store[k];
+      if (v == null || v === '') return;
       pending[k] = 'upsert';
     });
     if (Object.keys(pending).length) flush();
@@ -2590,6 +2619,36 @@ window.WITHPT_CLOUD = {
     }).catch(function (e) { return { ok: false, error: e.message }; });
   }
 
+  // ── 한 항목을 바로 서버에 올리고 결과를 돌려준다(관리자 루틴 저장 확인용) ──
+  function pushKey(k) {
+    if (!auth) return Promise.resolve({ ok: false, error: '로그인이 필요해요' });
+    if (!KEYMAP[k]) return Promise.resolve({ ok: false, error: '알 수 없는 항목' });
+    if (store[k] === undefined) return Promise.resolve({ ok: false, error: '저장할 값이 없어요' });
+    if (!canWrite(k)) return Promise.resolve({ ok: false, error: '이 계정은 저장할 수 없어요' });
+    return apiPost('/action', { action: 'upsert-rows', rows: [{ key: k, value: parseSafe(store[k]), updated_by: deviceId }] })
+      .then(function (out) {
+        if (out && out.rejected && out.rejected.length) return { ok: false, error: '저장 거부: ' + out.rejected.join(',') };
+        (out && out.rows ? out.rows : []).forEach(function (r) { if (r && r.key) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; } });
+        delete dirtySnapshot[k]; delete pending[k];
+        return { ok: true };
+      })
+      .catch(function (e) { return { ok: false, error: (e && e.message) || String(e) }; });
+  }
+
+  // ── 회원 알림 지우기 / 읽음 표시 ──
+  function noticeAction(action, payload) {
+    if (!auth || auth.role !== 'member') return Promise.resolve({ ok: false, error: '회원 로그인 상태에서만 할 수 있어요' });
+    var body = { action: action };
+    if (payload && payload.ids) body.ids = payload.ids;
+    if (payload && payload.all) body.all = true;
+    if (payload && payload.allRead) body.allRead = true;
+    return apiPost('/action', body)
+      .then(function (out) { return { ok: !!(out && out.ok), ids: (out && out.ids) || [], error: out && out.error }; })
+      .catch(function (e) { return { ok: false, ids: [], error: e.message }; });
+  }
+  function dismissNotices(payload) { return noticeAction('dismiss-notice', payload); }
+  function readNotices(payload) { return noticeAction('read-notices', payload); }
+
   window.WithptCloud = {
     enabled: true,
     mode: MODE,
@@ -2605,6 +2664,9 @@ window.WITHPT_CLOUD = {
     loginAdmin: loginAdmin,
     logout: logout,
     changePin: changePin,
+    pushKey: pushKey,
+    dismissNotices: dismissNotices,
+    readNotices: readNotices,
     reload: loadState
   };
 })();
@@ -3151,12 +3213,53 @@ window.WITHPT_CLOUD = {
     renderMemberNotices();
   }
 
+  // 이 화면에서 지운 알림 id(서버 저장 전에도 바로 사라지도록) · 로그인/로그아웃 때 초기화
+  let localDismissed = new Set();
+  let localRead = new Set();
+  function isMemberSession() {
+    const a = window.WithptCloud && window.WithptCloud.auth ? window.WithptCloud.auth() : null;
+    return !!a && a.role === 'member';
+  }
+  // 내 알림 목록: 전체 공지(member 없음·ALL) + 내 이름/ID 앞으로 온 알림 − 내가 지운 알림
+  function myNoticeList() {
+    const m = currentMember();
+    const meName = (m || {}).name || '';
+    const meId = (m || {}).id || '';
+    const dismissed = new Set(localDismissed);
+    ((m && Array.isArray(m.dismissedNoticeIds)) ? m.dismissedNoticeIds : []).forEach(v => dismissed.add(String(v)));
+    const readIds = new Set(localRead);
+    ((m && Array.isArray(m.readNoticeIds)) ? m.readNoticeIds : []).forEach(v => readIds.add(String(v)));
+    return memberNotices
+      .filter(n => n && typeof n === 'object')
+      .filter(n => !n.member || n.member === 'ALL' || n.member === meName || n.member === meId)
+      .filter(n => !dismissed.has(String(n.id)))
+      .map(n => (readIds.has(String(n.id)) ? Object.assign({}, n, { read: true }) : n));
+  }
+  function deleteNotice(id) {
+    const sid = String(id);
+    const C = window.WithptCloud;
+    if (!C || !C.dismissNotices) { toast('서버에 연결되지 않아 지울 수 없어요'); return; }
+    localDismissed.add(sid);
+    renderMemberNotices();
+    C.dismissNotices({ ids: [sid] }).then(res => {
+      if (!res || !res.ok) {
+        localDismissed.delete(sid);
+        renderMemberNotices();
+        toast('알림을 지우지 못했어요' + (res && res.error ? ' · ' + res.error : ''));
+        return;
+      }
+      memberNotices = memberNotices.filter(n => String(n.id) !== sid);
+      renderMemberNotices();
+      toast('알림을 삭제했어요');
+    });
+  }
+
   function renderMemberNotices() {
     const badge = document.getElementById('bell-badge');
     const listEl = document.getElementById('notice-modal-list');
-    const meName = (currentMember() || {}).name || '김회원';
-    const myNotices = memberNotices.filter(n => n.member === meName || n.member === 'ALL');
+    const myNotices = myNoticeList();
     const unread = myNotices.filter(n => !n.read).length;
+    const member = isMemberSession() && !!currentMember();
 
     if (badge) {
       if (unread > 0) {
@@ -3175,11 +3278,17 @@ window.WITHPT_CLOUD = {
           <div style="background:${n.read ? 'var(--surface)' : 'rgba(56,189,248,0.1)'};border:1px solid ${n.read ? 'var(--border)' : 'rgba(56,189,248,0.4)'};border-radius:12px;padding:10px 12px;margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
               <span style="font-size:11px;font-weight:800;color:#7dd3fc;">📅 ${n.time}</span>
-              <span style="font-size:10.5px;font-weight:700;color:${n.read ? '#94a3b8' : '#38bdf8'};flex-shrink:0;">${n.read ? '읽음' : '● 새 알림'}</span>
+              <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <span style="font-size:10.5px;font-weight:700;color:${n.read ? '#94a3b8' : '#38bdf8'};">${n.read ? '읽음' : '● 새 알림'}</span>
+                ${member ? `<button type="button" class="btn-del-notice" data-notice-id="${escHtml(n.id)}" aria-label="알림 삭제" title="알림 삭제" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:6px;padding:0 7px;height:20px;line-height:18px;font-size:12px;font-family:inherit;cursor:pointer;">×</button>` : ''}
+              </span>
             </div>
             <div style="font-size:13px;color:#f1f5f9;line-height:1.45;">${n.msg}</div>
           </div>
         `).join('');
+        listEl.querySelectorAll('.btn-del-notice').forEach(btn => {
+          btn.addEventListener('click', (e) => { e.stopPropagation(); deleteNotice(btn.dataset.noticeId); });
+        });
       }
     }
   }
@@ -3195,13 +3304,43 @@ window.WITHPT_CLOUD = {
     if (e.target.id === 'notice-modal') document.getElementById('notice-modal').style.display = 'none';
   });
   document.getElementById('mark-all-read-btn').addEventListener('click', () => {
-    const meName = (currentMember() || {}).name || '김회원';
+    const list = myNoticeList();
+    if (!list.length) { toast('읽을 알림이 없어요'); return; }
+    list.forEach(n => localRead.add(String(n.id)));
     memberNotices.forEach(n => {
-      if (n.member === meName || n.member === 'ALL') n.read = true;
+      if (localRead.has(String(n.id))) n.read = true;
     });
-    localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices));
     renderMemberNotices();
+    const C = window.WithptCloud;
+    if (C && C.readNotices && isMemberSession()) {
+      C.readNotices({ all: true }).then(res => {
+        if (!res || !res.ok) toast('읽음 표시는 이 기기에만 저장했어요');
+      });
+    } else {
+      // 관리자 화면: 공지 원본에 읽음 표시를 남긴다
+      try { localStorage.setItem(NOTICE_KEY, JSON.stringify(memberNotices)); } catch (e) {}
+    }
     toast('모든 알림을 읽음 처리했어요');
+  });
+  const clearReadBtn = document.getElementById('clear-read-notices-btn');
+  if (clearReadBtn) clearReadBtn.addEventListener('click', () => {
+    const readIds = myNoticeList().filter(n => n.read).map(n => String(n.id));
+    if (!readIds.length) { toast('지울 읽은 알림이 없어요'); return; }
+    const C = window.WithptCloud;
+    if (!C || !C.dismissNotices) { toast('서버에 연결되지 않아 지울 수 없어요'); return; }
+    readIds.forEach(id => localDismissed.add(id));
+    renderMemberNotices();
+    C.dismissNotices({ ids: readIds, allRead: true }).then(res => {
+      if (!res || !res.ok) {
+        readIds.forEach(id => localDismissed.delete(id));
+        renderMemberNotices();
+        toast('알림을 지우지 못했어요' + (res && res.error ? ' · ' + res.error : ''));
+        return;
+      }
+      memberNotices = memberNotices.filter(n => !localDismissed.has(String(n.id)));
+      renderMemberNotices();
+      toast(`읽은 알림 ${readIds.length}건을 지웠어요`);
+    });
   });
 
   let bookedIds = JSON.parse(localStorage.getItem(BOOK_KEY) || '[]');
@@ -4310,6 +4449,8 @@ window.WITHPT_CLOUD = {
         return;
       }
       try { localStorage.setItem(LOGIN_KEY, res.memberId); } catch (e) {}
+      localDismissed = new Set();
+      localRead = new Set();
       errEl.textContent = '';
       nameEl.value = '';
       phoneEl.value = '';
@@ -4376,6 +4517,8 @@ window.WITHPT_CLOUD = {
     const name = m ? m.name : '';
     if (window.WithptCloud && window.WithptCloud.logout) window.WithptCloud.logout();
     try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+    localDismissed = new Set();
+    localRead = new Set();
     applyMemberSession();
     resetLoginForm();
     if (name) toast(`${name} 님 로그아웃되었습니다`);
@@ -5731,7 +5874,17 @@ window.WITHPT_CLOUD = {
     }
     return defaultWodDay();
   }
-  function saveWodDay(day, data) { wodStore[day] = data; saveWodStore(); }
+  function saveWodDay(day, data) {
+    wodStore[day] = data;
+    saveWodStore();
+    // 루틴은 회원 화면과 바로 맞아야 하므로 서버에 바로 올리고, 실패하면 숨기지 않고 알린다
+    const C = window.WithptCloud;
+    if (C && C.pushKey) {
+      C.pushKey(WOD_KEY).then(res => {
+        if (!res || !res.ok) toast('⚠️ 루틴을 서버에 저장하지 못했어요' + (res && res.error ? ' · ' + res.error : ''));
+      });
+    }
+  }
   function wodSpecText(it) {
     const custom = it && it.spec ? String(it.spec).trim() : '';
     const base = custom || `${Number(it.reps) || 0}회 × ${Number(it.sets) || 0}세트`;
@@ -6636,6 +6789,7 @@ window.WITHPT_CLOUD = {
       renderAdminPanel();
       renderContractBanner();
       renderClasses();
+      renderMemberNotices();
     }
     if (touched[LOCK_CNT_KEY]) { lockerTotalCount = Number(localStorage.getItem(LOCK_CNT_KEY) || 24); renderLockers(); }
     if (touched[LOCK_KEY]) { lockers = read(LOCK_KEY, defaultLockers); renderLockers(); }
@@ -6693,6 +6847,8 @@ window.WITHPT_CLOUD = {
   // 세션이 만료되면 로그인 화면으로 돌려보낸다
   window.__withptAuthLost = function () {
     try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+    localDismissed = new Set();
+    localRead = new Set();
     document.body.classList.remove('role-trainer');
     setMode('member');
     adminExitBtn.style.display = 'none';
