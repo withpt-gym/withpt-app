@@ -9443,6 +9443,7 @@ window.WITHPT_CLOUD = {
       } else {
         analysis += ' 체중·목표 체중을 저장하면 회원님 기준 목표 열량·단백질·당류 상한까지 맞춰서 코칭해 드려요.';
       }
+      if (prev.noSugar) analysis += ` (오늘 기록 중 당류 정보가 없던 이전 기록 ${prev.noSugar}건은 0g으로 계산했어요.)`;
 
       const lines = [];
       if (info.hasWeight) {
