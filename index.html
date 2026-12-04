@@ -641,6 +641,39 @@
     color: #94a3b8; white-space: pre-wrap; background: rgba(11,15,25,0.6); border: 1px solid var(--border);
     border-radius: 8px; padding: 8px;
   }
+  #guide-btn {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 3px;
+    height: 34px; padding: 0 9px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    color: #7dd3fc; font-family: inherit; font-size: 11px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  #guide-btn:active { border-color: #38bdf8; }
+  @media (max-width: 359px) { #guide-btn .guide-label { display: none; } }
+  .guide-sec {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 8px; overflow: hidden;
+  }
+  .guide-sec > summary {
+    list-style: none; cursor: pointer; padding: 11px 12px;
+    font-size: 12.8px; font-weight: 800; color: #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .guide-sec > summary::-webkit-details-marker { display: none; }
+  .guide-sec > summary::after { content: '▾'; color: #64748b; font-size: 12px; flex: 0 0 auto; }
+  .guide-sec[open] > summary::after { content: '▴'; }
+  .guide-sec-body {
+    padding: 0 12px 12px; font-size: 12.2px; line-height: 1.78; color: #cbd5e1;
+    border-top: 1px dashed rgba(148,163,184,0.16); padding-top: 9px; margin-top: 2px;
+  }
+  .guide-sec-body b { color: #fff; }
+  .guide-sec-body .g-step { display: block; margin: 2px 0; }
+  .guide-tip {
+    background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 9px; padding: 8px 10px; margin-top: 8px;
+    font-size: 11.4px; color: #bae6fd; line-height: 1.6;
+  }
   .ib-rec {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 9px 11px; margin-bottom: 7px;
@@ -1277,7 +1310,8 @@
         <div class="brand-sub" id="header-sub">향동동 · 체계적 웨이트트레이닝</div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
+    <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
+      <button id="guide-btn" type="button" title="앱 사용법" aria-label="앱 사용법 열기">❓<span class="guide-label"> 사용법</span></button>
       <button id="bell-btn" style="position:relative;background:var(--surface);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;">
         🔔
         <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;">0</span>
@@ -1306,6 +1340,96 @@
         </div>
       </div>
       <div id="notice-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- ❓ 회원용 사용법 모달 -->
+  <div id="guide-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:90;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:480px;background:#111827;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:#111827;padding:2px 0 10px;z-index:2;border-bottom:1px solid rgba(148,163,184,0.16);">
+        <div style="min-width:0;">
+          <strong style="font-size:15.5px;color:#fff;">❓ 위드PT 앱 사용법</strong>
+          <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">궁금한 항목을 눌러 펼쳐 보세요</div>
+        </div>
+        <button id="close-guide-modal" type="button" aria-label="사용법 닫기" style="flex:0 0 auto;background:#1f2937;border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#e2e8f0;font-size:14px;cursor:pointer;font-family:inherit;">✕</button>
+      </div>
+
+      <div id="guide-body" style="margin-top:10px;">
+        <details class="guide-sec" open>
+          <summary>① 로그인 &amp; 홈 화면에 추가</summary>
+          <div class="guide-sec-body">
+            <span class="g-step">· <b>이름 + 휴대폰 번호 + 비밀번호</b>로 입장해요. 비밀번호를 따로 정하지 않았다면 <b>휴대폰 번호 뒤 4자리</b>가 처음 비밀번호예요.</span>
+            <span class="g-step">· 한 번 로그인하면 <b>로그아웃 전까지 계속 유지</b>돼요. 앱을 껐다 켜도 다시 입력하지 않아도 됩니다.</span>
+            <span class="g-step">· 로그인이 안 되면 센터에 등록된 번호와 같은지 확인해 주세요. 등록 문의는 코치에게 말씀해 주세요.</span>
+            <div class="guide-tip">📲 <b>홈 화면에 추가</b><br>아이폰(사파리): 주소를 연 뒤 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b><br>안드로이드(Chrome): 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b></div>
+          </div>
+        </details>
+
+        <details class="guide-sec">
+          <summary>② 수업 예약 &amp; 취소</summary>
+          <div class="guide-sec-body">
+            <span class="g-step">· 아래 <b>📅 수업예약</b> 탭에서 날짜를 고르고, 원하는 시간 카드를 누르면 예약돼요. 예약한 카드를 한 번 더 누르면 취소됩니다.</span>
+            <span class="g-step">· 예약은 <b>수업 시작 <span id="g-res-hours">1</span>시간 전</b>까지, 취소는 <b><span id="g-can-hours">2</span>시간 전</b>까지 가능해요.</span>
+            <span class="g-step">· 한 번에 <b id="g-concurrent">동시 3회</b>, <b id="g-weekly">주 3회</b>까지 예약할 수 있어요.</span>
+            <span class="g-step">· 예약은 <b>오늘부터 <b id="g-advance">7</b>일 앞</b>까지만 열려요.</span>
+            <span class="g-step">· 회색 <b>예약불가</b>는 이미 지난 수업이거나 예약·취소 마감 시간이 지난 수업이에요.</span>
+          </div>
+        </details>
+
+        <details class="guide-sec">
+          <summary>③ 운동일지 &amp; 증량 신호</summary>
+          <div class="guide-sec-body">
+            <span class="g-step">· <b>🏋️ 운동일지</b> 탭 위쪽에 오늘 요일의 <b>오늘의 루틴</b>이 자동으로 떠요.</span>
+            <span class="g-step">· 종목을 누르고 <b>세트마다 무게와 횟수</b>를 따로 적어 주세요. 푸쉬업은 높이 <b>칸</b>으로, 크런치처럼 맨몸 운동은 <b>맨몸</b>으로 기록해요.</span>
+            <span class="g-step">· 지난번 기록을 불러오면 <b>이전 무게 그대로</b> 시작할 수 있어요.</span>
+            <span class="g-step">· 4세트 이상에서 <b>1·2세트 15회 이상, 3·4세트 10회 이상</b>을 <b>같은 무게로 2회 연속</b> 성공하면 <b>🔥 증량 타이밍</b> 신호가 떠요. 실제로 올릴 무게는 코치와 상의해 주세요.</span>
+          </div>
+        </details>
+
+        <details class="guide-sec">
+          <summary>④ AI식단 (칼로리·탄단지 자동 계산)</summary>
+          <div class="guide-sec-body">
+            <span class="g-step">· <b>🥗 AI식단</b> 탭에 먹은 음식을 적으면 칼로리·탄수화물·단백질·지방을 자동으로 계산해요.</span>
+            <span class="g-step">· <b>음식 이름 + 양</b>을 같이 적어 주세요. 예: <b>참치200그램 밥100그램</b>, <b>계란 2개</b>, <b>닭가슴살 150g</b></span>
+            <span class="g-step">· 현재 체중과 목표 체중을 넣으면 <b>하루 칼로리·단백질 기준</b>과 코칭이 맞춰져요.</span>
+            <span class="g-step">· 인바디 탭에 측정을 저장하면 <b>현재 체중이 최신 인바디 체중으로 자동 반영</b>돼요. 직접 적은 체중을 쓰고 싶으면 AI식단에서 체중을 고쳐 저장하면 됩니다.</span>
+            <span class="g-step">· 칼로리는 식약처·농촌진흥청 <b>국가표준식품성분표</b> 값을 기준으로 계산해요. 조리법·브랜드에 따라 실제 값은 달라질 수 있어요.</span>
+          </div>
+        </details>
+
+        <details class="guide-sec">
+          <summary>⑤ 운동영상 (3D 모션)</summary>
+          <div class="guide-sec-body">
+            <span class="g-step">· <b>🎬 운동영상</b> 탭에서 <b>부위(가슴·등·어깨·하체·팔·코어·전신)</b>를 눌러 29종목을 골라 볼 수 있어요.</span>
+            <span class="g-step">· 종목 카드를 누르면 <b>3D 해부도</b>가 움직여요. <b>주동근은 빨강</b>, <b>협력근은 파랑</b>으로 표시됩니다.</span>
+            <span class="g-step">· 자세 순서와 대표님 팁을 함께 확인하고, 그대로 운동일지에 기록해 보세요.</span>
+          </div>
+        </details>
+
+        <details class="guide-sec">
+          <summary>⑥ 인바디 (사진으로 자동 입력)</summary>
+          <div class="guide-sec-body">
+            <span class="g-step">· <b>📊 인바디</b> 탭에서 <b>📷 결과지/인바디앱 캡처 올리기</b>를 누르고 사진을 고르면 <b>체중·골격근량·체지방률·기초대사량</b> 숫자를 읽어 칸에 채워드려요.</span>
+            <span class="g-step">· 읽은 숫자는 <b>자동으로 저장되지 않아요.</b> 칸에 채워진 값을 눈으로 확인하고, 틀린 값은 직접 고친 뒤 <b>저장</b>을 눌러 주세요.</span>
+            <span class="g-step">· 사진이 흐리거나 일부를 못 읽으면 <b>직접 입력</b>하면 됩니다. (측정일·체중·골격근량·체지방률은 꼭 필요해요)</span>
+            <span class="g-step">· 저장하면 <b>변화 그래프·직전 대비 변화량·최근 기록</b>에 바로 반영되고, <b>AI식단의 현재 체중</b>도 함께 맞춰져요.</span>
+            <span class="g-step">· 같은 날짜로 다시 저장하면 그날 기록이 새 수치로 바뀌고, 삭제는 <b>삭제 버튼을 두 번</b> 눌러 확인해요.</span>
+          </div>
+        </details>
+
+        <details class="guide-sec">
+          <summary>⑦ 알림함 · 전자계약서 · 비밀번호 변경</summary>
+          <div class="guide-sec-body">
+            <span class="g-step">· <b>🔔 알림함</b>: 공지·계약서 도착 알림이 쌓여요. 항목의 <b>×</b>로 지우거나 <b>읽은 알림 지우기</b>로 한 번에 정리할 수 있어요.</span>
+            <span class="g-step">· <b>전자계약서</b>: 계약서가 도착하면 수업예약 탭 위에 <b>서명 배너</b>가 떠요. 내용을 확인하고 <b>손가락으로 서명 → 저장</b>하면 <b>메일 보내기·공유·서명본 이미지 저장</b>으로 사본을 받을 수 있어요.</span>
+            <span class="g-step">· <b>비밀번호 변경</b>: <b>수업예약</b> 탭 맨 위 <b>내 정보 카드</b>의 <b>🔑 비밀번호 변경</b>에서 숫자 4~8자리로 바꿀 수 있어요.</span>
+          </div>
+        </details>
+
+        <div class="guide-tip" style="margin-top:10px;">🙋 앱에서 안 되는 것이 있으면 이 화면을 캡처해서 코치에게 보내 주세요. 바로 확인해 드릴게요.</div>
+      </div>
+
+      <button id="guide-close-bottom" type="button" class="btn btn-book" style="width:100%;margin-top:12px;">확인했어요</button>
     </div>
   </div>
 
@@ -7369,6 +7493,35 @@ window.WITHPT_CLOUD = {
     });
 
     renderInbody();
+  })();
+
+  // ── ❓ 회원용 사용법 모달 ────────────────────────────────────────────
+  (function bindGuide() {
+    const modal = document.getElementById('guide-modal');
+    const openBtn = document.getElementById('guide-btn');
+    if (!modal || !openBtn) return;
+    function fillPolicy() {
+      try {
+        const p = policy || {};
+        const set = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('g-res-hours', (p.resHours != null ? p.resHours : 1));
+        set('g-can-hours', (p.canHours != null ? p.canHours : 2));
+        set('g-advance', (p.advanceDays != null ? p.advanceDays : 7));
+        set('g-concurrent', (p.maxConcurrent > 0) ? ('동시 ' + p.maxConcurrent + '회') : '동시 무제한');
+        set('g-weekly', (p.maxWeekly > 0) ? ('주 ' + p.maxWeekly + '회') : '주 무제한');
+      } catch (e) {}
+    }
+    function openGuide() { fillPolicy(); modal.style.display = 'flex'; }
+    function closeGuide() { modal.style.display = 'none'; }
+    openBtn.addEventListener('click', openGuide);
+    const closeTop = document.getElementById('close-guide-modal');
+    const closeBottom = document.getElementById('guide-close-bottom');
+    if (closeTop) closeTop.addEventListener('click', closeGuide);
+    if (closeBottom) closeBottom.addEventListener('click', closeGuide);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeGuide(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.style.display === 'flex') closeGuide();
+    });
   })();
 
   // ── 회원 체중·목표 저장 (기기별, 회원별) ───────────────────────────
