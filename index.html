@@ -1314,7 +1314,7 @@
     box-shadow: var(--shadow);
   }
   input, select, textarea { color: var(--text); }
-  input::placeholder, textarea::placeholder { color: #9CA3AF; }
+  input::placeholder, textarea::placeholder { color: #7A756C; opacity: 1; }
   select option { background: #FFFFFF; color: var(--text); }
   .date-btn, .wk-btn, .admin-subtab-btn, .cat-chip, .mode-switch { background: #FFFFFF; }
   .date-btn.active, .wk-btn.active {
@@ -2165,9 +2165,9 @@
       </div>
 
       <div class="wod-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="color:#C2410C;font-size:14px;">🔥 오늘의 그룹피티 루틴 (터치: 모션 가이드)</strong>
-          <span style="font-size:11px;color:#6B7280;" id="wod-sub">50분 수업</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="color:#C2410C;font-size:14px;flex:1 1 auto;min-width:0;line-height:1.35;">🔥 오늘의 그룹피티 루틴 <span style="font-weight:600;font-size:11.5px;color:#9A3412;">(터치: 모션 가이드)</span></strong>
+          <span style="font-size:11px;color:#6B7280;flex:0 0 auto;white-space:nowrap;" id="wod-sub">50분 수업</span>
         </div>
         <ol class="wod-list" id="wod-list"></ol>
       </div>
@@ -2640,7 +2640,7 @@ window.WITHPT_CLOUD = {
   // ── 상단 상태 표시 ────────────────────────────────────────────────
   var badge = document.createElement('div');
   badge.id = 'cloud-status';
-  badge.style.cssText = 'position:fixed;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#64748b;z-index:9999;opacity:.75;box-shadow:0 0 0 2px rgba(24,24,27,.10);transition:background .3s';
+  badge.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom, 12px) + 78px);left:10px;width:6px;height:6px;border-radius:50%;background:#C9C5BE;z-index:9999;opacity:.55;box-shadow:0 0 0 2px rgba(255,255,255,.6);transition:background .3s';
   badge.title = '위드PT 연결 확인 중…';
   function mountBadge() { if (document.body && !document.getElementById('cloud-status')) document.body.appendChild(badge); }
   if (document.body) mountBadge(); else document.addEventListener('DOMContentLoaded', mountBadge);
