@@ -2008,13 +2008,35 @@
 
     <!-- 3. AI 식단일지 -->
     <section class="tab-panel" id="tab-diet">
-      <div class="diet-goal-card">
-        <div>
-          <div class="goal-title">🎯 김회원 님 목표 체중 플랜</div>
-          <div class="goal-vals">현재 72.4kg → <span style="color:#38bdf8;">목표 68.0kg</span> (-4.4kg)</div>
-          <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">목표: 근손실 없는 체지방 감량 · 일 단백질 110g 목표</div>
+      <div class="diet-goal-card" id="diet-goal-card" style="display:block;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="min-width:0;">
+            <div class="goal-title" id="diet-goal-title">🎯 회원 님 목표 체중 플랜</div>
+            <div class="goal-vals" id="diet-goal-vals">체중을 입력하면 맞춤 기준이 계산돼요</div>
+            <div id="diet-goal-detail" style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.5;"></div>
+          </div>
+          <span class="goal-badge" id="diet-goal-mode" style="flex-shrink:0;">체중 입력 필요</span>
         </div>
-        <span class="goal-badge">감량 코칭 모드</span>
+        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="fld">현재 체중 (kg)
+            <input type="number" inputmode="decimal" step="0.1" min="20" max="250" id="diet-weight" placeholder="예: 72.4" />
+          </label>
+          <label class="fld">목표 체중 (kg)
+            <input type="number" inputmode="decimal" step="0.1" min="20" max="250" id="diet-target" placeholder="예: 68" />
+          </label>
+          <label class="fld">키 (cm)
+            <input type="number" inputmode="numeric" step="1" min="120" max="220" id="diet-height" placeholder="예: 172" />
+          </label>
+          <label class="fld">활동량
+            <select id="diet-activity">
+              <option value="1.2">거의 안 움직임</option>
+              <option value="1.375">가벼운 운동 (주 1~3회)</option>
+              <option value="1.55">보통 (주 3~5회)</option>
+              <option value="1.725">많음 (주 6회 이상)</option>
+            </select>
+          </label>
+          <button type="button" id="diet-profile-save" style="grid-column:1 / -1;padding:9px;font-size:12px;font-weight:700;font-family:inherit;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;border-radius:10px;cursor:pointer;">체중·목표 저장</button>
+        </div>
       </div>
 
       <div class="card" style="margin-bottom:14px;">
@@ -2023,10 +2045,10 @@
 
         <div style="margin:10px 0 6px;">
           <span style="font-size:11px;color:#94a3b8;margin-right:6px;">빠른 예시:</span>
-          <span class="quick-chip" data-fill="제육볶음 백반 공기밥 1공기, 된장찌개">제육백반</span>
-          <span class="quick-chip" data-fill="닭가슴살 볶음밥 1팩, 삶은 계란 2개, 방울토마토">식단 클린식</span>
-          <span class="quick-chip" data-fill="신라면 1봉지, 밥 말아먹음, 콜라 1캔">라면+밥</span>
-          <span class="quick-chip" data-fill="서브웨이 로티세리 치킨 샌드위치 15cm (소스 위트)">서브웨이</span>
+          <span class="quick-chip" data-fill="참치 200g, 밥 100g">참치+밥</span>
+          <span class="quick-chip" data-fill="닭가슴살 150g, 고구마 1개, 계란 2알">클린식</span>
+          <span class="quick-chip" data-fill="제육볶음 1인분, 밥 1공기, 된장찌개 1그릇">제육백반</span>
+          <span class="quick-chip" data-fill="신라면 1봉지, 콜라 1캔">라면+콜라</span>
         </div>
 
         <div class="form-row">
@@ -2047,7 +2069,7 @@
 
         <label class="fld" style="margin-top:10px;">
           먹은 음식 &amp; 대략적인 양
-          <textarea id="diet-input" rows="2" placeholder="예: 순두부찌개 백반 밥 1공기, 계란말이 3쪽 먹었어요"></textarea>
+          <textarea id="diet-input" rows="2" placeholder="예: 참치 200g, 밥 100g / 닭가슴살 150g, 고구마 1개, 계란 2알"></textarea>
         </label>
 
         <button class="btn btn-book" id="analyze-diet-btn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#c084fc,#2563eb);">
@@ -2072,13 +2094,17 @@
               <div class="m-val" id="m-prot" style="color:#4ade80;">-</div>
             </div>
             <div class="macro-item">
-              <div class="m-lbl">지방/나트륨</div>
+              <div class="m-lbl">지방</div>
               <div class="m-val" id="m-fat">-</div>
             </div>
           </div>
 
+          <div id="diet-item-list" style="margin-top:10px;background:rgba(11,15,25,0.55);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.55;color:#cbd5e1;"></div>
+          <div id="diet-unknown-note" style="display:none;margin-top:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.6;color:#fcd34d;"></div>
+
           <div style="font-size:12.5px;line-height:1.6;color:#e2e8f0;margin-top:8px;" id="ai-analysis-text"></div>
           <div class="coach-quote" id="ai-coach-advice"></div>
+          <div style="font-size:10.5px;color:#64748b;margin-top:8px;line-height:1.5;">📊 식약처·농촌진흥청 국가표준식품성분표(10.4) 100g 기준 값으로 계산했어요. 브랜드·조리법에 따라 실제 값은 달라질 수 있어요.</div>
         </div>
       </div>
 
@@ -4427,6 +4453,8 @@ window.WITHPT_CLOUD = {
     }
     renderMyProfile();
     renderContractBanner();
+    // 로그인·회원 정보 변경 시 식단 목표 카드(이름·체중) 갱신
+    try { if (typeof renderDietGoal === 'function') renderDietGoal(); } catch (e) {}
   }
 
   function tryMemberLogin() {
@@ -6250,8 +6278,422 @@ window.WITHPT_CLOUD = {
   const firstOpts = [...document.getElementById('log-ex').options].map(o => o.value);
   loadPrevExerciseIntoForm(firstOpts.includes('바벨 백스쿼트') ? '바벨 백스쿼트' : document.getElementById('log-ex').value, null, true);
 
-  // 3. AI Diet Analysis Engine
+  // 3. AI 식단 분석 엔진 — 입력한 음식·단위·그램수를 파싱해 영양성분표 값으로 계산
   const DIET_KEY = 'withpt_demo_diets';
+  const DIET_PROFILE_KEY = 'withpt_diet_profile_v1';
+
+  // 음식 DB — 100g(액체는 100ml) 기준 kcal · 탄수화물 g · 단백질 g · 지방 g
+  //  출처: 농촌진흥청 국가표준식품성분표 10.4 / 식약처 식품영양성분DB. 조리 음식은 식약처 음식 DB 대표값.
+  //  d = 양을 안 적었을 때의 기본 1회 양(g), u = 단위별 1단위 무게(g), ml = 1ml당 무게(g)
+  const FOOD_DB = [
+    // ── 밥·곡류·빵 ──
+    { n: '흰쌀밥', a: '쌀밥,흰밥,백미밥,공기밥,공깃밥,햇반,즉석밥,밥', k: 146, c: 31.7, p: 2.65, f: 0.33, d: 210, u: { 공기: 210, 그릇: 210, 인분: 210, 숟가락: 15, 컵: 210 } },
+    { n: '현미밥', a: '발아현미밥,현미공기밥', k: 154, c: 33.6, p: 3.0, f: 0.9, d: 210, u: { 공기: 210, 그릇: 210, 인분: 210, 숟가락: 15 } },
+    { n: '잡곡밥', a: '곡물밥,잡곡공기밥,오곡밥', k: 152, c: 31.5, p: 3.2, f: 0.9, d: 210, u: { 공기: 210, 그릇: 210, 인분: 210, 숟가락: 15 } },
+    { n: '보리밥', a: '보리공기밥', k: 150, c: 32.0, p: 3.0, f: 0.6, d: 210, u: { 공기: 210, 그릇: 210, 인분: 210 } },
+    { n: '오트밀', a: '귀리,귀리밥,오트,롤드오츠', k: 390, c: 66.0, p: 14.0, f: 7.0, d: 40, u: { 컵: 80, 스쿱: 30, 큰술: 10 } },
+    { n: '식빵', a: '흰빵,빵,토스트', k: 275, c: 50.0, p: 8.5, f: 4.0, d: 35, u: { 장: 35, 조각: 35, 개: 35, 쪽: 35 } },
+    { n: '통밀빵', a: '전밀빵,통밀식빵,호밀빵', k: 247, c: 42.0, p: 9.0, f: 3.5, d: 35, u: { 장: 35, 조각: 35, 개: 35 } },
+    { n: '베이글', a: '베이글빵', k: 257, c: 49.0, p: 10.0, f: 1.5, d: 110, u: { 개: 110 } },
+    { n: '크루아상', a: '크로와상,크루아상빵', k: 406, c: 45.0, p: 8.0, f: 21.0, d: 60, u: { 개: 60 } },
+    { n: '떡', a: '가래떡,흰떡,쑥떡', k: 224, c: 49.0, p: 4.0, f: 0.5, d: 30, u: { 개: 30, 조각: 30 } },
+    { n: '떡볶이', a: '국물떡볶이', k: 152, c: 32.0, p: 3.3, f: 1.2, d: 300, u: { 인분: 300, 그릇: 300, 접시: 300 } },
+    { n: '라면', a: '봉지라면,인스턴트라면,신라면,진라면,삼양라면,너구리,안성탕면,짜파게티', k: 420, c: 63.0, p: 8.0, f: 14.0, d: 120, u: { 봉지: 120, 봉: 120, 개: 120, 인분: 120, 그릇: 120 } },
+    { n: '컵라면', a: '사발면,육개장사발면,컵누들', k: 450, c: 60.0, p: 9.0, f: 17.0, d: 65, u: { 개: 65, 컵: 65 } },
+    { n: '우동', a: '가락우동,일본우동', k: 130, c: 25.0, p: 4.0, f: 1.5, d: 500, u: { 그릇: 500, 인분: 500, 개: 200 } },
+    { n: '김밥', a: '야채김밥,참치김밥', k: 195, c: 33.0, p: 5.5, f: 4.5, d: 230, u: { 줄: 230, 개: 230, 인분: 230 } },
+    { n: '삼각김밥', a: '주먹밥,삼각주먹밥', k: 170, c: 33.0, p: 5.0, f: 2.5, d: 110, u: { 개: 110 } },
+    { n: '볶음밥', a: '김치볶음밥,새우볶음밥,계란볶음밥', k: 170, c: 26.0, p: 6.0, f: 5.5, d: 300, u: { 인분: 300, 그릇: 300, 공기: 300 } },
+    { n: '비빔밥', a: '돌솥비빔밥,야채비빔밥', k: 140, c: 22.0, p: 5.0, f: 3.5, d: 500, u: { 그릇: 500, 인분: 500 } },
+    { n: '국밥', a: '돼지국밥,순대국밥,소머리국밥', k: 78, c: 8.0, p: 3.5, f: 2.8, d: 700, u: { 그릇: 700, 인분: 700 } },
+    { n: '죽', a: '전복죽,야채죽,닭죽,흰죽', k: 60, c: 12.0, p: 2.0, f: 0.5, d: 300, u: { 그릇: 300, 인분: 300 } },
+    { n: '짜장면', a: '자장면,짜장', k: 130, c: 24.0, p: 4.5, f: 2.5, d: 600, u: { 그릇: 600, 인분: 600 } },
+    { n: '짬뽕', a: '해물짬뽕', k: 90, c: 12.0, p: 6.0, f: 2.0, d: 700, u: { 그릇: 700, 인분: 700 } },
+    { n: '파스타', a: '스파게티,토마토파스타,크림파스타,알리오올리오', k: 160, c: 26.0, p: 6.0, f: 3.5, d: 300, u: { 인분: 300, 그릇: 300 } },
+    { n: '국수', a: '잔치국수,소면,칼국수,비빔국수', k: 100, c: 18.0, p: 5.0, f: 1.0, d: 500, u: { 그릇: 500, 인분: 500 } },
+    { n: '초밥', a: '스시,연어초밥', k: 150, c: 28.0, p: 6.0, f: 1.5, d: 30, u: { 개: 30, 피스: 30 } },
+    { n: '로티세리샌드위치', a: '로티세리,로티세리치킨,서브웨이로티세리,로티세리치킨샌드위치,서브웨이로티세리치킨샌드위치', k: 161, c: 21.0, p: 12.7, f: 3.0, d: 220, u: { 개: 220, cm: 15 } },
+    { n: '닭가슴살볶음밥', a: '닭볶음밥', k: 150, c: 22.0, p: 10.0, f: 4.0, d: 250, u: { 팩: 250, 개: 250, 인분: 250 } },
+    { n: '샌드위치', a: '에그샌드위치,햄샌드위치', k: 220, c: 25.0, p: 11.0, f: 9.0, d: 200, u: { 개: 200 } },
+    { n: '서브웨이', a: '서브웨이샌드위치,섭웨이', k: 178, c: 23.0, p: 14.0, f: 3.0, d: 220, u: { 개: 220, cm: 15 } },
+    { n: '햄버거', a: '버거,불고기버거,치즈버거,빅맥', k: 250, c: 28.0, p: 13.0, f: 10.0, d: 200, u: { 개: 200 } },
+    { n: '피자', a: '페퍼로니피자,치즈피자', k: 260, c: 29.0, p: 11.0, f: 11.0, d: 100, u: { 조각: 100, 판: 800, 인분: 200 } },
+    { n: '치킨', a: '후라이드치킨,양념치킨,프라이드치킨,치킨한조각', k: 265, c: 8.0, p: 22.0, f: 16.0, d: 100, u: { 조각: 100, 마리: 900 } },
+    { n: '돈까스', a: '돈가스,등심돈까스,치즈돈까스', k: 320, c: 18.0, p: 20.0, f: 19.0, d: 150, u: { 장: 150, 개: 150, 인분: 150 } },
+    { n: '탕수육', a: '찹쌀탕수육', k: 250, c: 25.0, p: 12.0, f: 11.0, d: 200, u: { 인분: 200 } },
+    { n: '핫도그', a: '핫도그한개', k: 260, c: 30.0, p: 9.0, f: 11.0, d: 120, u: { 개: 120 } },
+    { n: '감자튀김', a: '후렌치프라이,프렌치프라이,감자튀김한줌', k: 312, c: 41.0, p: 3.4, f: 15.0, d: 100, u: { 인분: 100 } },
+
+    // ── 한식 반찬·국·찌개 ──
+    { n: '제육볶음', a: '제육,돼지고기볶음,제육덮밥', k: 190, c: 8.0, p: 17.0, f: 10.0, d: 200, u: { 인분: 200, 그릇: 200 } },
+    { n: '닭갈비', a: '춘천닭갈비,닭갈비볶음', k: 170, c: 8.0, p: 16.0, f: 8.0, d: 200, u: { 인분: 200 } },
+    { n: '갈비탕', a: '소갈비탕', k: 60, c: 3.0, p: 7.0, f: 2.0, d: 700, u: { 그릇: 700, 인분: 700 } },
+    { n: '설렁탕', a: '곰탕,소머리탕', k: 55, c: 2.0, p: 7.0, f: 2.0, d: 700, u: { 그릇: 700, 인분: 700 } },
+    { n: '부대찌개', a: '부대찌게', k: 90, c: 6.0, p: 8.0, f: 4.5, d: 400, u: { 인분: 400, 그릇: 400 } },
+    { n: '김치찌개', a: '김치찌게', k: 60, c: 4.0, p: 6.0, f: 3.0, d: 300, u: { 인분: 300, 그릇: 300 } },
+    { n: '된장찌개', a: '된장찌게', k: 55, c: 5.0, p: 5.0, f: 2.5, d: 300, u: { 인분: 300, 그릇: 300 } },
+    { n: '순두부찌개', a: '순두부찌게', k: 52, c: 3.0, p: 4.5, f: 2.6, d: 400, u: { 인분: 400, 그릇: 400 } },
+    { n: '미역국', a: '소고기미역국', k: 20, c: 2.0, p: 1.5, f: 0.8, d: 300, u: { 그릇: 300, 인분: 300 } },
+    { n: '된장국', a: '된장국물,시래기국', k: 40, c: 3.0, p: 3.0, f: 2.0, d: 300, u: { 그릇: 300, 인분: 300 } },
+    { n: '계란말이', a: '달걀말이', k: 180, c: 3.0, p: 12.0, f: 13.0, d: 100, u: { 조각: 30, 쪽: 30, 인분: 100, 접시: 100 } },
+    { n: '볶음김치', a: '김치볶음', k: 60, c: 5.0, p: 2.0, f: 3.5, d: 50, u: { 인분: 50 } },
+    { n: '백반', a: '한식백반,가정식백반,백반집,한정식,정식', k: 110, c: 16.0, p: 5.0, f: 2.5, d: 600, u: { 인분: 600, 그릇: 600, 상: 600 } },
+
+    // ── 고기·생선·단백질 ──
+    { n: '계란', a: '달걀', k: 143, c: 0.7, p: 12.6, f: 9.5, d: 50, u: { 개: 50, 알: 50 } },
+    { n: '삶은계란', a: '삶은달걀,반숙계란,완숙계란', k: 155, c: 0.6, p: 13.0, f: 10.6, d: 50, u: { 개: 50, 알: 50 } },
+    { n: '계란후라이', a: '계란프라이,달걀후라이', k: 196, c: 0.8, p: 13.6, f: 15.0, d: 50, u: { 개: 50, 알: 50 } },
+    { n: '계란흰자', a: '달걀흰자,흰자', k: 47, c: 0.7, p: 10.7, f: 0.2, d: 33, u: { 개: 33, 알: 33 } },
+    { n: '계란노른자', a: '달걀노른자,노른자', k: 322, c: 3.6, p: 15.9, f: 26.5, d: 17, u: { 개: 17, 알: 17 } },
+    { n: '닭가슴살', a: '닭가슴,치킨가슴살,닭찌찌살,닭가슴살생것', k: 106, c: 0, p: 23.0, f: 1.0, d: 100, u: { 개: 100, 팩: 100, 조각: 100, 인분: 150 }, note: '생것 기준' },
+    { n: '삶은닭가슴살', a: '삶은닭가슴살,닭가슴살삶은것,닭가슴살익힌것', k: 127, c: 0, p: 28.1, f: 0.93, d: 100, u: { 개: 100, 팩: 100, 조각: 100, 인분: 150 }, note: '삶은 것 기준' },
+    { n: '닭다리살', a: '닭다리,닭정육,닭다리살구이', k: 143, c: 0, p: 19.0, f: 7.0, d: 100, u: { 개: 100, 조각: 100 } },
+    { n: '소고기등심', a: '등심,소등심,한우등심,소고기', k: 220, c: 0, p: 20.0, f: 15.0, d: 150, u: { 인분: 150, 조각: 150, 개: 150 } },
+    { n: '소고기안심', a: '안심,소안심', k: 143, c: 0, p: 21.0, f: 6.0, d: 150, u: { 인분: 150, 조각: 150 } },
+    { n: '소고기양지', a: '양지,국거리,소국거리,양지머리', k: 190, c: 0, p: 21.0, f: 11.0, d: 150, u: { 인분: 150 } },
+    { n: '소고기갈비', a: '갈비,소갈비,엘에이갈비', k: 280, c: 0, p: 19.0, f: 22.0, d: 150, u: { 인분: 150, 조각: 150 } },
+    { n: '삼겹살', a: '삼겹,돼지삼겹살,구이용삼겹살,돼지고기', k: 386, c: 0, p: 17.0, f: 34.0, d: 150, u: { 인분: 150, 줄: 150, 개: 150 } },
+    { n: '목살', a: '돼지목살', k: 231, c: 0, p: 20.0, f: 16.0, d: 150, u: { 인분: 150 } },
+    { n: '돼지안심', a: '돼지고기안심', k: 132, c: 0, p: 22.0, f: 4.0, d: 150, u: { 인분: 150 } },
+    { n: '앞다리살', a: '돼지앞다리,불고기용,불고기감', k: 174, c: 0, p: 20.0, f: 9.0, d: 150, u: { 인분: 150 } },
+    { n: '베이컨', a: '베이컨한장', k: 393, c: 1.5, p: 17.0, f: 37.0, d: 15, u: { 장: 15, 조각: 15, 줄: 15 } },
+    { n: '소시지', a: '비엔나,핫바,프랑크소시지', k: 300, c: 5.0, p: 13.0, f: 25.0, d: 50, u: { 개: 50 } },
+    { n: '햄', a: '슬라이스햄,햄슬라이스', k: 200, c: 3.0, p: 17.0, f: 14.0, d: 30, u: { 장: 30, 조각: 30 } },
+    { n: '참치', a: '참치살,참치살코기,다랑어,가다랑어,참치생것', k: 116, c: 0, p: 22.2, f: 1.0, d: 100, u: { 캔: 100, 개: 100, 봉: 100 }, note: '살코기·물기 뺀 기준' },
+    { n: '기름참치', a: '참치캔,참치통조림,기름참치캔,동원참치', k: 198, c: 0, p: 19.0, f: 13.0, d: 100, u: { 캔: 100, 개: 100 }, note: '기름에 든 참치캔 기준' },
+    { n: '연어', a: '생연어,연어살,노르웨이연어,훈제연어', k: 183, c: 0, p: 20.0, f: 11.0, d: 150, u: { 인분: 150, 조각: 150, 개: 150 } },
+    { n: '고등어', a: '고등어구이,생고등어,고등어한토막', k: 191, c: 0, p: 19.0, f: 12.0, d: 150, u: { 마리: 250, 개: 150, 조각: 150, 토막: 80 } },
+    { n: '새우', a: '새우살,대하,흰다리새우', k: 99, c: 0, p: 20.0, f: 1.0, d: 100, u: { 마리: 15, 개: 15 } },
+    { n: '오징어', a: '오징어살,오징어구이', k: 92, c: 0, p: 18.0, f: 1.5, d: 100, u: { 마리: 200, 개: 100 } },
+    { n: '두부', a: '찌개두부,부침두부,국산두부', k: 91, c: 1.8, p: 9.4, f: 5.4, d: 150, u: { 모: 300, 조각: 50, 인분: 150 } },
+    { n: '순두부', a: '연두부,순두부한봉', k: 47, c: 2.0, p: 5.0, f: 2.2, d: 200, u: { 인분: 200, 봉: 200, 개: 200 } },
+    { n: '프로틴', a: '프로틴쉐이크,단백질쉐이크,웨이프로틴,유청,단백질보충제', k: 385, c: 7.0, p: 80.0, f: 5.0, d: 30, u: { 스쿱: 30, 스푼: 30, 개: 30 } },
+    { n: '그릭요거트', a: '그리스요거트,그릭요구르트', k: 100, c: 3.6, p: 9.0, f: 5.0, d: 100, u: { 개: 100, 컵: 100 } },
+    { n: '요거트', a: '요구르트,플레인요거트,불가리스', k: 75, c: 9.0, p: 4.0, f: 2.5, d: 100, u: { 개: 100, 컵: 100 } },
+    { n: '우유', a: '저지방우유,흰우유,멸균우유,우유한잔', k: 66, c: 4.7, p: 3.3, f: 3.8, d: 200, ml: 1.03, u: { 잔: 200, 컵: 200, 팩: 200, 개: 200 } },
+    { n: '두유', a: '검은콩두유,콩우유', k: 63, c: 5.0, p: 3.0, f: 3.5, d: 190, ml: 1.0, u: { 팩: 190, 잔: 190, 개: 190 } },
+    { n: '치즈', a: '슬라이스치즈,모짜렐라,체다치즈,치즈한장', k: 330, c: 4.0, p: 20.0, f: 26.0, d: 20, u: { 장: 20, 조각: 20 } },
+    { n: '아몬드', a: '구운아몬드', k: 597, c: 20.0, p: 21.0, f: 51.0, d: 25, u: { 줌: 25, 개: 1.2, 알: 1.2, 봉: 30 } },
+    { n: '호두', a: '호두한알', k: 654, c: 14.0, p: 15.0, f: 65.0, d: 10, u: { 개: 10, 알: 10 } },
+    { n: '땅콩', a: '구운땅콩,땅콩한줌', k: 570, c: 16.0, p: 24.0, f: 49.0, d: 25, u: { 줌: 25, 개: 1 } },
+    { n: '땅콩버터', a: '피넛버터', k: 588, c: 20.0, p: 25.0, f: 50.0, d: 16, u: { 큰술: 16, 스푼: 16 } },
+
+    // ── 채소·과일 ──
+    { n: '고구마', a: '찐고구마,삶은고구마,밤고구마', k: 128, c: 30.0, p: 1.4, f: 0.2, d: 130, u: { 개: 130, 조각: 65 } },
+    { n: '감자', a: '삶은감자,찐감자,감자한개', k: 76, c: 17.0, p: 2.0, f: 0.1, d: 130, u: { 개: 130, 조각: 65 } },
+    { n: '바나나', a: '바나나한송이', k: 90, c: 23.0, p: 1.1, f: 0.3, d: 100, u: { 개: 100, 송이: 100 } },
+    { n: '사과', a: '부사사과,홍로', k: 57, c: 15.0, p: 0.3, f: 0.2, d: 200, u: { 개: 200, 조각: 20 } },
+    { n: '귤', a: '감귤,한라봉', k: 39, c: 9.3, p: 0.7, f: 0.2, d: 80, u: { 개: 80, 알: 80 } },
+    { n: '오렌지', a: '오렌지한개', k: 47, c: 11.0, p: 0.9, f: 0.1, d: 130, u: { 개: 130 } },
+    { n: '딸기', a: '딸기한알', k: 32, c: 7.7, p: 0.7, f: 0.3, d: 12, u: { 개: 12, 알: 12 } },
+    { n: '포도', a: '샤인머스캣,거봉', k: 69, c: 18.0, p: 0.6, f: 0.2, d: 150, u: { 송이: 150, 알: 5, 개: 5 } },
+    { n: '수박', a: '수박한조각', k: 31, c: 7.6, p: 0.6, f: 0.2, d: 200, u: { 조각: 200 } },
+    { n: '방울토마토', a: '토마토베리,대추토마토,방토', k: 16, c: 3.5, p: 0.9, f: 0.2, d: 15, u: { 개: 15, 알: 15 } },
+    { n: '토마토', a: '완숙토마토', k: 19, c: 4.0, p: 0.9, f: 0.2, d: 150, u: { 개: 150 } },
+    { n: '아보카도', a: '아보카도반개', k: 190, c: 8.5, p: 2.0, f: 17.5, d: 150, u: { 개: 150, 조각: 75 } },
+    { n: '브로콜리', a: '브로콜리한송이', k: 34, c: 5.0, p: 3.0, f: 0.4, d: 100, u: { 송이: 100, 인분: 100 } },
+    { n: '샐러드', a: '채소샐러드,야채샐러드,그린샐러드,샐러드볼', k: 35, c: 5.0, p: 1.5, f: 1.2, d: 150, u: { 인분: 150, 그릇: 150, 개: 150, 접시: 150 } },
+    { n: '김치', a: '배추김치,깍두기,포기김치', k: 25, c: 4.0, p: 1.5, f: 0.2, d: 50, u: { 인분: 50, 접시: 50, 쪽: 20 } },
+    { n: '오이', a: '오이한개', k: 16, c: 3.0, p: 0.7, f: 0.1, d: 100, u: { 개: 100 } },
+    { n: '당근', a: '당근한개', k: 41, c: 10.0, p: 0.9, f: 0.2, d: 100, u: { 개: 100 } },
+    { n: '양파', a: '양파한개', k: 40, c: 9.0, p: 1.1, f: 0.1, d: 150, u: { 개: 150 } },
+    { n: '콩나물', a: '콩나물무침', k: 30, c: 4.0, p: 3.0, f: 0.5, d: 100, u: { 인분: 100 } },
+    { n: '시금치', a: '시금치나물', k: 23, c: 3.0, p: 2.5, f: 0.3, d: 100, u: { 인분: 100 } },
+
+    // ── 음료·기호식품 ──
+    { n: '아메리카노', a: '에스프레소,커피,아메리카노커피,블랙커피', k: 2, c: 0.4, p: 0.2, f: 0, d: 355, ml: 1.0, u: { 잔: 355, 컵: 355, 샷: 30 } },
+    { n: '카페라떼', a: '라떼,카페라테,카페오레', k: 50, c: 4.2, p: 2.5, f: 2.5, d: 355, ml: 1.0, u: { 잔: 355, 컵: 355 } },
+    { n: '카푸치노', a: '카프치노', k: 40, c: 3.5, p: 2.0, f: 2.0, d: 300, ml: 1.0, u: { 잔: 300, 컵: 300 } },
+    { n: '콜라', a: '코카콜라,펩시', k: 43, c: 10.8, p: 0, f: 0, d: 250, ml: 1.0, u: { 캔: 250, 병: 500, 잔: 250, 컵: 250 } },
+    { n: '제로콜라', a: '콜라제로,코카콜라제로', k: 0.4, c: 0.1, p: 0, f: 0, d: 250, ml: 1.0, u: { 캔: 250, 병: 500 } },
+    { n: '사이다', a: '스프라이트,칠성사이다', k: 40, c: 10.0, p: 0, f: 0, d: 250, ml: 1.0, u: { 캔: 250, 병: 500 } },
+    { n: '오렌지주스', a: '오렌지쥬스,주스,과일주스', k: 45, c: 10.5, p: 0.7, f: 0.2, d: 200, ml: 1.0, u: { 잔: 200, 컵: 200, 병: 500 } },
+    { n: '맥주', a: '소맥,생맥주,캔맥주', k: 43, c: 3.1, p: 0.5, f: 0, d: 500, ml: 1.0, u: { 캔: 500, 병: 500, 잔: 500 } },
+    { n: '소주', a: '참이슬,처음처럼', k: 111, c: 0, p: 0, f: 0, d: 360, ml: 1.0, u: { 병: 360, 잔: 50 } },
+    { n: '식용유', a: '오일,카놀라유,포도씨유,콩기름', k: 884, c: 0, p: 0, f: 100, d: 15, u: { 큰술: 15, 스푼: 15, 숟가락: 15 } },
+    { n: '올리브유', a: '엑스트라버진올리브유', k: 884, c: 0, p: 0, f: 100, d: 15, u: { 큰술: 15, 스푼: 15 } },
+    { n: '마요네즈', a: '마요,마요네즈한큰술', k: 680, c: 2.0, p: 1.0, f: 74.0, d: 15, u: { 큰술: 15, 스푼: 15 } },
+    { n: '설탕', a: '백설탕,각설탕', k: 387, c: 100.0, p: 0, f: 0, d: 12, u: { 큰술: 12, 스푼: 12 } },
+    { n: '꿀', a: '벌꿀', k: 304, c: 82.0, p: 0.3, f: 0, d: 20, u: { 큰술: 20, 스푼: 20 } },
+    { n: '물', a: '생수', k: 0, c: 0, p: 0, f: 0, d: 200, ml: 1.0, u: { 잔: 200, 컵: 200, 병: 500 } }
+  ];
+
+  // 별칭 인덱스: 긴 이름부터 맞춰 '볶음밥'을 '밥'보다 먼저 잡는다
+  const FOOD_BY_FIRST = (function () {
+    const list = [];
+    FOOD_DB.forEach(function (food, fi) {
+      const names = [food.n].concat(String(food.a || '').split(','));
+      names.forEach(function (nm) {
+        const key = String(nm || '').replace(/\s+/g, '').toLowerCase();
+        if (!key) return;
+        if (list.some(function (x) { return x.key === key; })) return;
+        list.push({ key: key, fi: fi });
+      });
+    });
+    list.sort(function (x, y) { return y.key.length - x.key.length; });
+    const map = {};
+    list.forEach(function (x) { const c = x.key[0]; (map[c] || (map[c] = [])).push(x); });
+    return map;
+  })();
+
+  const DIET_UNITS = ['큰술', '작은술', '숟가락', '스푼', '스쿱', '봉지', '조각', '그릇', '인분', '공기', '접시', '사발', '피스', '덩이', '줌', '송이', '방울', '마리', '인치', '컵', '잔', '장', '쪽', '캔', '봉', '팩', '줄', '판', '개', '알', '미', 'cm', 'kg', 'ml', 'g', 'l'];
+  const QTY_RE = new RegExp('(\\d+(?:[.,]\\d+)?|반|[한두세네]|다섯|여섯|일곱|여덟|아홉|열|하나|둘|셋|넷)\\s*(' + DIET_UNITS.join('|') + ')', 'g');
+  const NUM_WORD = { '반': 0.5, '한': 1, '하나': 1, '두': 2, '둘': 2, '세': 3, '셋': 3, '네': 4, '넷': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10 };
+  const DIET_FILLERS = ['먹었어요', '먹었습니다', '먹었음', '먹음', '먹고', '마셨어요', '마셨음', '마심', '마시고', '시켜먹음', '말아먹음', '말아서', '정도', '대략', '약간', '조금', '그리고', '이랑', '함께', '같이', '추가', '전부', '한끼', '아침', '점심', '저녁', '간식', '야식'];
+
+  function dietNum(s) {
+    const t = String(s).replace(',', '.');
+    if (NUM_WORD[t] != null) return NUM_WORD[t];
+    const v = parseFloat(t);
+    return isFinite(v) ? v : NaN;
+  }
+  function dietRound(v, digits) {
+    const m = Math.pow(10, digits == null ? 1 : digits);
+    return Math.round(v * m) / m;
+  }
+  function dietG(v) { return String(dietRound(v, v < 10 ? 1 : 0)); }
+
+  // 단위 → 그램
+  function dietGramsOf(food, qty, unit) {
+    const u = String(unit || '').toLowerCase();
+    if (!u) return qty * (food.d || 100);
+    if (u === 'g') return qty;
+    if (u === 'kg') return qty * 1000;
+    if (u === 'ml') return qty * (food.ml || 1);
+    if (u === 'l') return qty * 1000 * (food.ml || 1);
+    const map = food.u || {};
+    if (map[unit] != null) return qty * map[unit];
+    if (u === '공기' || u === '그릇' || u === '사발' || u === '접시') return qty * (food.d && food.d >= 150 ? food.d : 210);
+    if (u === '인분') return qty * (food.d || 200);
+    if (u === '잔' || u === '컵') return qty * (food.cup || food.d || 200);
+    if (u === 'cm' || u === '인치') return food.d || 100;
+    if (u === '큰술' || u === '스푼' || u === '숟가락') return qty * 15;
+    if (u === '작은술') return qty * 5;
+    return qty * (food.d || 100);
+  }
+
+  function dietFindFoods(flat) {
+    const out = [];
+    let i = 0;
+    while (i < flat.length) {
+      const cands = FOOD_BY_FIRST[flat[i]];
+      let hit = null;
+      if (cands) {
+        for (let j = 0; j < cands.length; j++) {
+          if (flat.substr(i, cands[j].key.length) === cands[j].key) { hit = cands[j]; break; }
+        }
+      }
+      if (hit) { out.push({ start: i, end: i + hit.key.length, fi: hit.fi, alias: hit.key }); i += hit.key.length; }
+      else i++;
+    }
+    return out;
+  }
+
+  // 한 덩어리(쉼표로 나눈 구간)를 음식·양으로 해석
+  function dietParseClause(clause) {
+    const flat = String(clause || '').replace(/\s+/g, '').toLowerCase();
+    if (!flat) return { items: [], unknown: [], consumed: [] };
+    const foods = dietFindFoods(flat);
+    if (!foods.length) {
+      let lone = flat.replace(/\d+(?:[.,]\d+)?/g, '');
+      DIET_UNITS.forEach(function (u) { lone = lone.split(u).join(''); });
+      DIET_FILLERS.forEach(function (w) { lone = lone.split(w).join(''); });
+      lone = lone.trim();
+      return { items: [], unknown: lone ? [lone] : [], consumed: [] };
+    }
+
+    const tokens = [];
+    QTY_RE.lastIndex = 0;
+    let m;
+    while ((m = QTY_RE.exec(flat))) {
+      const q = dietNum(m[1]);
+      if (!isFinite(q)) continue;
+      tokens.push({ start: m.index, end: m.index + m[0].length, qty: q, unit: m[2], food: null });
+    }
+
+    function gapOf(tk, fd) {
+      if (tk.start >= fd.end) return tk.start - fd.end;
+      if (tk.end <= fd.start) return fd.start - tk.end;
+      return 999;
+    }
+    // 양 토큰을 가장 가까운 음식에 붙인다. 같은 거리면 음식 뒤에 붙은 쪽을 먼저.
+    tokens.forEach(function (tk) {
+      let best = null;
+      foods.forEach(function (fd) {
+        if (fd.token) return;
+        const g = gapOf(tk, fd);
+        if (g > 8) return;
+        const rank = [g, tk.start >= fd.end ? 0 : 1];
+        if (!best || rank[0] < best.rank[0] || (rank[0] === best.rank[0] && rank[1] < best.rank[1])) best = { fd: fd, rank: rank };
+      });
+      if (best) { best.fd.token = tk; tk.food = best.fd; }
+    });
+
+    // 단위 없이 숫자만 붙은 경우(예: 계란2)는 개수로 본다 — cm·kcal·원 같은 단위 뒤 숫자는 제외
+    foods.forEach(function (fd) {
+      if (fd.token) return;
+      const near = [];
+      const re = /\d+(?:[.,]\d+)?/g;
+      let mm;
+      while ((mm = re.exec(flat))) {
+        const s = mm.index, e = s + mm[0].length;
+        if (tokens.some(function (tk) { return s >= tk.start && e <= tk.end; })) continue;
+        const after = flat.slice(e, e + 2);
+        if (/^[a-zA-Z가-힣]/.test(after) && !/^[가-힣]?(개|알|장|조각|쪽|캔|봉|팩|스쿱|공기|그릇|인분|잔|컵|줌|마리|줄|송이)/.test(after)) continue;
+        if (/^(cm|인치|kcal|원|년|월|일|호)/.test(after)) continue;
+        const g = gapOf({ start: s, end: e }, fd);
+        if (g <= 1) near.push({ start: s, end: e, qty: dietNum(mm[0]), unit: '개', food: fd });
+      }
+      if (near.length) fd.token = near[0];
+    });
+
+    const used = [];
+    const items = [];
+    foods.forEach(function (fd) {
+      const food = FOOD_DB[fd.fi];
+      let qty = 1, unit = '', grams = food.d || 100, assumed = true;
+      if (fd.token) {
+        qty = fd.token.qty; unit = fd.token.unit;
+        grams = dietGramsOf(food, qty, unit);
+        assumed = false;
+        used.push([fd.token.start, fd.token.end]);
+      }
+      if (!isFinite(grams) || grams <= 0) grams = food.d || 100;
+      items.push({
+        fi: fd.fi, name: food.n, note: food.note || '', qty: qty, unit: unit, grams: grams, assumed: assumed,
+        kcal: food.k * grams / 100, carb: food.c * grams / 100, prot: food.p * grams / 100, fat: food.f * grams / 100
+      });
+      used.push([fd.start, fd.end]);
+    });
+
+    // 인식하고 남은 글자 → 미인식 항목
+    const mark = [];
+    for (let i = 0; i < flat.length; i++) mark[i] = false;
+    used.forEach(function (r) { for (let i = r[0]; i < r[1]; i++) mark[i] = true; });
+    let rest = '';
+    for (let i = 0; i < flat.length; i++) if (!mark[i]) rest += flat[i];
+    let left = rest.replace(/\d+(?:[.,]\d+)?/g, '');
+    DIET_UNITS.forEach(function (u) { left = left.split(u).join(''); });
+    DIET_FILLERS.forEach(function (w) { left = left.split(w).join(''); });
+    left = left.replace(/^[약쯤좀많적랑와과의를을은는이가에도만한두세네반개숫]+/, '').replace(/[약쯤좀많적랑와과의를을은는이가에도만반]+$/, '').trim();
+
+    return { items: items, unknown: left ? [left] : [], consumed: used };
+  }
+
+  function dietAnalyze(raw) {
+    const text = String(raw || '')
+      .replace(/그램|그람|그레이엠/gi, 'g')
+      .replace(/킬로그램|킬로|키로/gi, 'kg')
+      .replace(/밀리리터|밀리리트/gi, 'ml')
+      .replace(/[，、;；\/\n\r·]+/g, ' ')
+      .replace(/\+/g, ' ');
+    const clauses = text.split(/,|그리고|및|와\s|랑\s/);
+    const items = [];
+    let unknown = [];
+    clauses.forEach(function (c) {
+      const out = dietParseClause(c);
+      out.items.forEach(function (it) { items.push(it); });
+      out.unknown.forEach(function (u) { if (u) unknown.push(u); });
+    });
+    const tot = { kcal: 0, carb: 0, prot: 0, fat: 0 };
+    items.forEach(function (it) {
+      tot.kcal += it.kcal; tot.carb += it.carb; tot.prot += it.prot; tot.fat += it.fat;
+    });
+    return { items: items, unknown: unknown, tot: tot };
+  }
+
+  // ── 회원 체중·목표 저장 (기기별, 회원별) ───────────────────────────
+  function dietProfileKey() {
+    const m = currentMember();
+    return (m && m.id) ? String(m.id) : 'guest';
+  }
+  function dietProfileAll() {
+    try { const v = JSON.parse(localStorage.getItem(DIET_PROFILE_KEY) || '{}'); return (v && typeof v === 'object') ? v : {}; } catch (e) { return {}; }
+  }
+  function dietProfile() {
+    const p = dietProfileAll()[dietProfileKey()] || {};
+    function num(v, dflt) { const n = Number(v); return isFinite(n) && n > 0 ? n : dflt; }
+    return {
+      weight: num(p.weight, 0), target: num(p.target, 0), height: num(p.height, 0),
+      activity: num(p.activity, 1.375), saved: !!p.weight
+    };
+  }
+  function dietSaveProfile(p) {
+    const all = dietProfileAll();
+    all[dietProfileKey()] = p;
+    try { localStorage.setItem(DIET_PROFILE_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+  // 목표 열량·단백질 계산 (Mifflin-St Jeor + 활동계수)
+  function dietTargetInfo() {
+    const p = dietProfile();
+    const m = currentMember();
+    const male = !(m && m.gender === '여성');
+    const age = (m && m.birth && typeof ageFromBirth === 'function') ? (ageFromBirth(m.birth) || 35) : 35;
+    if (!p.weight) {
+      return { hasWeight: false, mode: '기본', weight: 0, target: 0, dailyKcal: 2000, protein: 60, bmr: 0, tdee: 0, diff: 0 };
+    }
+    const w = p.weight;
+    const h = p.height || (male ? 172 : 160);
+    const bmr = 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161);
+    const tdee = bmr * (p.activity || 1.375);
+    let mode = '유지', daily = tdee;
+    if (p.target && p.target < w - 0.2) { mode = '감량'; daily = Math.max(bmr * 1.05, tdee - 500); }
+    else if (p.target && p.target > w + 0.2) { mode = '증량'; daily = tdee + 300; }
+    const protein = Math.round(w * (mode === '감량' ? 1.6 : 1.5));
+    return {
+      hasWeight: true, mode: mode, weight: w, target: p.target, height: h, activity: p.activity,
+      bmr: bmr, tdee: tdee, dailyKcal: Math.round(daily), protein: protein,
+      diff: p.target ? dietRound(p.target - w, 1) : 0
+    };
+  }
+
+  function renderDietGoal() {
+    const box = document.getElementById('diet-goal-card');
+    if (!box) return;
+    const m = currentMember();
+    const p = dietProfile();
+    const info = dietTargetInfo();
+    const name = (m && m.name) ? m.name : '회원';
+    document.getElementById('diet-goal-title').textContent = `🎯 ${name} 님 목표 체중 플랜`;
+    const valsEl = document.getElementById('diet-goal-vals');
+    const badge = document.getElementById('diet-goal-mode');
+    const detail = document.getElementById('diet-goal-detail');
+    if (info.hasWeight) {
+      const diff = info.diff;
+      valsEl.innerHTML = `현재 ${dietG(info.weight)}kg → ${info.target ? `<span style="color:#38bdf8;">목표 ${dietG(info.target)}kg</span> (${diff > 0 ? '+' : ''}${dietG(diff)}kg)` : '목표 미입력'}`;
+      badge.textContent = info.mode + ' 코칭 모드';
+      const mealK = Math.round(info.dailyKcal / 3), mealP = dietRound(info.protein / 3, 1);
+      detail.innerHTML = `하루 약 <b>${info.dailyKcal.toLocaleString()}kcal</b> · 단백질 <b>${info.protein}g</b> (한 끼 ${mealK}kcal / ${mealP}g)`;
+    } else {
+      valsEl.textContent = '체중을 입력하면 회원님 기준으로 계산돼요';
+      badge.textContent = '체중 입력 필요';
+      detail.innerHTML = '입력 전에는 일반 성인 기준(하루 2,000kcal · 단백질 60g)으로 안내해요.';
+    }
+    const wEl = document.getElementById('diet-weight'), tEl = document.getElementById('diet-target');
+    const hEl = document.getElementById('diet-height'), aEl = document.getElementById('diet-activity');
+    if (wEl && document.activeElement !== wEl) wEl.value = p.weight ? p.weight : '';
+    if (tEl && document.activeElement !== tEl) tEl.value = p.target ? p.target : '';
+    if (hEl && document.activeElement !== hEl) hEl.value = p.height ? p.height : '';
+    if (aEl) aEl.value = String(p.activity || 1.375);
+  }
+
+  (function bindDietProfile() {
+    const btn = document.getElementById('diet-profile-save');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const w = Number(document.getElementById('diet-weight').value);
+      const t = Number(document.getElementById('diet-target').value);
+      const h = Number(document.getElementById('diet-height').value);
+      const a = Number(document.getElementById('diet-activity').value) || 1.375;
+      if (!isFinite(w) || w < 20 || w > 250) { toast('현재 체중을 20~250kg 사이로 입력해 주세요'); return; }
+      if (t && (!isFinite(t) || t < 20 || t > 250)) { toast('목표 체중을 20~250kg 사이로 입력해 주세요'); return; }
+      if (h && (!isFinite(h) || h < 120 || h > 220)) { toast('키를 120~220cm 사이로 입력해 주세요'); return; }
+      dietSaveProfile({ weight: dietRound(w, 1), target: t ? dietRound(t, 1) : 0, height: h ? Math.round(h) : 0, activity: a });
+      renderDietGoal();
+      toast('체중·목표를 저장했어요 · 한 끼 기준을 다시 계산했습니다');
+    });
+  })();
+
   const defaultDiets = [
     {
       date: '12.02 점심',
@@ -6282,7 +6724,7 @@ window.WITHPT_CLOUD = {
           </div>
         </div>
         <div style="font-size:14px;font-weight:700;margin:4px 0 2px;">${d.menu}</div>
-        <div style="font-size:11px;color:#94a3b8;">열량: ${d.cal} · 단백질: ${d.prot}</div>
+        <div style="font-size:11px;color:#94a3b8;">열량: ${d.cal} · 단백질: ${d.prot}${d.carbs ? ` · 탄수화물: ${d.carbs}` : ''}${d.fat ? ` · 지방: ${d.fat}` : ''}</div>
         <div style="font-size:12px;color:#cbd5e1;background:rgba(15,23,42,0.6);padding:8px;border-radius:8px;margin-top:6px;line-height:1.45;">
           💬 ${d.advice}
         </div>
@@ -6299,6 +6741,7 @@ window.WITHPT_CLOUD = {
       });
     });
   }
+  renderDietGoal();
   renderDietHistory();
 
   document.getElementById('analyze-diet-btn').addEventListener('click', () => {
@@ -6308,45 +6751,93 @@ window.WITHPT_CLOUD = {
       return;
     }
     const mealType = document.getElementById('diet-meal-type').value;
-    toast('🤖 AI가 목표체중(68kg) 기준으로 분석 중...');
+    toast('입력한 음식과 양으로 영양성분을 계산하는 중…');
 
     setTimeout(() => {
-      let cal = 550, carbs = '65g', prot = '22g', fat = '보통', grade = '양호 (B+)';
-      let title = '🎯 목표 감량에 유효한 식사 구성입니다';
-      let analysis = '';
-      let coachAdvice = '';
+      const res = dietAnalyze(raw);
+      const tot = res.tot;
+      const info = dietTargetInfo();
 
-      const text = raw.toLowerCase();
-
-      if (text.includes('라면') || text.includes('짜장') || text.includes('짬뽕') || text.includes('피자') || text.includes('치킨')) {
-        cal = 850; carbs = '98g'; prot = '18g'; fat = '높음 (주의)'; grade = '주의 (C)';
-        title = '⚠️ 나트륨·단백질 비율 조정이 필요해요';
-        analysis = `목표 체중(68.0kg)까지 -4.4kg 감량 중이시라면 정제 탄수화물과 나트륨 비중이 다소 높은 편이에요. 체지방 연소를 방해하고 다음 날 붓기로 이어질 수 있습니다.`;
-        coachAdvice = `<b>박주용 대표 코칭</b>: 오늘 이미 드신 건 스트레스받지 마시고, <b>오늘 저녁 그룹피티 수업에서 고강도 하체 루틴</b>으로 칼로리를 다 태워버려요! 저녁 식사는 삶은 계란 2개+샐러드로 가볍게 넘겨주시면 오늘 총 칼로리 밸런스가 딱 맞습니다.`;
-      } else if (text.includes('닭가슴살') || text.includes('계란') || text.includes('두부') || text.includes('소고기') || text.includes('연어') || text.includes('서브웨이')) {
-        cal = 490; carbs = '48g'; prot = '38g'; fat = '적정'; grade = '최상 (A+)';
-        title = '🔥 근손실 방지 & 체지방 감량 완벽한 식단!';
-        analysis = `1회 식사 권장 단백질량(30~35g)을 훌륭하게 채우셨어요! 복합 탄수화물과 고단백 조합으로 근육 합성 스위치를 켜주면서도 목표 체중 감량 적자 칼로리를 안정적으로 유지합니다.`;
-        coachAdvice = `<b>박주용 대표 코칭</b>: 아주 모범적인 식단이에요! 이 패턴만 유지하시면 한 달 안에 <b>목표 68kg 진입</b> 충분히 가능합니다. 식후 물 300ml 한 잔 마셔주시고 오늘 저녁 수업 때 웨이트 파워 올려보세요!`;
-      } else if (text.includes('제육') || text.includes('백반') || text.includes('찌개') || text.includes('돈까스')) {
-        cal = 780; carbs = '85g'; prot = '28g'; fat = '약간 높음'; grade = '양호 (B+)';
-        title = '⚡ 에너지는 든든, 저녁 탄수화물만 조절해 주세요';
-        analysis = `한식 백반으로 고기 단백질(약 28g)은 준수하게 들어왔으나, 양념과 국물 때문에 나트륨과 탄수화물이 다소 높습니다.`;
-        coachAdvice = `<b>박주용 대표 코칭</b>: 운동 전 든든한 에너지원으로 적합해요! 단, 목표 감량을 위해 오늘 <b>저녁 식사는 탄수화물 밥을 반 공기만</b> 드시고 국물은 건더기 위주로 드시는 것을 추천합니다.`;
-      } else {
-        cal = 620; carbs = '72g'; prot = '24g'; fat = '보통'; grade = '양호 (B)';
-        title = '💡 전반적으로 무난한 식단 구성입니다';
-        analysis = `현재 체중 72.4kg 기준 기초대사량 범위 내에서 무난히 소화 가능한 식사입니다. 단백질 10g(계란 1~2개 or 두유)을 추가하면 감량 속도가 더 빨라집니다.`;
-        coachAdvice = `<b>박주용 대표 코칭</b>: 하루 단백질 목표 110g 채우는 게 감량 시 근손실을 막는 핵심이에요. 다음 끼니에 단백질 보충을 살짝만 더 신경 써주세요!`;
+      if (!res.items.length) {
+        document.getElementById('ai-summary-title').textContent = '⚠️ 음식을 인식하지 못했어요';
+        document.getElementById('m-cal').textContent = '-';
+        document.getElementById('m-carbs').textContent = '-';
+        document.getElementById('m-prot').textContent = '-';
+        document.getElementById('m-fat').textContent = '-';
+        document.getElementById('diet-item-list').innerHTML = '';
+        document.getElementById('ai-analysis-text').textContent = `입력한 문장에서 양을 계산할 수 있는 음식을 찾지 못했어요. 예: "참치 200g, 밥 100g"처럼 음식 이름과 양을 함께 적어 주세요.`;
+        document.getElementById('ai-coach-advice').innerHTML = `<b>박주용 대표 코칭</b>: 음식 이름과 그램(g)·개수(개)를 함께 적으면 정확하게 계산됩니다.`;
+        const un = document.getElementById('diet-unknown-note');
+        un.style.display = 'block';
+        un.innerHTML = `⚠️ 미인식 항목(직접 확인 필요): ${res.unknown.join(', ') || raw} — 합계에서 제외했어요.`;
+        document.getElementById('ai-result-box').style.display = 'block';
+        toast('음식을 인식하지 못했어요 · 이름과 양을 함께 적어 주세요');
+        return;
       }
 
+      const kcal = Math.round(tot.kcal);
+      const carbs = dietRound(tot.carb, 1);
+      const prot = dietRound(tot.prot, 1);
+      const fat = dietRound(tot.fat, 1);
+      const mealK = info.dailyKcal / 3;
+      const mealP = info.protein / 3;
+
+      let grade, title;
+      if (kcal > mealK * 1.3) { grade = '주의 (C)'; title = '⚠️ 한 끼 목표 열량을 넘었어요'; }
+      else if (prot >= mealP * 0.85) { grade = '최상 (A+)'; title = '🔥 단백질 목표를 채운 좋은 구성이에요'; }
+      else if (prot >= mealP * 0.6) { grade = '양호 (B+)'; title = '💡 기본은 좋아요, 단백질만 조금 더'; }
+      else { grade = '보통 (B)'; title = '💡 단백질이 부족한 구성이에요'; }
+      if (res.unknown.length && grade.indexOf('최상') === 0) grade = '양호 (B+) · 일부 미인식';
+
+      const calPct = Math.round(kcal / mealK * 100);
+      const protPct = Math.round(prot / mealP * 100);
+      let analysis = `총 ${kcal}kcal (탄수화물 ${carbs}g · 단백질 ${prot}g · 지방 ${fat}g)으로 계산됐어요.`;
+      if (info.hasWeight) {
+        analysis += ` 한 끼 기준(약 ${Math.round(mealK)}kcal · 단백질 ${dietRound(mealP, 1)}g) 대비 열량 ${calPct}%, 단백질 ${protPct}%예요.`;
+      } else {
+        analysis += ' 체중·목표 체중을 입력하면 회원님 기준으로 더 정확하게 맞춰드려요.';
+      }
+
+      let coach = '';
+      const protGap = dietRound(mealP - prot, 1);
+      if (prot < mealP * 0.9) {
+        const eggs = Math.max(1, Math.ceil(protGap / 6.3));
+        const chicken = Math.max(10, Math.round(protGap / 0.23 / 10) * 10);
+        coach += `단백질이 한 끼 기준보다 ${protGap > 0 ? protGap : 0}g 부족해요. 삶은 계란 ${eggs}개(약 ${dietRound(eggs * 6.3, 1)}g)나 닭가슴살 ${chicken}g을 더하면 맞춰집니다. `;
+      }
+      if (kcal > mealK * 1.15) {
+        coach += `열량이 기준보다 약 ${Math.round(kcal - mealK)}kcal 많으니 다음 끼니는 밥을 반 공기로 줄이고 단백질은 그대로 챙겨 주세요. `;
+      } else if (kcal < mealK * 0.6) {
+        coach += `열량이 기준보다 적어요. 너무 적게 드시면 근손실이 올 수 있으니 탄수화물(밥·고구마)을 조금 보충해 주세요. `;
+      }
+      if (!coach) coach = '열량·단백질 모두 한 끼 기준에 잘 맞았어요. 이 구성 그대로 유지하시면 됩니다. ';
+      if (res.unknown.length) coach += `미인식 항목(${res.unknown.join(', ')})은 합계에서 빠졌으니 직접 확인해 주세요.`;
+
       document.getElementById('ai-summary-title').textContent = title;
-      document.getElementById('m-cal').textContent = `약 ${cal} kcal`;
-      document.getElementById('m-carbs').textContent = carbs;
-      document.getElementById('m-prot').textContent = prot;
-      document.getElementById('m-fat').textContent = fat;
+      document.getElementById('m-cal').textContent = `약 ${kcal} kcal`;
+      document.getElementById('m-carbs').textContent = carbs + 'g';
+      document.getElementById('m-prot').textContent = prot + 'g';
+      document.getElementById('m-fat').textContent = fat + 'g';
+
+      document.getElementById('diet-item-list').innerHTML = res.items.map(it => {
+        const qtyTxt = it.assumed ? `${dietG(it.grams)}g(양 미입력·기본 1회)` : `${dietG(it.qty)}${it.unit}(${dietG(it.grams)}g)`;
+        return `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(148,163,184,0.18);">
+          <span style="color:#e2e8f0;font-weight:700;">${it.name}${it.note ? ` <span style="font-weight:500;color:#94a3b8;font-size:10.5px;">(${it.note})</span>` : ''}</span>
+          <span style="text-align:right;">${qtyTxt}<br><span style="color:#fbbf24;">${Math.round(it.kcal)}kcal</span> · 탄 ${dietRound(it.carb, 1)}g · 단 ${dietRound(it.prot, 1)}g · 지 ${dietRound(it.fat, 1)}g</span>
+        </div>`;
+      }).join('');
+
+      const un = document.getElementById('diet-unknown-note');
+      if (res.unknown.length) {
+        un.style.display = 'block';
+        un.innerHTML = `⚠️ 미인식 항목(직접 확인 필요): <b>${res.unknown.join(', ')}</b> — 합계에서 제외했어요.`;
+      } else {
+        un.style.display = 'none';
+        un.innerHTML = '';
+      }
+
       document.getElementById('ai-analysis-text').textContent = analysis;
-      document.getElementById('ai-coach-advice').innerHTML = coachAdvice;
+      document.getElementById('ai-coach-advice').innerHTML = `<b>박주용 대표 코칭</b>: ${coach}`;
       document.getElementById('ai-result-box').style.display = 'block';
 
       const d = new Date();
@@ -6354,14 +6845,16 @@ window.WITHPT_CLOUD = {
       diets.unshift({
         date: dtStr,
         menu: raw,
-        cal: `약 ${cal} kcal`,
-        prot: prot,
+        cal: `약 ${kcal} kcal`,
+        prot: prot + 'g',
+        carbs: carbs + 'g',
+        fat: fat + 'g',
         grade: grade,
-        advice: analysis + ' ' + coachAdvice.replace(/<[^>]+>/g, '')
+        advice: analysis + ' ' + coach
       });
       localStorage.setItem(DIET_KEY, JSON.stringify(diets));
       renderDietHistory();
-      toast('AI 영양 분석 완료!');
+      toast(`영양성분 계산 완료 · 약 ${kcal}kcal · 단백질 ${prot}g`);
     }, 450);
   });
 
