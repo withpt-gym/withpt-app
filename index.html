@@ -6452,6 +6452,7 @@ window.WITHPT_CLOUD = {
     return Math.round(v * m) / m;
   }
   function dietG(v) { return String(dietRound(v, v < 10 ? 1 : 0)); }
+  function dietKg(v) { const r = Math.round(v * 10) / 10; return String(r); }
 
   // 단위 → 그램
   function dietGramsOf(food, qty, unit) {
@@ -6660,7 +6661,7 @@ window.WITHPT_CLOUD = {
     const detail = document.getElementById('diet-goal-detail');
     if (info.hasWeight) {
       const diff = info.diff;
-      valsEl.innerHTML = `현재 ${dietG(info.weight)}kg → ${info.target ? `<span style="color:#38bdf8;">목표 ${dietG(info.target)}kg</span> (${diff > 0 ? '+' : ''}${dietG(diff)}kg)` : '목표 미입력'}`;
+      valsEl.innerHTML = `현재 ${dietKg(info.weight)}kg → ${info.target ? `<span style="color:#38bdf8;">목표 ${dietKg(info.target)}kg</span> (${diff > 0 ? '+' : ''}${dietKg(Math.abs(diff))}kg)` : '목표 미입력'}`;
       badge.textContent = info.mode + ' 코칭 모드';
       const mealK = Math.round(info.dailyKcal / 3), mealP = dietRound(info.protein / 3, 1);
       detail.innerHTML = `하루 약 <b>${info.dailyKcal.toLocaleString()}kcal</b> · 단백질 <b>${info.protein}g</b> (한 끼 ${mealK}kcal / ${mealP}g)`;
@@ -6820,10 +6821,15 @@ window.WITHPT_CLOUD = {
       document.getElementById('m-fat').textContent = fat + 'g';
 
       document.getElementById('diet-item-list').innerHTML = res.items.map(it => {
-        const qtyTxt = it.assumed ? `${dietG(it.grams)}g(양 미입력·기본 1회)` : `${dietG(it.qty)}${it.unit}(${dietG(it.grams)}g)`;
-        return `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(148,163,184,0.18);">
-          <span style="color:#e2e8f0;font-weight:700;">${it.name}${it.note ? ` <span style="font-weight:500;color:#94a3b8;font-size:10.5px;">(${it.note})</span>` : ''}</span>
-          <span style="text-align:right;">${qtyTxt}<br><span style="color:#fbbf24;">${Math.round(it.kcal)}kcal</span> · 탄 ${dietRound(it.carb, 1)}g · 단 ${dietRound(it.prot, 1)}g · 지 ${dietRound(it.fat, 1)}g</span>
+        const unit = String(it.unit || '');
+        const qtyTxt = it.assumed
+          ? `${dietG(it.grams)}g · 기본 1회`
+          : (unit === 'g' ? `${dietG(it.grams)}g`
+            : unit === 'ml' ? `${dietG(it.qty)}ml (${dietG(it.grams)}g)`
+            : `${dietG(it.qty)}${unit} (${dietG(it.grams)}g)`);
+        return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:4px 0;border-bottom:1px dashed rgba(148,163,184,0.18);">
+          <span style="color:#e2e8f0;font-weight:700;flex:1 1 58%;min-width:0;">${it.name}${it.note ? ` <span style="font-weight:500;color:#94a3b8;font-size:10px;">(${it.note})</span>` : ''}</span>
+          <span style="flex:0 0 auto;text-align:right;font-size:11px;line-height:1.45;">${qtyTxt}<br><span style="color:#fbbf24;">${Math.round(it.kcal)}kcal</span> · 탄 ${dietRound(it.carb, 1)}g · 단 ${dietRound(it.prot, 1)}g · 지 ${dietRound(it.fat, 1)}g</span>
         </div>`;
       }).join('');
 
