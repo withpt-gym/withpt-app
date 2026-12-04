@@ -4398,7 +4398,17 @@ window.WITHPT_CLOUD = {
         });
         body.querySelectorAll('[data-adm-ib-del]').forEach(function (b) {
           b.addEventListener('click', function () {
-            if (!confirm('이 인바디 기록을 삭제할까요?')) return;
+            // confirm()은 미니앱 화면에서 뜨지 않으므로 버튼을 한 번 더 눌러 확인한다.
+            if (b.dataset.armed !== '1') {
+              b.dataset.armed = '1';
+              b.textContent = '한 번 더 누르면 삭제';
+              setTimeout(function () {
+                if (!b.isConnected) return;
+                b.dataset.armed = '';
+                b.textContent = '삭제';
+              }, 4000);
+              return;
+            }
             const rest = inbodyListOf(String(m.id)).filter(function (r) { return String(r.id) !== String(b.dataset.admIbDel); });
             inbodySetList(String(m.id), rest);
             renderMembers();
@@ -7340,7 +7350,17 @@ window.WITHPT_CLOUD = {
       if (!b) return;
       const m = currentMember();
       if (!m) return;
-      if (!confirm('이 인바디 기록을 삭제할까요?')) return;
+      // confirm()은 미니앱 화면에서 뜨지 않으므로 버튼을 한 번 더 눌러 확인한다.
+      if (b.dataset.armed !== '1') {
+        b.dataset.armed = '1';
+        b.textContent = '한 번 더 누르면 삭제';
+        setTimeout(function () {
+          if (!b.isConnected) return;
+          b.dataset.armed = '';
+          b.textContent = '삭제';
+        }, 4000);
+        return;
+      }
       const rest = inbodyListOf(String(m.id)).filter(function (r) { return String(r.id) !== String(b.dataset.ibDel); });
       inbodySetList(String(m.id), rest);
       renderInbody();
