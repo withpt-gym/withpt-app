@@ -5716,6 +5716,8 @@ window.WITHPT_CLOUD = {
   function renderResStatus() {
     const body = document.getElementById('res-status-body');
     if (!body) return;
+    const roleNow = (window.WithptCloud && window.WithptCloud.auth && window.WithptCloud.auth()) ? window.WithptCloud.auth().role : '';
+    if (roleNow === 'member') return;   // 회원 화면에서는 관리자 예약 현황을 그리지 않는다
     const bar = document.getElementById('res-mode-bar');
     if (bar) bar.querySelectorAll('[data-res-mode]').forEach(b => b.classList.toggle('active', b.dataset.resMode === resRangeMode));
     const dateInput = document.getElementById('res-base-date');
@@ -5724,8 +5726,7 @@ window.WITHPT_CLOUD = {
     const map = cloudBookingsByOwner();
     const span = RES_RANGE_DAYS[resRangeMode] || 1;
     const ids = rangeDates(resBaseDate, addDaysYmd(resBaseDate, span - 1)).filter(id => isYmd(id));
-    const role = (window.WithptCloud && window.WithptCloud.auth && window.WithptCloud.auth()) ? window.WithptCloud.auth().role : '';
-    const canCancel = role === 'admin';
+    const canCancel = roleNow === 'admin';
 
     let totalRes = 0, clsWithRes = 0;
     const memberSet = new Set();
