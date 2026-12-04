@@ -1348,6 +1348,27 @@
   .bf-prop-box { background: #F8F7F4; border-color: #EDEAE4; }
   .bf-tabs { background: #F1EFEB; }
   .burnfit-modal-bg, #notice-modal, #guide-modal, #contract-modal, #admin-contract-modal { backdrop-filter: blur(3px); }
+  /* 관리자 수업 예약 현황 */
+  .res-mode-bar { display:flex; gap:6px; margin:10px 0 8px; }
+  .res-mode-btn { flex:1; padding:8px 4px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#3F3F46; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+  .res-mode-btn.active { background:var(--accent-soft); border-color:rgba(243,112,33,.5); color:var(--accent-2); }
+  .res-sum { font-size:12px; color:#3F3F46; background:var(--accent-soft); border:1px solid var(--accent-soft-2); border-radius:10px; padding:8px 10px; margin-bottom:10px; line-height:1.65; }
+  .res-sum b { color:var(--accent-2); }
+  .res-day { margin-bottom:12px; }
+  .res-day-h { font-size:12px; font-weight:800; color:#B45309; margin:10px 0 6px; display:flex; justify-content:space-between; align-items:center; }
+  .res-day-h span:last-child { font-size:11px; font-weight:700; color:#9CA3AF; }
+  .res-cls { border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:10px 12px; margin-bottom:8px; }
+  .res-cls-h { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+  .res-cls-t { font-size:12.5px; font-weight:800; }
+  .res-cap { font-size:11.5px; font-weight:800; color:var(--accent-2); background:var(--accent-soft); border-radius:999px; padding:2px 8px; white-space:nowrap; }
+  .res-cap.zero { color:#9CA3AF; background:var(--surface-2); }
+  .res-mem { display:flex; align-items:center; gap:8px; margin-top:7px; padding-top:7px; border-top:1px dashed var(--border); font-size:12px; }
+  .res-mem-n { font-weight:700; }
+  .res-mem-p { color:#6B7280; font-size:11px; }
+  .res-cancel { margin-left:auto; padding:5px 10px; border-radius:8px; border:1px solid rgba(244,63,94,.35); background:rgba(244,63,94,.12); color:#DC2626; font-family:inherit; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .res-cancel.armed { background:#DC2626; color:#fff; border-color:#DC2626; }
+  .res-cancel:disabled { opacity:.6; }
+  .res-empty { font-size:12px; color:#6B7280; text-align:center; padding:16px 12px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; }
 </style>
 </head>
 <body>
@@ -1423,6 +1444,8 @@
             <span class="g-step">· 한 번에 <b id="g-concurrent">동시 3회</b>, <b id="g-weekly">주 3회</b>까지 예약할 수 있어요.</span>
             <span class="g-step">· 예약은 <b>오늘부터 <b id="g-advance">7</b>일 앞</b>까지만 열려요.</span>
             <span class="g-step">· 회색 <b>예약불가</b>는 이미 지난 수업이거나 예약·취소 마감 시간이 지난 수업이에요.</span>
+            <span class="g-step">· 마감 시간이 지나 앱에서 취소가 안 되면 <b>코치에게 말씀</b>해 주세요. 관리자 화면에서 대신 취소해 드릴 수 있어요.</span>
+            <span class="g-step">· 수업 카드의 <b>N/6명</b>은 <b>실제로 예약한 회원 수</b>예요. 예약하면 바로 <b>1씩 올라가고</b>, 취소하면 내려가요.</span>
           </div>
         </details>
 
@@ -1611,6 +1634,23 @@
 
     <!-- [서브탭 1] 수업·예약설정 -->
     <div class="admin-sec active" id="asec-sched">
+
+    <!-- 0. 수업 예약 현황 (하루/일주일/한 달) -->
+    <div class="card" style="margin-bottom:14px;border-color:rgba(243,112,33,0.35);">
+      <div class="sec-title" style="margin-bottom:4px;">📊 수업 예약 현황</div>
+      <div class="sec-note">날짜·수업별 <b>예약 인원</b>과 <b>예약한 회원(이름·연락처)</b>을 보고, 필요한 예약은 바로 취소할 수 있어요.</div>
+      <div class="res-mode-bar" id="res-mode-bar">
+        <button class="res-mode-btn active" data-res-mode="day">하루</button>
+        <button class="res-mode-btn" data-res-mode="week">일주일</button>
+        <button class="res-mode-btn" data-res-mode="month">한 달</button>
+      </div>
+      <label class="fld" style="margin-top:0;">
+        기준일
+        <input type="date" id="res-base-date" />
+      </label>
+      <div class="res-sum" id="res-summary">불러오는 중…</div>
+      <div id="res-status-body"></div>
+    </div>
 
     <!-- 1. 예약/취소 마감 및 횟수·기간 제한 설정 -->
     <div class="card" style="margin-bottom:14px;">
@@ -2588,6 +2628,7 @@ window.WITHPT_CLOUD = {
   var dirtySnapshot = {};   // 서버에서 처음 읽기 전에 이 기기에서 만든 변경(로드가 덮어쓰지 않게 보관)
   var lastState = 'connecting', lastDetail = '';
   var bookingCounts = {};   // 회원: 수업별 예약 인원수
+  var bookingsByOwner = {}; // 관리자: { memberId: [slotId, ...] } 회원별 예약 원본
   var pending = {}, pushTimer = null, retryTimer = null;
 
   // ── 세션 토큰 보관 ────────────────────────────────────────────────
@@ -2656,15 +2697,86 @@ window.WITHPT_CLOUD = {
 
   // ── 값 변환: 서버 값 → 이 기기의 로컬 값 ─────────────────────────
   // 회원의 예약은 서버가 { own: [...], counts: {slot: n} } 로 주고, 앱은 예약 id 배열을 쓴다.
+  function numMap(src) {
+    var out = {};
+    if (!src || typeof src !== 'object') return out;
+    Object.keys(src).forEach(function (k) { out[k] = Number(src[k]) || 0; });
+    return out;
+  }
+  function computeCounts(map) {
+    var out = {};
+    if (!map || typeof map !== 'object' || Array.isArray(map)) return out;
+    Object.keys(map).forEach(function (mid) {
+      var list = Array.isArray(map[mid]) ? map[mid] : [];
+      list.forEach(function (id) { var sid = String(id); out[sid] = (out[sid] || 0) + 1; });
+    });
+    return out;
+  }
   function toLocal(key, value) {
     if (key === BOOK_KEY && value && typeof value === 'object' && !Array.isArray(value)) {
-      bookingCounts = value.counts && typeof value.counts === 'object' ? value.counts : {};
-      return JSON.stringify(Array.isArray(value.own) ? value.own : []);
+      if (Array.isArray(value.own)) {
+        // 회원 응답: { own: 내 예약, counts: 수업별 예약 인원 }
+        bookingCounts = numMap(value.counts);
+        return JSON.stringify(value.own);
+      }
+      // 관리자 응답: { memberId: [slotId, ...] } 회원별 예약 원본
+      bookingsByOwner = value;
+      bookingCounts = computeCounts(value);
+      return JSON.stringify([]);
     }
-    if (key === BOOK_KEY) { bookingCounts = {}; return JSON.stringify(Array.isArray(value) ? value : []); }
+    if (key === BOOK_KEY) { bookingCounts = {}; bookingsByOwner = {}; return JSON.stringify(Array.isArray(value) ? value : []); }
     return JSON.stringify(value);
   }
   function parseSafe(t) { try { return JSON.parse(t); } catch (e) { return { __withpt_raw: String(t) }; } }
+
+  // ── 회원 화면 인원수: 방금 누른 예약·취소를 즉시 +1/−1 반영 ────────
+  // 서버는 예약 저장 응답에 인원수(counts)를 싣지 않아서, 예전에는 새로고침 전까지 0/6명으로 남았다.
+  function ownListOf(text) {
+    try { var v = JSON.parse(text == null ? '[]' : text); return Array.isArray(v) ? v.map(String) : []; }
+    catch (e) { return []; }
+  }
+  function applyOwnBookingDelta(prevText, nextText) {
+    if (!auth || auth.role !== 'member') return;
+    var prev = ownListOf(prevText), next = ownListOf(nextText);
+    var added = next.filter(function (id) { return prev.indexOf(id) < 0; });
+    var removed = prev.filter(function (id) { return next.indexOf(id) < 0; });
+    if (!added.length && !removed.length) return;
+    var c = {};
+    Object.keys(bookingCounts || {}).forEach(function (k) { c[k] = Number(bookingCounts[k]) || 0; });
+    added.forEach(function (id) { c[id] = (c[id] || 0) + 1; });
+    removed.forEach(function (id) { var n = (c[id] || 0) - 1; if (n > 0) c[id] = n; else delete c[id]; });
+    bookingCounts = c;
+  }
+
+  // 저장이 끝나면 서버가 계산한 인원수로 다시 맞춘다(다른 회원 예약까지 반영된 정확한 값)
+  function refreshBookings() {
+    if (!auth || !auth.token) return Promise.resolve();
+    if (pending[BOOK_KEY] === 'upsert' || dirtySnapshot[BOOK_KEY] !== undefined) return Promise.resolve();
+    return apiGet('/state?keys=' + encodeURIComponent(BOOK_KEY)).then(function (out) {
+      var rows = (out && out.rows) || [];
+      var hit = false;
+      rows.forEach(function (r) {
+        if (!r || r.key !== BOOK_KEY || !r.value || typeof r.value !== 'object') return;
+        var v = r.value;
+        if (Array.isArray(v.own)) {
+          if (auth.role === 'member') {
+            bookingCounts = numMap(v.counts);
+            var ownText = JSON.stringify(v.own);
+            if (store[BOOK_KEY] !== ownText) { store[BOOK_KEY] = ownText; writeLocal(BOOK_KEY, ownText); }
+            hit = true;
+          }
+        } else if (!Array.isArray(v) && auth.role !== 'member') {
+          bookingsByOwner = v;
+          bookingCounts = computeCounts(v);
+          hit = true;
+        }
+        if (r.updated_at) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; }
+      });
+      if (hit && typeof window.__withptApplyRemote === 'function') {
+        try { window.__withptApplyRemote([BOOK_KEY]); } catch (e) {}
+      }
+    }).catch(function () {});
+  }
 
   function applyRows(rows, quiet) {
     var changed = [];
@@ -2678,7 +2790,8 @@ window.WITHPT_CLOUD = {
       var text = toLocal(r.key, r.value);
       var prev = store[r.key];
       store[r.key] = text; meta[r.key] = r.updated_at; hasRow[r.key] = 1;
-      if (prev !== text) { writeLocal(r.key, text); changed.push(r.key); }
+      // 예약은 내 목록 텍스트가 같아도 수업별 인원수(counts)가 바뀔 수 있어 항상 다시 그린다.
+      if (prev !== text || r.key === BOOK_KEY) { writeLocal(r.key, text); changed.push(r.key); }
     });
     rowCount = Object.keys(hasRow).length;
     if (!quiet) changed.forEach(scheduleApply);
@@ -2696,8 +2809,10 @@ window.WITHPT_CLOUD = {
     origSet.call(this, k, v);
     if (this !== ls || !KEYMAP[k]) return;
     var text = String(v);
-    if (store[k] === text) return;
+    var prevText = store[k];
+    if (prevText === text) return;
     store[k] = text;
+    if (k === BOOK_KEY) applyOwnBookingDelta(prevText, text);
     if (started && ready) { delete dirtySnapshot[k]; queuePush(k); }
     else { dirtyKeys[k] = 1; dirtySnapshot[k] = text; }
   };
@@ -2725,13 +2840,16 @@ window.WITHPT_CLOUD = {
     var upsertRows = jobs.filter(function (j) { return j.op !== 'delete' && store[j.k] !== undefined && canWrite(j.k); })
       .map(function (j) { return { key: j.k, value: parseSafe(store[j.k]), updated_by: deviceId }; });
     if (upsertRows.length) {
+      var hasBookings = upsertRows.some(function (u) { return u.key === BOOK_KEY; });
       tasks.push(apiPost('/action', { action: 'upsert-rows', rows: upsertRows }).then(function (out) {
         (out && out.rows ? out.rows : []).forEach(function (r) { if (r && r.key) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; } });
         upsertRows.forEach(function (u) { delete dirtySnapshot[u.key]; });
         if (out && out.rejected && out.rejected.length) setStatus('error', '저장 거부 · ' + out.rejected.join(','));
         else setStatus('ok', '저장 완료 · ' + upsertRows.length + '항목');
+        if (hasBookings) refreshBookings();
       }).catch(function (e) {
         failed = failed.concat(upsertRows.map(function (u) { return u.key; }));
+        if (hasBookings) setTimeout(refreshBookings, 1500);
         throw e;
       }));
     }
@@ -2959,6 +3077,45 @@ window.WITHPT_CLOUD = {
   function dismissNotices(payload) { return noticeAction('dismiss-notice', payload); }
   function readNotices(payload) { return noticeAction('read-notices', payload); }
 
+  // ── 관리자: 회원 예약 대리 취소 (예약 원본 맵에서 그 수업만 빼고 즉시 저장) ──
+  function fetchBookingsMap() {
+    return apiGet('/state?keys=' + encodeURIComponent(BOOK_KEY)).then(function (out) {
+      var rows = (out && out.rows) || [];
+      var found = null;
+      rows.forEach(function (r) {
+        if (!r || r.key !== BOOK_KEY) return;
+        var v = r.value;
+        if (v && typeof v === 'object' && !Array.isArray(v) && !Array.isArray(v.own)) found = v;
+      });
+      return found;
+    }).catch(function () { return null; });
+  }
+
+  function adminCancelBooking(memberId, slotId) {
+    if (!auth || auth.role !== 'admin') return Promise.resolve({ ok: false, error: '대표 권한에서만 취소할 수 있어요' });
+    // 쓰기 직전에 서버 최신 예약 원본을 다시 읽는다(그 사이 들어온 다른 회원 예약을 덮어쓰지 않도록).
+    return fetchBookingsMap().then(function (fresh) {
+      var src = fresh || bookingsByOwner || {};
+      var map = {};
+      Object.keys(src).forEach(function (k) { map[k] = Array.isArray(src[k]) ? src[k].slice() : []; });
+      var mid = String(memberId);
+      var list = (map[mid] || []).slice();
+      var at = list.map(String).indexOf(String(slotId));
+      if (at < 0) return { ok: false, error: '이미 취소된 예약이에요' };
+      list.splice(at, 1);
+      map[mid] = list;
+      bookingsByOwner = map;
+      bookingCounts = computeCounts(map);
+      return apiPost('/action', { action: 'upsert-rows', rows: [{ key: BOOK_KEY, value: map, updated_by: deviceId }] })
+        .then(function (out) {
+          if (out && out.rejected && out.rejected.length) return { ok: false, error: '저장 거부: ' + out.rejected.join(',') };
+          (out && out.rows ? out.rows : []).forEach(function (r) { if (r && r.key) { meta[r.key] = r.updated_at; hasRow[r.key] = 1; } });
+          return { ok: true, counts: bookingCounts };
+        })
+        .catch(function (e) { return { ok: false, error: (e && e.message) || String(e) }; });
+    });
+  }
+
   window.WithptCloud = {
     enabled: true,
     mode: MODE,
@@ -2970,6 +3127,9 @@ window.WITHPT_CLOUD = {
     keys: KEYS.slice(),
     auth: function () { return auth; },
     bookingCounts: function () { return bookingCounts; },
+    bookingsByOwner: function () { return bookingsByOwner; },
+    adminCancelBooking: adminCancelBooking,
+    refreshBookings: refreshBookings,
     loginMember: loginMember,
     loginAdmin: loginAdmin,
     logout: logout,
@@ -3664,11 +3824,11 @@ window.WITHPT_CLOUD = {
     JSON.parse(localStorage.getItem(POLICY_KEY) || '{}')
   );
   const defaultSchedule = [
-    { id: 's1', h: '09:00', name: '오전 그룹피티 · 전신 근력', coach: '박주용 대표', base: 4, max: 6 },
-    { id: 's2', h: '10:30', name: '오전 그룹피티 · 코어/하체', coach: '박주용 대표', base: 5, max: 6 },
-    { id: 's3', h: '18:30', name: '저녁 그룹피티 · 상체/등 집중', coach: '박주용 대표', base: 6, max: 6 },
-    { id: 's4', h: '19:30', name: '저녁 그룹피티 · 스쿼트/전신', coach: '박주용 대표', base: 4, max: 6 },
-    { id: 's5', h: '20:30', name: '야간 그룹피티 · 체력/근력', coach: '박주용 대표', base: 3, max: 6 }
+    { id: 's1', h: '09:00', name: '오전 그룹피티 · 전신 근력', coach: '박주용 대표', base: 0, max: 6 },
+    { id: 's2', h: '10:30', name: '오전 그룹피티 · 코어/하체', coach: '박주용 대표', base: 0, max: 6 },
+    { id: 's3', h: '18:30', name: '저녁 그룹피티 · 상체/등 집중', coach: '박주용 대표', base: 0, max: 6 },
+    { id: 's4', h: '19:30', name: '저녁 그룹피티 · 스쿼트/전신', coach: '박주용 대표', base: 0, max: 6 },
+    { id: 's5', h: '20:30', name: '야간 그룹피티 · 체력/근력', coach: '박주용 대표', base: 0, max: 6 }
   ];
   let scheduleTemplate = arrOf(JSON.parse(localStorage.getItem(SCHED_KEY) || 'null'), defaultSchedule);
   let monthSchedules = JSON.parse(localStorage.getItem(MONTH_SCHED_KEY) || '{}');
@@ -5525,6 +5685,160 @@ window.WITHPT_CLOUD = {
     toast(target === 'ALL' ? '📢 전체 회원에게 공지를 발송했어요!' : `💌 ${target} 님에게 푸쉬알림을 보냈어요!`);
   });
 
+  // ── 관리자: 수업 예약 현황(하루/일주일/한 달) + 회원 예약 대리 취소 ──
+  const RES_RANGE_DAYS = { day: 1, week: 7, month: 30 };
+  let resRangeMode = 'day';
+  let resBaseDate = TODAY_ID;
+  let resArmKey = null;
+  let resArmTimer = null;
+
+  function cloudBookingsByOwner() {
+    if (window.WithptCloud && typeof window.WithptCloud.bookingsByOwner === 'function') {
+      return window.WithptCloud.bookingsByOwner() || {};
+    }
+    return {};
+  }
+  function resMemberById(id) {
+    return members.find(m => String(m.id) === String(id)) || null;
+  }
+  function resSlotId(dateId, h) { return `${dateId}-${String(h).replace(':', '')}`; }
+  function resPeopleFor(map, slotId) {
+    const out = [];
+    Object.keys(map || {}).forEach(mid => {
+      const list = Array.isArray(map[mid]) ? map[mid] : [];
+      if (!list.some(x => String(x) === slotId)) return;
+      const m = resMemberById(mid);
+      out.push({ memberId: mid, name: m ? m.name : `알 수 없는 회원(${mid})`, phone: m ? (m.phone || '') : '' });
+    });
+    return out;
+  }
+
+  function renderResStatus() {
+    const body = document.getElementById('res-status-body');
+    if (!body) return;
+    const bar = document.getElementById('res-mode-bar');
+    if (bar) bar.querySelectorAll('[data-res-mode]').forEach(b => b.classList.toggle('active', b.dataset.resMode === resRangeMode));
+    const dateInput = document.getElementById('res-base-date');
+    if (dateInput && dateInput.value !== resBaseDate) dateInput.value = resBaseDate;
+
+    const map = cloudBookingsByOwner();
+    const span = RES_RANGE_DAYS[resRangeMode] || 1;
+    const ids = rangeDates(resBaseDate, addDaysYmd(resBaseDate, span - 1)).filter(id => isYmd(id));
+    const role = (window.WithptCloud && window.WithptCloud.auth && window.WithptCloud.auth()) ? window.WithptCloud.auth().role : '';
+    const canCancel = role === 'admin';
+
+    let totalRes = 0, clsWithRes = 0;
+    const memberSet = new Set();
+    const dayBlocks = [];
+
+    ids.forEach(dateId => {
+      const slots = [...(monthSchedules[dateId] || [])].sort((a, b) => String(a.h).localeCompare(String(b.h)));
+      const rows = [];
+      slots.forEach(sl => {
+        const slotId = resSlotId(dateId, sl.h);
+        const people = resPeopleFor(map, slotId);
+        const cnt = people.length;
+        totalRes += cnt;
+        if (cnt) { clsWithRes++; people.forEach(p => memberSet.add(p.memberId)); }
+        if (resRangeMode !== 'day' && !cnt) return;   // 일주일·한 달은 예약 있는 수업만
+        rows.push({ sl, slotId, people, cnt });
+      });
+      if (rows.length) dayBlocks.push({ dateId, rows, dayCnt: rows.reduce((a, r) => a + r.cnt, 0) });
+    });
+
+    const summary = document.getElementById('res-summary');
+    if (summary) {
+      const rangeTxt = resRangeMode === 'day'
+        ? fmtDay(resBaseDate)
+        : `${fmtDay(resBaseDate)} ~ ${fmtDay(addDaysYmd(resBaseDate, span - 1))}`;
+      summary.innerHTML = `총 <b>${totalRes}건</b> 예약 · 예약 있는 수업 <b>${clsWithRes}개</b> · 회원 <b>${memberSet.size}명</b><br><span style="color:#9CA3AF;">${rangeTxt}</span>`;
+    }
+
+    if (!dayBlocks.length) {
+      body.innerHTML = `<div class="res-empty">${resRangeMode === 'day' ? '이 날은 개설된 수업이 없어요.' : '이 기간에는 예약된 수업이 없어요.'}</div>`;
+      return;
+    }
+
+    body.innerHTML = dayBlocks.map(block => `
+      <div class="res-day">
+        <div class="res-day-h"><span>${fmtDay(block.dateId)} · ${dowOf(block.dateId)}요일</span><span>${block.dayCnt}건</span></div>
+        ${block.rows.map(r => `
+          <div class="res-cls">
+            <div class="res-cls-h">
+              <div class="res-cls-t">${escHtml(r.sl.h)} · ${escHtml(r.sl.name)}</div>
+              <div class="res-cap ${r.cnt ? '' : 'zero'}">${r.cnt}/${r.sl.max}명</div>
+            </div>
+            ${r.people.length ? r.people.map(p => `
+              <div class="res-mem">
+                <div><span class="res-mem-n">${escHtml(p.name)}</span>${p.phone ? `<span class="res-mem-p"> · ${escHtml(p.phone)}</span>` : ''}</div>
+                ${canCancel ? `<button class="res-cancel" data-res-cancel data-key="${escHtml(p.memberId + '||' + r.slotId)}">예약취소</button>` : ''}
+              </div>`).join('') : `<div class="res-mem" style="border-top:none;color:#9CA3AF;">아직 예약한 회원이 없어요</div>`}
+          </div>`).join('')}
+      </div>
+    `).join('');
+  }
+
+  (function initResPanel() {
+    const bar = document.getElementById('res-mode-bar');
+    if (bar) {
+      bar.addEventListener('click', e => {
+        const b = e.target.closest('[data-res-mode]');
+        if (!b) return;
+        resRangeMode = b.dataset.resMode;
+        resArmKey = null;
+        renderResStatus();
+      });
+    }
+    const di = document.getElementById('res-base-date');
+    if (di) {
+      di.value = resBaseDate;
+      di.addEventListener('change', () => {
+        if (isYmd(di.value)) { resBaseDate = di.value; resArmKey = null; renderResStatus(); }
+      });
+    }
+    const body = document.getElementById('res-status-body');
+    if (body) {
+      body.addEventListener('click', e => {
+        const btn = e.target.closest('[data-res-cancel]');
+        if (!btn) return;
+        const key = btn.getAttribute('data-key') || '';
+        // 2단계 확인: 한 번 누르면 '취소 확인', 4초 안에 다시 누르면 실행
+        if (resArmKey !== key) {
+          resArmKey = key;
+          btn.textContent = '취소 확인';
+          btn.classList.add('armed');
+          clearTimeout(resArmTimer);
+          resArmTimer = setTimeout(() => {
+            resArmKey = null;
+            if (btn.isConnected) { btn.textContent = '예약취소'; btn.classList.remove('armed'); }
+          }, 4000);
+          return;
+        }
+        clearTimeout(resArmTimer);
+        resArmKey = null;
+        const parts = key.split('||');
+        const memberId = parts[0];
+        const slotId = parts.slice(1).join('||');
+        btn.disabled = true;
+        btn.textContent = '취소 중…';
+        if (!(window.WithptCloud && typeof window.WithptCloud.adminCancelBooking === 'function')) {
+          toast('클라우드 연결 후 다시 시도해 주세요');
+          renderResStatus();
+          return;
+        }
+        window.WithptCloud.adminCancelBooking(memberId, slotId).then(res => {
+          if (!res || !res.ok) {
+            toast('취소하지 못했어요 · ' + ((res && res.error) || '다시 시도해 주세요'));
+          } else {
+            toast('예약을 취소했어요 · 회원 화면에도 곧 반영돼요');
+          }
+          renderResStatus();
+          if (typeof renderClasses === 'function') renderClasses();
+        });
+      });
+    }
+  })();
+
   function renderAdminPanel() {
     document.getElementById('admin-res-hours').value = String(policy.resHours);
     document.getElementById('admin-can-hours').value = String(policy.canHours);
@@ -5558,6 +5872,7 @@ window.WITHPT_CLOUD = {
     renderMembers();
     renderLockers();
     renderPushPanel();
+    renderResStatus();
 
     const sorted = [...scheduleTemplate].sort((a, b) => a.h.localeCompare(b.h));
     document.getElementById('admin-cls-count').textContent = `기본 ${sorted.length}타임`;
@@ -5692,7 +6007,7 @@ window.WITHPT_CLOUD = {
       const id = `${selectedDay}-${slot.h.replace(':', '')}`;
       const isBooked = bookedIds.includes(id);
       const bookedN = Number(bookedCounts[id] || 0);
-      const count = Math.min(slot.max, slot.base + bookedN);
+      const count = Math.min(slot.max, bookedN);   // 기본(가짜) 인원 없이 실제 예약 인원만 표시
       const isFull = !isBooked && count >= slot.max;
       const capClass = isFull ? 'full' : (slot.max - count <= 1 ? 'low' : '');
 
@@ -8428,13 +8743,13 @@ window.WITHPT_CLOUD = {
       memberNotices.forEach(normalizeNoticeTime);
       renderMemberNotices();
     }
-    if (touched[BOOK_KEY]) { bookedIds = arrOf(read(BOOK_KEY, null), []); renderClasses(); }
+    if (touched[BOOK_KEY]) { bookedIds = arrOf(read(BOOK_KEY, null), []); renderClasses(); renderResStatus(); }
     if (touched[POLICY_KEY]) {
       policy = Object.assign({ resHours: 1, canHours: 2, maxConcurrent: 3, maxWeekly: 3, advanceDays: 7 }, read(POLICY_KEY, {}));
       renderClasses();
     }
-    if (touched[SCHED_KEY]) { scheduleTemplate = arrOf(read(SCHED_KEY, null), defaultSchedule); renderDates(); renderClasses(); }
-    if (touched[MONTH_SCHED_KEY]) { monthSchedules = read(MONTH_SCHED_KEY, {}); buildDays(); renderDates(); renderClasses(); }
+    if (touched[SCHED_KEY]) { scheduleTemplate = arrOf(read(SCHED_KEY, null), defaultSchedule); renderDates(); renderClasses(); renderResStatus(); }
+    if (touched[MONTH_SCHED_KEY]) { monthSchedules = read(MONTH_SCHED_KEY, {}); buildDays(); renderDates(); renderClasses(); renderResStatus(); }
     if (touched[RANGE_KEY]) {
       const r = read(RANGE_KEY, null);
       if (r && isYmd(r.start) && isYmd(r.end)) { schedRange = { start: r.start, end: r.end }; buildDays(); renderDates(); }
