@@ -7244,7 +7244,7 @@ window.WITHPT_CLOUD = {
     // force: true = 모드와 무관하게 준비, 'rewrite' = 캐시에 있어도 이 파일의 자료로 다시 쓴다
     if (ibLangSeeded && force !== 'rewrite') return;
     if (!force && !ibIsBackend()) return;
-    const langs = ['kor', 'eng'];
+    const langs = ['kor'];
     for (let i = 0; i < langs.length; i++) {
       const lang = langs[i];
       const key = './' + lang + '.traineddata';
@@ -7267,7 +7267,8 @@ window.WITHPT_CLOUD = {
   function ibCreateWorker(langPathRel) {
     ibSetStatus('⚙️ 인식 준비 중… (처음 한 번만 오래 걸려요)', 'on');
     return ibLoadOcrLib().then(function () {
-      return window.Tesseract.createWorker('kor+eng', 1, {
+      // 한국어 모델이 숫자·영문까지 읽는다. (eng를 섞으면 78.6을 18.6으로 잘못 읽는 사례가 있어 kor 단독 사용)
+      return window.Tesseract.createWorker('kor', 1, {
         workerPath: ibOcrUrl('ocr/worker.min.js'),
         corePath: ibOcrUrl('ocr/tesseract-core-simd.wasm.js'),
         langPath: ibOcrUrl(langPathRel),
