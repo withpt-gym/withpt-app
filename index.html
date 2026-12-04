@@ -7010,9 +7010,10 @@ window.WITHPT_CLOUD = {
     const wEl = document.getElementById('ib-stat-weight');
     const mEl = document.getElementById('ib-stat-muscle');
     const fEl = document.getElementById('ib-stat-fat');
-    if (wEl) wEl.innerHTML = (latest && latest.weight ? latest.weight : '-') + '<span style="font-size:12px;font-weight:500;">kg</span>';
-    if (mEl) mEl.innerHTML = (latest && latest.muscle ? latest.muscle : '-') + '<span style="font-size:12px;font-weight:500;">kg</span>';
-    if (fEl) fEl.innerHTML = (latest && latest.fat ? latest.fat : '-') + '<span style="font-size:12px;font-weight:500;">%</span>';
+    const unit = '<span style="font-size:12px;font-weight:500;">';
+    if (wEl) wEl.innerHTML = (latest && latest.weight) ? latest.weight + unit + 'kg</span>' : '<span style="color:#64748b;">-</span>';
+    if (mEl) mEl.innerHTML = (latest && latest.muscle) ? latest.muscle + unit + 'kg</span>' : '<span style="color:#64748b;">-</span>';
+    if (fEl) fEl.innerHTML = (latest && latest.fat) ? latest.fat + unit + '%</span>' : '<span style="color:#64748b;">-</span>';
     const dw = document.getElementById('ib-diff-weight');
     const dm = document.getElementById('ib-diff-muscle');
     const df = document.getElementById('ib-diff-fat');
