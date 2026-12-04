@@ -7428,14 +7428,25 @@ window.WITHPT_CLOUD = {
     if (v < def.lo || v > def.hi) return null;
     return v;
   }
+  // 라벨 바로 뒤의 단위 표기 "(kg)" "(8)" "(621)" 은 숫자로 세지 않는다.
+  //  (OCR이 단위를 숫자로 잘못 읽어 체중 78.6 대신 8을 집는 문제 방지)
+  function ibStripUnits(text) {
+    let t = String(text || '');
+    for (let k = 0; k < 4; k++) {
+      const next = t.replace(/^\s*[\(\[]\s*[^\)\]]{0,10}[\)\]]/, '');
+      if (next === t) break;
+      t = next;
+    }
+    return t;
+  }
   function ibFindField(lines, def) {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       const m = line.match(def.re);
       if (!m) continue;
-      const after = line.slice((m.index || 0) + m[0].length);
+      const after = ibStripUnits(line.slice((m.index || 0) + m[0].length));
       let n = ibFirstNumber(after);
-      if (n == null && i + 1 < lines.length && !def.re.test(lines[i + 1])) n = ibFirstNumber(lines[i + 1]);
+      if (n == null && i + 1 < lines.length && !def.re.test(lines[i + 1])) n = ibFirstNumber(ibStripUnits(lines[i + 1]));
       if (n == null) continue;
       const fixed = ibFixRange(n, def);
       if (fixed != null) return fixed;
