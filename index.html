@@ -7955,7 +7955,7 @@ window.WITHPT_CLOUD = {
         const raw = nums[n];
         const digits = raw.replace(/[^\d]/g, '');
         if (digits.length > 4) continue;                   // '7985.0' 같은 잡음
-        const v = ibFixRange(ibCleanNumber(raw), def);
+        const v = ibFixRange(ibCleanNumber(raw), def, raw);
         if (v != null) { pick = v; break; }
       }
     }
@@ -8031,7 +8031,7 @@ window.WITHPT_CLOUD = {
       const nums = ibLooseInline(line).match(/\d+(?:[.,]\d+)?/g) || [];
       if (nums.length < 3) continue;
       for (let k = nums.length - 1; k >= Math.max(0, nums.length - 3); k--) {
-        const v = ibFixRange(ibCleanNumber(nums[k]), def);
+        const v = ibFixRange(ibCleanNumber(nums[k]), def, nums[k]);
         if (v != null) return v;
       }
     }
@@ -8048,12 +8048,20 @@ window.WITHPT_CLOUD = {
     const m = String(text || '').match(/(\d[\d,]*\.?\d*|\d[\d,]*)/);
     return m ? ibCleanNumber(m[1]) : null;
   }
-  function ibFixRange(n, def) {
+  function ibFixRange(n, def, raw) {
     if (n == null) return null;
+    if (def.key === 'bmr') {
+      // '1.642' '1,642' = 천 단위 표기 → 1642 (소수점으로 오해하지 않는다)
+      const th = String(raw || '').match(/^\s*(\d)[.,](\d{3})\s*$/);
+      let bv = th ? Number(th[1] + th[2]) : n;
+      for (let k = 0; k < 2 && bv > 0 && bv < 900; k++) bv = bv * 10;   // 164 → 1640
+      if (bv > def.hi) bv = bv / 10;                                    // 16420 → 1642
+      bv = Math.round(bv);
+      return (bv >= 900 && bv <= def.hi) ? bv : null;
+    }
     let v = n;
     for (let k = 0; k < 3 && v > def.hi; k++) v = v / 10;      // 342 → 34.2, 786 → 78.6 (소수점을 놓친 경우)
-    if (def.key === 'bmr') for (let k = 0; k < 3 && v < def.lo; k++) v = v * 10;  // 164 → 1640
-    v = def.key === 'bmr' ? Math.round(v) : Math.round(v * 10) / 10;
+    v = Math.round(v * 10) / 10;
     if (v < def.lo || v > def.hi) return null;
     return v;
   }
@@ -8082,7 +8090,7 @@ window.WITHPT_CLOUD = {
         const nums = after.match(/\d+(?:[.,]\d+)?/g) || [];
         if (nums.length >= 6) continue;                      // 신체변화 이력 줄(값이 6개 이상)
         for (let n = 0; n < nums.length; n++) {
-          const fixed = ibFixRange(ibCleanNumber(nums[n]), def);
+          const fixed = ibFixRange(ibCleanNumber(nums[n]), def, nums[n]);
           if (fixed != null) return fixed;
         }
       }
@@ -8091,7 +8099,7 @@ window.WITHPT_CLOUD = {
       if (i + 1 < lines.length && !def.re.test(lines[i + 1]) && !(def.skip && def.skip.test(lines[i + 1]))) {
         const next = ibStripScales(ibStripUnits(ibLooseInline(lines[i + 1])));
         const n2 = ibFirstNumber(next);
-        const fixed2 = n2 != null ? ibFixRange(n2, def) : null;
+        const fixed2 = n2 != null ? ibFixRange(n2, def, next) : null;
         if (fixed2 != null) return fixed2;
       }
     }
@@ -8135,7 +8143,7 @@ window.WITHPT_CLOUD = {
     if (out.bmr == null) {
       const def = IB_OCR_FIELDS[3];
       let m = text.match(/(\d{3,4}(?:[.,]\d)?)\s*k\s*cal/i);
-      if (m) out.bmr = ibFixRange(ibCleanNumber(m[1]), def);
+      if (m) out.bmr = ibFixRange(ibCleanNumber(m[1]), def, m[1]);
       if (out.bmr == null) {
         const re = /(\d{3,4})[^\n]{0,12}(\d{3,4})\s*[~\-–]\s*(\d{3,4})/g;
         let r;
