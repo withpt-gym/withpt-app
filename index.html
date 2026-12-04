@@ -7794,9 +7794,10 @@ window.WITHPT_CLOUD = {
           const iw = img.naturalWidth || img.width || 1;
           const ih = img.naturalHeight || img.height || 1;
           // 글자가 작은 결과지를 통째로 줄이면 숫자가 깨진다 → 가로 1750px 이상으로 키워서 읽는다.
-          let scale = 1750 / iw;
+          //  (원본이 이미 큰 사진은 2600px까지만 줄여 세부를 지킨다)
+          let scale = Math.max(1, 1750 / iw);
           if (scale > 2.6) scale = 2.6;
-          if (iw * scale > 2400) scale = 2400 / iw;
+          if (iw * scale > 2600) scale = 2600 / iw;
           if (!(scale > 0.2)) scale = 1;
           const cv = document.createElement('canvas');
           cv.width = Math.round(iw * scale);
