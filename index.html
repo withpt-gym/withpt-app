@@ -3374,7 +3374,7 @@ window.WITHPT_CLOUD = {
   }
 
   // ── 인앱 확인 모달 (모든 삭제·취소) ────────────────────────────────
-  //  피클 미니앱 웹뷰에서는 브라우저 confirm()이 뜨지 않으므로 화면 안 DOM 모달로 묻는다.
+  //  피클 미니앱 웹뷰에서는 브라우저 기본 확인창이 뜨지 않으므로 화면 안 DOM 모달로 묻는다.
   let cfResolve = null;
   function askConfirm(opts) {
     const box = document.getElementById('app-confirm');
