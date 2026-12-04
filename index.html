@@ -7260,6 +7260,7 @@ window.WITHPT_CLOUD = {
       await ibIdbSet(key, ibB64ToBytes(b64));
     }
     ibLangSeeded = true;
+    ibSetStatus('사진을 올리면 체중·골격근량·체지방률·기초대사량을 읽어 칸에 채워드려요. 저장 전에 꼭 숫자를 확인해 주세요.', '');
   }
   window.__withptOcrSeed = ibSeedLangCache;
 
@@ -7324,7 +7325,7 @@ window.WITHPT_CLOUD = {
           c.drawImage(img, 0, 0, cv.width, cv.height);
           let dataUrl;
           try { dataUrl = cv.toDataURL('image/jpeg', 0.92); } catch (e) { dataUrl = cv.toDataURL(); }
-          resolve({ dataUrl: dataUrl, objUrl: objUrl });
+          resolve({ dataUrl: dataUrl, objUrl: objUrl, canvas: cv });
         } catch (e) {
           URL.revokeObjectURL(objUrl);
           reject(e);
@@ -7333,6 +7334,50 @@ window.WITHPT_CLOUD = {
       img.onerror = function () { URL.revokeObjectURL(objUrl); reject(new Error('사진을 열지 못했어요')); };
       img.src = objUrl;
     });
+  }
+
+  // 흐린 사진 2차 시도: 회색조 + 오츠 임계값으로 흑백 변환(글자 경계를 살린다)
+  function ibBinaryDataUrl(cv) {
+    try {
+      const w = cv.width, h = cv.height;
+      const c = cv.getContext('2d');
+      const img = c.getImageData(0, 0, w, h);
+      const px = img.data;
+      const hist = new Array(256).fill(0);
+      const gray = new Uint8ClampedArray(w * h);
+      for (let i = 0, j = 0; i < px.length; i += 4, j++) {
+        const g = Math.round(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114);
+        gray[j] = g;
+        hist[g]++;
+      }
+      const total = w * h;
+      let sum = 0;
+      for (let t = 0; t < 256; t++) sum += t * hist[t];
+      let sumB = 0, wB = 0, best = 0, thr = 128;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (!wB) continue;
+        const wF = total - wB;
+        if (!wF) break;
+        sumB += t * hist[t];
+        const mB = sumB / wB, mF = (sum - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF);
+        if (between > best) { best = between; thr = t; }
+      }
+      for (let j = 0, i = 0; j < gray.length; j++, i += 4) {
+        const v = gray[j] > thr ? 255 : 0;
+        px[i] = px[i + 1] = px[i + 2] = v;
+        px[i + 3] = 255;
+      }
+      c.putImageData(img, 0, 0);
+      return cv.toDataURL('image/jpeg', 0.92);
+    } catch (e) {
+      return null;
+    }
+  }
+  function ibCountFound(res) {
+    if (!res) return 0;
+    return IB_OCR_FIELDS.filter(function (d) { return res[d.key] != null; }).length;
   }
 
   function ibCleanNumber(tok) {
@@ -7464,11 +7509,22 @@ window.WITHPT_CLOUD = {
       ibSetStatus('📷 사진에서 숫자를 찾는 중이에요…', 'on');
       const out = await ibRecognize(prep.dataUrl);
       const rawText = (out && out.data && out.data.text) ? out.data.text : '';
+      let res = ibParseText(rawText);
+      let usedText = rawText;
+      if (ibCountFound(res) === 0 && prep.canvas) {
+        ibSetStatus('🔍 사진이 흐려서 흑백으로 바꿔 한 번 더 읽어보는 중…', 'on');
+        const binUrl = ibBinaryDataUrl(prep.canvas);
+        if (binUrl) {
+          const out2 = await ibRecognize(binUrl);
+          const text2 = (out2 && out2.data && out2.data.text) ? out2.data.text : '';
+          const res2 = ibParseText(text2);
+          if (ibCountFound(res2) > 0) { res = res2; usedText = text2; }
+        }
+      }
       if (textEl) {
-        textEl.textContent = rawText.trim() ? rawText.trim().slice(0, 1200) : '(글자를 찾지 못했어요)';
+        textEl.textContent = String(usedText || '').trim() ? String(usedText).trim().slice(0, 1200) : '(글자를 찾지 못했어요)';
         textEl.style.display = 'block';
       }
-      const res = ibParseText(rawText);
       const filled = ibFillFromOcr(res);
       const got = IB_OCR_FIELDS.filter(function (d) { return res[d.key] != null; }).map(function (d) { return d.label; });
       const miss = IB_OCR_FIELDS.filter(function (d) { return res[d.key] == null && d.key !== 'bmr'; }).map(function (d) { return d.label; });
