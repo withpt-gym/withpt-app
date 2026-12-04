@@ -466,7 +466,7 @@
 
   /* AI Diet Tab */
   .diet-goal-card {
-    background: linear-gradient(135deg, rgba(243,112,33,0.15), rgba(59, 130, 246, 0.12));
+    background: linear-gradient(135deg, rgba(243,112,33,0.14), rgba(255,232,214,0.95));
     border: 1px solid rgba(243,112,33,0.35);
     border-radius: 16px;
     padding: 14px 16px;
@@ -982,7 +982,7 @@
   }
   .admin-subtabs {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 4px;
     margin-bottom: 14px;
   }
@@ -1137,10 +1137,11 @@
     position: absolute;
     left: 6px;
     top: 6px;
-    background: rgba(24,24,27,0.05);
-    color: #27272A;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid rgba(24,24,27,0.06);
+    color: #C2410C;
     font-size: 9.5px;
-    font-weight: 700;
+    font-weight: 800;
     padding: 2px 6px;
     border-radius: 5px;
     z-index: 2;
@@ -1323,8 +1324,19 @@
   }
   .pill-tag { background: var(--accent-soft); color: var(--accent-2); }
   .ticket-card { border-color: #F6D8C4; }
-  .btn-book { box-shadow: 0 6px 16px rgba(243,112,33,0.28); }
-  .tabbar { box-shadow: 0 -2px 14px rgba(24,24,27,0.05); }
+  .btn-book { box-shadow: 0 4px 12px rgba(243,112,33,0.22); }
+  .tabbar {
+    box-shadow: 0 -2px 14px rgba(24,24,27,0.05);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  @media (min-width: 700px) {
+    nav.tabbar { border-radius: 18px 18px 0 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+  }
+  .mini-act-btn.plain { background: #F4F2EF; border-color: #E7E4DF; color: #3F3F46; }
+  @media (max-width: 480px) {
+    .admin-subtabs { grid-template-columns: repeat(3, 1fr); }
+  }
   .bf-anim-stage { background: linear-gradient(180deg, #FFFDFB, #FFF6EE); border-color: #F1E7DE; }
   .burnfit-sheet { box-shadow: 0 -12px 40px rgba(24,24,27,0.22); }
   .guide-sec > summary { color: var(--text); }
@@ -1374,7 +1386,7 @@
         <div style="display:flex;gap:8px;align-items:center;">
           <button class="mini-act-btn" id="mark-all-read-btn">모두 읽음</button>
           <button class="mini-act-btn danger" id="clear-read-notices-btn">읽은 알림 지우기</button>
-          <button class="mini-act-btn danger" id="close-notice-modal">닫기</button>
+          <button class="mini-act-btn plain" id="close-notice-modal">닫기</button>
         </div>
       </div>
       <div id="notice-modal-list"></div>
