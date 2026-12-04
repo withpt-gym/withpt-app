@@ -2673,6 +2673,11 @@ window.WITHPT_CLOUD = {
 </script>
 <script>
 (() => {
+  // 값이 배열이어야 하는 데이터를 안전하게 읽는다(서버·기기에 객체가 남아 있어도 화면이 죽지 않게)
+  function arrOf(v, dflt) {
+    if (Array.isArray(v)) return v;
+    return dflt === undefined ? [] : dflt;
+  }
   // Toast
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -3189,7 +3194,7 @@ window.WITHPT_CLOUD = {
   const MONTH_SCHED_KEY = 'withpt_demo_month_sched';
   const NOTICE_KEY = 'withpt_demo_notices';
 
-  let memberNotices = JSON.parse(localStorage.getItem(NOTICE_KEY) || '[]');
+  let memberNotices = arrOf(JSON.parse(localStorage.getItem(NOTICE_KEY) || '[]'), []);
   const WD_KR = ['일', '월', '화', '수', '목', '금', '토'];
   function fmtNoticeTime(d) {
     if (!d || isNaN(d.getTime())) d = new Date();
@@ -3343,7 +3348,7 @@ window.WITHPT_CLOUD = {
     });
   });
 
-  let bookedIds = JSON.parse(localStorage.getItem(BOOK_KEY) || '[]');
+  let bookedIds = arrOf(JSON.parse(localStorage.getItem(BOOK_KEY) || '[]'), []);
   let policy = Object.assign(
     { resHours: 1, canHours: 2, maxConcurrent: 3, maxWeekly: 3, advanceDays: 7 },
     JSON.parse(localStorage.getItem(POLICY_KEY) || '{}')
@@ -3355,7 +3360,7 @@ window.WITHPT_CLOUD = {
     { id: 's4', h: '19:30', name: '저녁 그룹피티 · 스쿼트/전신', coach: '박주용 대표', base: 4, max: 6 },
     { id: 's5', h: '20:30', name: '야간 그룹피티 · 체력/근력', coach: '박주용 대표', base: 3, max: 6 }
   ];
-  let scheduleTemplate = JSON.parse(localStorage.getItem(SCHED_KEY) || JSON.stringify(defaultSchedule));
+  let scheduleTemplate = arrOf(JSON.parse(localStorage.getItem(SCHED_KEY) || 'null'), defaultSchedule);
   let monthSchedules = JSON.parse(localStorage.getItem(MONTH_SCHED_KEY) || '{}');
 
   // ── 시간표 기간(생성·표시 범위) 도우미 ──
@@ -3805,7 +3810,7 @@ window.WITHPT_CLOUD = {
     { id: 'p2', name: '수험생 30회권', type: '횟수제 그룹PT', count: 30, days: 90, price: 660000, active: true },
     { id: 'p3', name: '그룹PT 20회권', type: '횟수제 그룹PT', count: 20, days: 60, price: 500000, active: true }
   ];
-  let products = JSON.parse(localStorage.getItem(PROD_KEY) || JSON.stringify(defaultProducts));
+  let products = arrOf(JSON.parse(localStorage.getItem(PROD_KEY) || 'null'), defaultProducts);
 
   function addDaysStr(daysToAdd) {
     const d = new Date();
@@ -3853,7 +3858,7 @@ window.WITHPT_CLOUD = {
     { id: 'm2', name: '이수진', phone: '010-9230-1142', prodName: '그룹PT 20회권', remain: 3, total: 20, expire: addDaysStr(5), pay: '계좌이체' },
     { id: 'm3', name: '박민준', phone: '010-7712-8904', prodName: '수험생 30회권', remain: 26, total: 30, expire: addDaysStr(82), pay: '카드' }
   ];
-  let members = JSON.parse(localStorage.getItem(MEM_KEY) || JSON.stringify(defaultMembers));
+  let members = arrOf(JSON.parse(localStorage.getItem(MEM_KEY) || 'null'), defaultMembers);
 
   // ===== 회원 로그인 세션 (등록된 회원만 회원 화면 입장) =====
   const LOGIN_KEY = 'withpt_logged_in_member_id';
@@ -4574,7 +4579,7 @@ window.WITHPT_CLOUD = {
         toast(`${num}번 락커가 반납되었어요`);
       });
     } else {
-      const memOpts = members.map(m => `<option value="${m.name}">${m.name} (${m.phone.slice(-4)})</option>`).join('');
+      const memOpts = members.map(m => `<option value="${m.name}">${m.name} (${String(m.phone || '').slice(-4)})</option>`).join('');
       document.getElementById('locker-ed-body').innerHTML = `
         <div class="form-row">
           <label class="fld">
@@ -5091,7 +5096,7 @@ window.WITHPT_CLOUD = {
   function renderPushPanel() {
     const sel = document.getElementById('push-target');
     sel.innerHTML = `<option value="ALL">📢 전체 회원 (공지사항)</option>` +
-      members.map(m => `<option value="${m.name}">👤 ${m.name} (${m.phone.slice(-4)})</option>`).join('');
+      members.map(m => `<option value="${m.name}">👤 ${m.name} (${String(m.phone || '').slice(-4)})</option>`).join('');
 
     document.getElementById('push-log-count').textContent = `${memberNotices.length}건`;
     if (memberNotices.length === 0) {
@@ -5396,7 +5401,19 @@ window.WITHPT_CLOUD = {
     { id: 4, day: '수', date: '12.02', ex: '랫풀다운', kg: 45, reps: 15, sets: 4, memo: '어깨 내리고 등으로 당김' },
     { id: 5, day: '금', date: '11.28', ex: '덤벨 프레스', kg: 22.5, reps: 10, sets: 4, memo: '마지막 2개 보조' }
   ];
-  let logs = JSON.parse(localStorage.getItem(LOG_KEY) || JSON.stringify(defaultLogs));
+  // 운동일지·식단 값은 회원별 맵({ "<memberId>": [...] })으로도 저장된다(관리자 화면·클라우드 원본).
+  //  · 회원: 배열  · 관리자/기타: 맵을 펼쳐서 모든 기록을 보여준다(회원별 구분 없이 전체 일지)
+  //  맵을 배열로 잘못 읽으면 화면 스크립트가 죽어 클라우드 동기화까지 멈추므로 반드시 펼쳐서 받는다.
+  function ownerList(v, dflt) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      const out = [];
+      Object.keys(v).forEach(k => { const a = v[k]; if (Array.isArray(a)) a.forEach(x => out.push(x)); });
+      return out;
+    }
+    return (v === null || v === undefined) ? dflt : [];
+  }
+  let logs = ownerList(JSON.parse(localStorage.getItem(LOG_KEY) || 'null'), defaultLogs);
 
   // ── 종목별 기록 단위 (무게 kg / 푸쉬업 칸 / 맨몸) ──
   //  신형 기록: setsList = [{ weight: 60, reps: 12 }, ...]  (푸쉬업은 weight 자리에 칸수, 맨몸은 0)
@@ -6238,7 +6255,7 @@ window.WITHPT_CLOUD = {
       advice: '목표 68kg 감량 속도에 아주 완벽한 클린 단백질 식단이에요! 저녁 수업 전 탄수화물 에너지도 충분합니다.'
     }
   ];
-  let diets = JSON.parse(localStorage.getItem(DIET_KEY) || JSON.stringify(defaultDiets));
+  let diets = ownerList(JSON.parse(localStorage.getItem(DIET_KEY) || 'null'), defaultDiets);
 
   document.querySelectorAll('.quick-chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -6770,20 +6787,20 @@ window.WITHPT_CLOUD = {
       memberNotices.forEach(normalizeNoticeTime);
       renderMemberNotices();
     }
-    if (touched[BOOK_KEY]) { bookedIds = read(BOOK_KEY, []); renderClasses(); }
+    if (touched[BOOK_KEY]) { bookedIds = arrOf(read(BOOK_KEY, null), []); renderClasses(); }
     if (touched[POLICY_KEY]) {
       policy = Object.assign({ resHours: 1, canHours: 2, maxConcurrent: 3, maxWeekly: 3, advanceDays: 7 }, read(POLICY_KEY, {}));
       renderClasses();
     }
-    if (touched[SCHED_KEY]) { scheduleTemplate = read(SCHED_KEY, defaultSchedule); renderDates(); renderClasses(); }
+    if (touched[SCHED_KEY]) { scheduleTemplate = arrOf(read(SCHED_KEY, null), defaultSchedule); renderDates(); renderClasses(); }
     if (touched[MONTH_SCHED_KEY]) { monthSchedules = read(MONTH_SCHED_KEY, {}); buildDays(); renderDates(); renderClasses(); }
     if (touched[RANGE_KEY]) {
       const r = read(RANGE_KEY, null);
       if (r && isYmd(r.start) && isYmd(r.end)) { schedRange = { start: r.start, end: r.end }; buildDays(); renderDates(); }
     }
-    if (touched[PROD_KEY]) { products = read(PROD_KEY, defaultProducts); renderProducts(); }
+    if (touched[PROD_KEY]) { products = arrOf(read(PROD_KEY, null), defaultProducts); renderProducts(); }
     if (touched[MEM_KEY]) {
-      members = read(MEM_KEY, defaultMembers);
+      members = arrOf(read(MEM_KEY, null), defaultMembers);
       applyMemberSession();
       renderMembers();
       renderAdminPanel();
@@ -6793,9 +6810,9 @@ window.WITHPT_CLOUD = {
     }
     if (touched[LOCK_CNT_KEY]) { lockerTotalCount = Number(localStorage.getItem(LOCK_CNT_KEY) || 24); renderLockers(); }
     if (touched[LOCK_KEY]) { lockers = read(LOCK_KEY, defaultLockers); renderLockers(); }
-    if (touched[LOG_KEY]) { logs = read(LOG_KEY, defaultLogs); renderLogs(); }
+    if (touched[LOG_KEY]) { logs = ownerList(read(LOG_KEY, null), defaultLogs); renderLogs(); }
     if (touched[WOD_KEY]) { wodStore = read(WOD_KEY, {}); try { migrateLegacyWodSpecs(); } catch (e) {} renderWod(); renderWodAdmin(); }
-    if (touched[DIET_KEY]) { diets = read(DIET_KEY, defaultDiets); renderDietHistory(); }
+    if (touched[DIET_KEY]) { diets = ownerList(read(DIET_KEY, null), defaultDiets); renderDietHistory(); }
   };
 
   // 최초 시드 + 동기화 시작 (이 기기에 실제 데이터가 있으면 관리자 로그인 후 1회 업로드)
