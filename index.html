@@ -733,7 +733,7 @@
   #guide-btn:active { border-color: #F37021; }
   /* 좁은 폭(아이폰 390 / 안드로이드 360)에서도 제목과 버튼이 한 줄에 깔끔히 들어가게 */
   @media (max-width: 430px) {
-    #guide-btn .guide-label { display: none; }
+    #guide-btn { padding: 0 8px; font-size: 10.5px; letter-spacing: -0.2px; }
     header { gap: 6px; padding-left: 12px; padding-right: 12px; }
     .brand { gap: 8px; }
     .logo-badge { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
@@ -742,7 +742,8 @@
   }
   @media (max-width: 380px) {
     .logo-badge { width: 28px; height: 28px; font-size: 12px; }
-    .mode-switch .mode-btn { padding: 4px 6px; font-size: 10.5px; }
+    .mode-switch .mode-btn { padding: 4px 5px; font-size: 10px; }
+    #guide-btn { padding: 0 7px; font-size: 10px; }
     #bell-btn { width: 30px !important; height: 30px !important; font-size: 14px; }
   }
   .guide-sec {
@@ -1458,6 +1459,74 @@
   .res-cancel.armed { background:#DC2626; color:#fff; border-color:#DC2626; }
   .res-cancel:disabled { opacity:.6; }
   .res-empty { font-size:12px; color:#6B7280; text-align:center; padding:16px 12px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; }
+
+  /* ── 인앱 확인 모달 (삭제·취소) — 에르메스 오렌지 ───────────────── */
+  #app-confirm {
+    display: none; position: fixed; inset: 0; z-index: 300;
+    background: rgba(17,17,19,0.52); backdrop-filter: blur(3px);
+    align-items: center; justify-content: center; padding: 22px;
+  }
+  #app-confirm.open { display: flex; }
+  .cf-sheet {
+    width: 100%; max-width: 340px; background: #FFFFFF;
+    border-radius: 20px; padding: 20px 18px 16px;
+    border: 1px solid rgba(243,112,33,0.30);
+    box-shadow: 0 24px 60px rgba(24,24,27,0.30);
+    animation: cf-pop .17s ease-out;
+  }
+  @keyframes cf-pop { from { transform: translateY(10px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+  .cf-icon {
+    width: 46px; height: 46px; border-radius: 15px; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    background: linear-gradient(135deg, rgba(243,112,33,0.16), rgba(243,112,33,0.32));
+    border: 1px solid rgba(243,112,33,0.42);
+  }
+  .cf-title { text-align: center; font-size: 15.5px; font-weight: 800; color: #18181B; line-height: 1.4; }
+  .cf-detail {
+    margin-top: 10px; background: #FFF7F1; border: 1px solid #F6D8C4;
+    border-radius: 12px; padding: 9px 11px; font-size: 12px; color: #9A3412;
+    line-height: 1.6; word-break: break-word;
+  }
+  .cf-detail b { color: #C2410C; }
+  .cf-note { margin-top: 8px; text-align: center; font-size: 11px; color: #6B7280; line-height: 1.5; }
+  .cf-actions { display: flex; gap: 8px; margin-top: 15px; }
+  .cf-btn {
+    flex: 1; padding: 12px 8px; border-radius: 12px; font-family: inherit;
+    font-size: 13.5px; font-weight: 800; cursor: pointer; border: 1px solid var(--border);
+  }
+  .cf-btn.no { background: #F4F2EF; color: #3F3F46; }
+  .cf-btn.no:active { background: #EAE6E0; }
+  .cf-btn.yes {
+    background: linear-gradient(135deg, #F37021, #E05E12); color: #FFFFFF; border-color: #E05E12;
+    box-shadow: 0 6px 16px rgba(243,112,33,0.30);
+  }
+  .cf-btn.yes:active { transform: translateY(1px); }
+
+  /* ── 종목별 성장 추이 (인바디 스타일) ───────────────────────────── */
+  .growth-stat { margin-top: 10px; font-size: 13px; line-height: 1.5; }
+  .growth-chart-wrap {
+    margin-top: 8px; background: linear-gradient(180deg, #FFFDFB, #FFF8F3);
+    border: 1px solid #F3E3D7; border-radius: 12px; padding: 6px 4px 2px;
+  }
+  .growth-note { font-size: 10.5px; color: #B45309; margin-top: 4px; padding-left: 4px; }
+  .growth-empty {
+    text-align: center; font-size: 12px; color: #6B7280; line-height: 1.6;
+    background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px;
+    padding: 18px 12px; margin-top: 10px;
+  }
+  .growth-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11.5px; }
+  .growth-table th {
+    text-align: left; font-size: 10.5px; font-weight: 800; color: #9A3412;
+    background: #FFF3EA; padding: 7px 6px; border-bottom: 1px solid #F3E3D7;
+  }
+  .growth-table td { padding: 8px 6px; border-bottom: 1px solid rgba(24,24,27,0.07); color: #3F3F46; vertical-align: top; }
+  .growth-table tr:last-child td { border-bottom: none; }
+  .growth-table td:first-child { font-weight: 800; color: #18181B; white-space: nowrap; }
+  .growth-table td.sets { font-size: 11px; color: #6B7280; line-height: 1.45; }
+  .growth-table td.num { font-weight: 800; color: #C2410C; white-space: nowrap; }
+  .growth-table td ol { margin: 0; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 3px; }
+  .growth-table td ol li { background: #F7F4F0; border: 1px solid #EDE7E0; border-radius: 6px; padding: 1px 5px; }
+  .wod-move:disabled { opacity: .28; }
 </style>
 </head>
 <body>
@@ -1471,7 +1540,7 @@
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
-      <button id="guide-btn" type="button" title="앱 사용법" aria-label="앱 사용법 열기">❓<span class="guide-label"> 사용법</span></button>
+      <button id="guide-btn" type="button" title="앱 사용법" aria-label="앱 사용법 열기">사용법</button>
       <button id="bell-btn" style="position:relative;background:var(--surface);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;">
         🔔
         <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#DC2626;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px;">0</span>
@@ -1503,6 +1572,34 @@
     </div>
   </div>
 
+  <!-- 🗑️ 인앱 확인 모달 (모든 삭제·취소) -->
+  <div id="app-confirm" role="dialog" aria-modal="true" aria-labelledby="cf-title">
+    <div class="cf-sheet">
+      <div class="cf-icon" id="cf-icon">🗑️</div>
+      <div class="cf-title" id="cf-title">정말 삭제할까요?</div>
+      <div class="cf-detail" id="cf-detail" style="display:none;"></div>
+      <div class="cf-note" id="cf-note">삭제하면 되돌릴 수 없어요.</div>
+      <div class="cf-actions">
+        <button type="button" class="cf-btn no" id="cf-no">아니오</button>
+        <button type="button" class="cf-btn yes" id="cf-yes">네, 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📈 회원별 종목 성장 추이 (관리자) -->
+  <div id="mem-growth-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.49);z-index:88;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:520px;background:#FFFFFF;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:#FFFFFF;padding:2px 0 10px;z-index:2;border-bottom:1px solid rgba(24,24,27,0.09);">
+        <div style="min-width:0;">
+          <strong style="font-size:15px;color:#18181B;" id="mem-growth-title">📈 종목별 성장 추이</strong>
+          <div style="font-size:10.5px;color:#6B7280;margin-top:2px;" id="mem-growth-sub">회원의 무게·횟수 변화를 확인하세요</div>
+        </div>
+        <button id="close-mem-growth" type="button" aria-label="닫기" style="flex:0 0 auto;background:#F4F2EF;border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#27272A;font-size:14px;cursor:pointer;font-family:inherit;">✕</button>
+      </div>
+      <div id="mem-growth-body" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
   <!-- ❓ 회원용 사용법 모달 -->
   <div id="guide-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.49);z-index:90;align-items:flex-end;justify-content:center;">
     <div style="width:100%;max-width:480px;background:#FFFFFF;border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;">
@@ -1528,7 +1625,7 @@
         <details class="guide-sec">
           <summary>② 수업 예약 &amp; 취소</summary>
           <div class="guide-sec-body">
-            <span class="g-step">· 아래 <b>📅 수업예약</b> 탭에서 날짜를 고르고, 원하는 시간 카드를 누르면 예약돼요. 예약한 카드를 한 번 더 누르면 취소됩니다.</span>
+            <span class="g-step">· 아래 <b>📅 수업예약</b> 탭에서 날짜를 고르고, 원하는 시간 카드를 누르면 예약돼요. 예약한 카드를 누르면 확인 창이 뜨고 <b>[네, 취소]</b>를 누르면 취소됩니다.</span>
             <span class="g-step">· 예약은 <b>수업 시작 <span id="g-res-hours">1</span>시간 전</b>까지, 취소는 <b><span id="g-can-hours">2</span>시간 전</b>까지 가능해요.</span>
             <span class="g-step">· 한 번에 <b id="g-concurrent">동시 3회</b>, <b id="g-weekly">주 3회</b>까지 예약할 수 있어요.</span>
             <span class="g-step">· 예약은 <b>오늘부터 <b id="g-advance">7</b>일 앞</b>까지만 열려요.</span>
@@ -1546,6 +1643,7 @@
             <span class="g-step">· <b>오늘의 루틴</b>에서 종목을 톡 누르면 아래 <b>운동 기록</b>의 종목이 그 종목으로 바뀌고 <b>직전 무게·횟수</b>가 자동으로 채워져요. 숫자만 고쳐 <b>저장</b>하면 끝! 3D 동작을 보고 싶으면 옆의 <b>🎬 모션</b>을 누르세요.</span>
             <span class="g-step">· 지난번 기록을 불러오면 <b>이전 무게 그대로</b> 시작할 수 있어요.</span>
             <span class="g-step">· 4세트 이상에서 <b>1·2세트 15회 이상, 3·4세트 10회 이상</b>을 <b>같은 무게로 2회 연속</b> 성공하면 <b>🔥 증량 타이밍</b> 신호가 떠요. 실제로 올릴 무게는 코치와 상의해 주세요.</span>
+            <span class="g-step">· <b>📊 종목별 성장 추이</b> 카드에서 종목을 고르면 <b>무게·횟수 변화 그래프</b>와 <b>날짜별 표(최고 무게·세트별 횟수·총 볼름)</b>로 내 성장을 한눈에 볼 수 있어요. 푸쉬업은 <b>칸</b> 기준으로 보여 줘요.</span>
           </div>
         </details>
 
@@ -1576,14 +1674,14 @@
             <span class="g-step">· 읽은 숫자는 <b>자동으로 저장되지 않아요.</b> 칸에 채워진 값을 눈으로 확인하고, 틀린 값은 직접 고친 뒤 <b>저장</b>을 눌러 주세요.</span>
             <span class="g-step">· 사진이 흐리거나 일부를 못 읽으면 <b>직접 입력</b>하면 됩니다. (측정일·체중·골격근량·체지방률은 꼭 필요해요)</span>
             <span class="g-step">· 저장하면 <b>변화 그래프·직전 대비 변화량·최근 기록</b>에 바로 반영되고, <b>AI식단의 현재 체중</b>도 함께 맞춰져요.</span>
-            <span class="g-step">· 같은 날짜로 다시 저장하면 그날 기록이 새 수치로 바뀌고, 삭제는 <b>삭제 버튼을 두 번</b> 눌러 확인해요.</span>
+            <span class="g-step">· 같은 날짜로 다시 저장하면 그날 기록이 새 수치로 바뀌고, 삭제는 <b>확인 창에서 [네, 삭제]</b>를 눌러요.</span>
           </div>
         </details>
 
         <details class="guide-sec">
           <summary>⑦ 알림함 · 전자계약서 · 비밀번호 변경</summary>
           <div class="guide-sec-body">
-            <span class="g-step">· <b>🔔 알림함</b>: 공지·계약서 도착 알림이 쌓여요. 항목의 <b>×</b>로 지우거나 <b>읽은 알림 지우기</b>로 한 번에 정리할 수 있어요.</span>
+            <span class="g-step">· <b>🔔 알림함</b>: 공지·계약서 도착 알림이 쌓여요. 항목의 <b>×</b>로 지우거나 <b>읽은 알림 지우기</b>로 한 번에 정리할 수 있어요. (지울 때는 확인 창이 떠요)</span>
             <span class="g-step">· <b>전자계약서</b>: 계약서가 도착하면 수업예약 탭 위에 <b>서명 배너</b>가 떠요. 내용을 확인하고 <b>손가락으로 서명 → 저장</b>하면 <b>메일 보내기·공유·서명본 이미지 저장</b>으로 사본을 받을 수 있어요.</span>
             <span class="g-step">· <b>비밀번호 변경</b>: <b>수업예약</b> 탭 맨 위 <b>내 정보 카드</b>의 <b>🔑 비밀번호 변경</b>에서 숫자 4~8자리로 바꿀 수 있어요.</span>
           </div>
@@ -1917,10 +2015,27 @@
           </label>
         </div>
         <div class="sec-head" style="margin-top:12px;">
-          <span class="sec-title" style="font-size:13px;">📋 현재 요일 루틴</span>
+          <span class="sec-title" style="font-size:13px;">📋 현재 요일 루틴 <span id="wod-day-label" style="font-size:11px;font-weight:700;color:#C2410C;"></span></span>
         </div>
         <div id="wod-admin-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <button class="btn owner-only" id="wod-reset-btn" style="width:100%;margin-top:10px;background:var(--surface-2);color:#27272A;border:1px solid var(--border);">↩️ 이 요일을 기본 루틴으로 되돌리기</button>
+
+        <!-- 🔄 다른 요일과 루틴 통째로 맞바꾸기 -->
+        <div style="margin-top:12px;padding:11px;border:1px dashed rgba(243,112,33,0.45);border-radius:12px;background:#FFF9F5;">
+          <div style="font-size:12.5px;font-weight:800;color:#9A3412;margin-bottom:6px;">🔄 다른 요일과 맞바꾸기</div>
+          <div style="font-size:11px;color:#6B7280;line-height:1.5;margin-bottom:8px;">지금 보고 있는 요일의 루틴을 다른 요일 루틴과 <b>통째로</b> 바꿔요.</div>
+          <div style="display:flex;gap:6px;align-items:flex-end;">
+            <label class="fld" style="flex:1;min-width:0;">현재 요일
+              <input type="text" id="wod-swap-from" value="" readonly style="background:var(--surface-2);" />
+            </label>
+            <div style="padding-bottom:11px;font-size:15px;color:#C2410C;flex:0 0 auto;">↔</div>
+            <label class="fld" style="flex:1;min-width:0;">바꿀 요일
+              <select id="wod-swap-to"></select>
+            </label>
+          </div>
+          <button type="button" class="btn owner-only" id="wod-swap-btn" style="width:100%;margin-top:9px;background:rgba(243,112,33,0.14);color:#C2410C;border:1px solid rgba(243,112,33,0.5);font-weight:800;">🔄 루틴 맞바꾸기</button>
+        </div>
+
+        <div class="sec-note" style="margin-top:10px;">종목 순서는 각 종목 왼쪽의 <b>▲ / ▼</b> 로 바꿔요. 바꾸는 즉시 저장되고 회원 화면에도 바로 반영됩니다.</div>
       </div>
 
       <div class="card" style="margin-bottom:14px;border-color:rgba(243,112,33,0.35);">
@@ -2345,6 +2460,16 @@
         <span class="sec-note" id="log-count">0건 · 터치 시 기록 불러오기</span>
       </div>
       <div id="log-list"></div>
+
+      <!-- 📊 종목별 성장 추이 (인바디 스타일 그래프 + 표) -->
+      <div class="card" id="growth-card" style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px;">
+          <span class="sec-title">📊 종목별 성장 추이</span>
+          <span style="font-size:11px;font-weight:700;color:#C2410C;" id="growth-count"></span>
+        </div>
+        <div class="sec-note">종목을 고르면 <b>날짜별 최고 무게·볼륨</b> 변화가 인바디 그래프처럼 보여요. 아래 표에서 <b>세트별 횟수</b>까지 확인하세요.</div>
+        <div id="growth-pick-holder"></div>
+      </div>
     </section>
 
     <!-- 3. AI 식단일지 -->
@@ -3248,6 +3373,47 @@ window.WITHPT_CLOUD = {
     toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2000);
   }
 
+  // ── 인앱 확인 모달 (모든 삭제·취소) ────────────────────────────────
+  //  피클 미니앱 웹뷰에서는 브라우저 confirm()이 뜨지 않으므로 화면 안 DOM 모달로 묻는다.
+  let cfResolve = null;
+  function askConfirm(opts) {
+    const box = document.getElementById('app-confirm');
+    if (!box) return Promise.resolve(false);
+    if (cfResolve) closeConfirm(false);
+    const o = opts || {};
+    document.getElementById('cf-icon').textContent = o.icon || '🗑️';
+    document.getElementById('cf-title').textContent = o.title || '정말 삭제할까요?';
+    const dEl = document.getElementById('cf-detail');
+    if (o.detail) { dEl.innerHTML = o.detail; dEl.style.display = 'block'; }
+    else { dEl.innerHTML = ''; dEl.style.display = 'none'; }
+    const nEl = document.getElementById('cf-note');
+    if (o.note === '') { nEl.textContent = ''; nEl.style.display = 'none'; }
+    else { nEl.textContent = o.note || '삭제하면 되돌릴 수 없어요.'; nEl.style.display = 'block'; }
+    document.getElementById('cf-yes').textContent = o.yes || '네, 삭제';
+    document.getElementById('cf-no').textContent = o.no || '아니오';
+    box.classList.add('open');
+    box.style.display = 'flex';
+    setTimeout(() => { const b = document.getElementById('cf-no'); if (b) { try { b.focus(); } catch (e) {} } }, 30);
+    return new Promise(resolve => { cfResolve = resolve; });
+  }
+  function closeConfirm(ok) {
+    const box = document.getElementById('app-confirm');
+    if (box) { box.classList.remove('open'); box.style.display = 'none'; }
+    const r = cfResolve; cfResolve = null;
+    if (r) r(!!ok);
+  }
+  (function bindConfirm() {
+    const box = document.getElementById('app-confirm');
+    if (!box) return;
+    document.getElementById('cf-no').addEventListener('click', () => closeConfirm(false));
+    document.getElementById('cf-yes').addEventListener('click', () => closeConfirm(true));
+    box.addEventListener('click', (e) => { if (e.target === box) closeConfirm(false); });
+    document.addEventListener('keydown', (e) => {
+      if (!cfResolve) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeConfirm(false); }
+    });
+  })();
+
   // ===================================================================
   //  운동 DB (28종목 + 바벨 백스쿼트) — 운동영상 탭 / 운동일지 공용
   //  metric: 'kg' = 무게 입력, 'steps' = 높이(칸) 입력, 'body' = 맨몸
@@ -3619,6 +3785,9 @@ window.WITHPT_CLOUD = {
       btn.classList.add('active');
       document.getElementById(btn.dataset.tab).classList.add('active');
       if (btn.dataset.tab === 'tab-inbody') renderInbody();
+      if (btn.dataset.tab === 'tab-log' && typeof renderGrowth === 'function') {
+        requestAnimationFrame(() => { try { renderGrowth(); } catch (e) {} });
+      }
     });
   });
 
@@ -3800,10 +3969,18 @@ window.WITHPT_CLOUD = {
       .filter(n => !dismissed.has(String(n.id)))
       .map(n => (readIds.has(String(n.id)) ? Object.assign({}, n, { read: true }) : n));
   }
-  function deleteNotice(id) {
+  async function deleteNotice(id) {
     const sid = String(id);
+    const n = (memberNotices || []).find(x => String(x.id) === sid);
     const C = window.WithptCloud;
     if (!C || !C.dismissNotices) { toast('서버에 연결되지 않아 지울 수 없어요'); return; }
+    const ok = await askConfirm({
+      title: '정말 이 알림을 지울까요?',
+      detail: n ? escHtml(String(n.msg || '').slice(0, 90)) : '알림을 지워요.',
+      icon: '🔔',
+      yes: '네, 지우기'
+    });
+    if (!ok) return;
     localDismissed.add(sid);
     renderMemberNotices();
     C.dismissNotices({ ids: [sid] }).then(res => {
@@ -3888,9 +4065,16 @@ window.WITHPT_CLOUD = {
     toast('모든 알림을 읽음 처리했어요');
   });
   const clearReadBtn = document.getElementById('clear-read-notices-btn');
-  if (clearReadBtn) clearReadBtn.addEventListener('click', () => {
+  if (clearReadBtn) clearReadBtn.addEventListener('click', async () => {
     const readIds = myNoticeList().filter(n => n.read).map(n => String(n.id));
     if (!readIds.length) { toast('지울 읽은 알림이 없어요'); return; }
+    const ok = await askConfirm({
+      title: '읽은 알림을 모두 지울까요?',
+      detail: `읽은 알림 <b>${readIds.length}건</b>을 알림함에서 지워요.`,
+      icon: '🔔',
+      yes: `네, ${readIds.length}건 지우기`
+    });
+    if (!ok) return;
     const C = window.WithptCloud;
     if (!C || !C.dismissNotices) { toast('서버에 연결되지 않아 지울 수 없어요'); return; }
     readIds.forEach(id => localDismissed.add(id));
@@ -4001,7 +4185,6 @@ window.WITHPT_CLOUD = {
   const delWeekdays = new Set();   // 비어 있으면 전체 요일
   let genArmed = false;
   let delArmed = false;
-  let dayDelArmed = null;
   let delInputsInit = false;
 
   // Initial seed for the visible range if empty
@@ -4248,10 +4431,19 @@ window.WITHPT_CLOUD = {
     btn.textContent = `🗑️ ${t.clsCnt}개 수업 삭제하기`;
   });
 
-  document.getElementById('del-run-btn').addEventListener('click', () => {
+  document.getElementById('del-run-btn').addEventListener('click', async () => {
     if (!delArmed) return;
     const t = delTargets();
     if (!t.clsCnt) { resetDelArm(); return; }
+    const wkTxt = delWeekdays.size ? '매주 ' + ['월', '화', '수', '목', '금', '토', '일'].filter(w => delWeekdays.has(w)).join('·') + '요일' : '모든 요일';
+    const timeTxt = t.time ? `${t.time} 시간대` : '모든 시간';
+    const ok = await askConfirm({
+      title: '정말 수업을 삭제할까요?',
+      detail: `<b>${t.dayCnt}일 · ${t.clsCnt}개 수업</b><br>${fmtDay(t.start)} ~ ${fmtDay(t.end)} · ${wkTxt} · ${timeTxt}`,
+      yes: `네, ${t.clsCnt}개 삭제`,
+      note: '이 기간에 잡힌 예약도 함께 정리돼요.'
+    });
+    if (!ok) return;
     t.ids.forEach(id => {
       monthSchedules[id] = (monthSchedules[id] || []).filter(sl => t.time ? sl.h !== t.time : false);
     });
@@ -4270,7 +4462,6 @@ window.WITHPT_CLOUD = {
 
   // ── 날짜별 개별 삭제 ──
   function renderDayMgmt(resetArm) {
-    if (resetArm) dayDelArmed = null;
     const inp = document.getElementById('day-mgmt-date');
     const box = document.getElementById('day-mgmt-list');
     if (!inp || !box) return;
@@ -4282,26 +4473,31 @@ window.WITHPT_CLOUD = {
     }
     box.innerHTML = arr.map(s => {
       const key = `${id}|${s.id}|${s.h}`;
-      const armed = dayDelArmed === key;
       return `
       <div class="log-item" style="cursor:default;">
         <div>
           <div class="log-ex">${s.h} · ${s.name}</div>
           <div class="log-sub">${s.coach} · 정원 ${s.max}명</div>
         </div>
-        <button class="mini-act-btn danger owner-only" data-day-del="${key}">${armed ? '정말 삭제?' : '삭제'}</button>
+        <button class="mini-act-btn danger owner-only" data-day-del="${key}">삭제</button>
       </div>`;
     }).join('') + `
-      <button class="btn owner-only" data-day-del-all="${id}" style="width:100%;margin-top:4px;background:rgba(244,63,94,0.14);color:#DC2626;border:1px solid rgba(244,63,94,0.35);">${dayDelArmed === 'ALL|' + id ? '정말 이 날 전체 삭제?' : '이 날 수업 전체 삭제'}</button>`;
+      <button class="btn owner-only" data-day-del-all="${id}" style="width:100%;margin-top:4px;background:rgba(244,63,94,0.14);color:#DC2626;border:1px solid rgba(244,63,94,0.35);">이 날 수업 전체 삭제</button>`;
 
     box.querySelectorAll('[data-day-del]').forEach(b => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const key = b.dataset.dayDel;
-        if (dayDelArmed !== key) { dayDelArmed = key; renderDayMgmt(); return; }
         const parts = key.split('|');
         const dateId = parts[0], slotId = parts[1], hh = parts[2];
+        const slot = (monthSchedules[dateId] || []).find(sl => sl.id === slotId && sl.h === hh);
+        const ok = await askConfirm({
+          title: '정말 이 수업을 삭제할까요?',
+          detail: `<b>${fmtDay(dateId)} ${hh}</b><br>${slot ? escHtml(slot.name) + ' · ' + escHtml(slot.coach) : '수업'}`,
+          yes: '네, 삭제',
+          note: '이 수업의 예약도 함께 정리돼요.'
+        });
+        if (!ok) return;
         monthSchedules[dateId] = (monthSchedules[dateId] || []).filter(sl => !(sl.id === slotId && sl.h === hh));
-        dayDelArmed = null;
         saveMonthSchedules();
         cleanupBookings();
         buildDays();
@@ -4315,13 +4511,19 @@ window.WITHPT_CLOUD = {
     });
 
     box.querySelectorAll('[data-day-del-all]').forEach(b => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const dateId = b.dataset.dayDelAll;
-        const key = 'ALL|' + dateId;
-        if (dayDelArmed !== key) { dayDelArmed = key; renderDayMgmt(); return; }
         const n = (monthSchedules[dateId] || []).length;
+        if (!n) return;
+        const times = (monthSchedules[dateId] || []).map(sl => sl.h).sort().join(' · ');
+        const ok = await askConfirm({
+          title: '이 날 수업을 모두 삭제할까요?',
+          detail: `<b>${fmtDay(dateId)}</b><br>수업 ${n}개 (${times})`,
+          yes: `네, ${n}개 삭제`,
+          note: '이 날짜에 잡힌 예약도 함께 정리돼요.'
+        });
+        if (!ok) return;
         monthSchedules[dateId] = [];
-        dayDelArmed = null;
         saveMonthSchedules();
         cleanupBookings();
         buildDays();
@@ -4555,11 +4757,20 @@ window.WITHPT_CLOUD = {
     });
 
     document.querySelectorAll('[data-del-prod]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        products = products.filter(x => x.id !== btn.dataset.delProd);
+      btn.addEventListener('click', async () => {
+        const p = products.find(x => x.id === btn.dataset.delProd);
+        if (!p) return;
+        const ok = await askConfirm({
+          title: '정말 이 수업권을 삭제할까요?',
+          detail: `<b>${escHtml(p.name)}</b><br>${p.count}회 · ${Number(p.price || 0).toLocaleString()}원`,
+          yes: '네, 삭제',
+          note: '이미 등록된 회원의 수강권은 그대로 남아요.'
+        });
+        if (!ok) return;
+        products = products.filter(x => x.id !== p.id);
         localStorage.setItem(PROD_KEY, JSON.stringify(products));
         renderProducts();
-        toast('상품이 삭제되었어요');
+        toast('수업권이 삭제되었어요');
       });
     });
   }
@@ -4631,6 +4842,7 @@ window.WITHPT_CLOUD = {
         <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
           <button class="mini-act-btn owner-only" data-mem-act="info" data-id="${m.id}">📝 정보</button>
           <button class="mini-act-btn owner-only" data-mem-act="inbody" data-id="${m.id}">📊 인바디</button>
+          <button class="mini-act-btn owner-only" data-mem-act="growth" data-id="${m.id}">📈 종목 추이</button>
           <button class="mini-act-btn owner-only" data-mem-act="contract" data-id="${m.id}">${contractStatusOf(m) === 'signed' ? '📄 계약서 사본' : (contractStatusOf(m) === 'sent' ? '✏️ 계약서 수정' : '🧾 계약서 작성')}</button>
           <button class="mini-act-btn" data-mem-act="minus" data-id="${m.id}">출석 -1회</button>
           <button class="mini-act-btn owner-only" data-mem-act="plus" data-id="${m.id}">서비스 +1회</button>
@@ -4825,18 +5037,14 @@ window.WITHPT_CLOUD = {
           toast(`📊 ${m.name} 님 인바디 기록을 저장했어요`);
         });
         body.querySelectorAll('[data-adm-ib-del]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            // confirm()은 미니앱 화면에서 뜨지 않으므로 버튼을 한 번 더 눌러 확인한다.
-            if (b.dataset.armed !== '1') {
-              b.dataset.armed = '1';
-              b.textContent = '한 번 더 누르면 삭제';
-              setTimeout(function () {
-                if (!b.isConnected) return;
-                b.dataset.armed = '';
-                b.textContent = '삭제';
-              }, 4000);
-              return;
-            }
+          b.addEventListener('click', async function () {
+            const rec = inbodyListOf(String(m.id)).find(function (r) { return String(r.id) === String(b.dataset.admIbDel); });
+            const ok = await askConfirm({
+              title: '정말 인바디 기록을 삭제할까요?',
+              detail: `<b>${escHtml(m.name)}</b> · ${rec ? inbodyDateDot(rec.date) : ''}<br>${rec ? (rec.weight ? rec.weight + 'kg' : '') + (rec.muscle ? ' · 골격근 ' + rec.muscle + 'kg' : '') + (rec.fat ? ' · 체지방 ' + rec.fat + '%' : '') : '인바디 기록'}`,
+              yes: '네, 삭제'
+            });
+            if (!ok) return;
             const rest = inbodyListOf(String(m.id)).filter(function (r) { return String(r.id) !== String(b.dataset.admIbDel); });
             inbodySetList(String(m.id), rest);
             renderMembers();
@@ -4886,7 +5094,7 @@ window.WITHPT_CLOUD = {
     });
 
     document.querySelectorAll('[data-mem-act]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.dataset.id;
         const act = btn.dataset.memAct;
         const m = members.find(x => x.id === id);
@@ -4899,6 +5107,9 @@ window.WITHPT_CLOUD = {
           return;
         } else if (act === 'inbody') {
           openMemEditor(m, 'inbody');
+          return;
+        } else if (act === 'growth') {
+          openGrowthModal(m);
           return;
         } else if (act === 'minus') {
           if (m.remain > 0) m.remain--;
@@ -4922,6 +5133,13 @@ window.WITHPT_CLOUD = {
             toast(`▶️ ${m.name} 님 홀딩이 해제되었어요`);
           }
         } else if (act === 'del') {
+          const ok = await askConfirm({
+            title: '정말 이 회원을 삭제할까요?',
+            detail: `<b>${escHtml(m.name)}</b> · ${escHtml(m.phone)}<br>${escHtml(m.prodName || '')} · 잔여 ${m.remain}회`,
+            yes: '네, 회원 삭제',
+            note: '회원 정보가 목록에서 빠져요. 되돌릴 수 없어요.'
+          });
+          if (!ok) return;
           members = members.filter(x => x.id !== id);
           toast(`${m.name} 님 회원 목록에서 삭제됨`);
         }
@@ -5862,7 +6080,7 @@ window.WITHPT_CLOUD = {
             ${r.people.length ? r.people.map(p => `
               <div class="res-mem">
                 <div><span class="res-mem-n">${escHtml(p.name)}</span>${p.phone ? `<span class="res-mem-p"> · ${escHtml(p.phone)}</span>` : ''}</div>
-                ${canCancel ? `<button class="res-cancel" data-res-cancel data-key="${escHtml(p.memberId + '||' + r.slotId)}">예약취소</button>` : ''}
+                ${canCancel ? `<button class="res-cancel" data-res-cancel data-key="${escHtml(p.memberId + '||' + r.slotId)}" data-label="${escHtml(fmtDay(block.dateId) + ' ' + r.sl.h + ' · ' + r.sl.name + ' — ' + p.name)}회원 예약">예약취소</button>` : ''}
               </div>`).join('') : `<div class="res-mem" style="border-top:none;color:#9CA3AF;">아직 예약한 회원이 없어요</div>`}
           </div>`).join('')}
       </div>
@@ -5889,24 +6107,19 @@ window.WITHPT_CLOUD = {
     }
     const body = document.getElementById('res-status-body');
     if (body) {
-      body.addEventListener('click', e => {
+      body.addEventListener('click', async e => {
         const btn = e.target.closest('[data-res-cancel]');
         if (!btn) return;
         const key = btn.getAttribute('data-key') || '';
-        // 2단계 확인: 한 번 누르면 '취소 확인', 4초 안에 다시 누르면 실행
-        if (resArmKey !== key) {
-          resArmKey = key;
-          btn.textContent = '취소 확인';
-          btn.classList.add('armed');
-          clearTimeout(resArmTimer);
-          resArmTimer = setTimeout(() => {
-            resArmKey = null;
-            if (btn.isConnected) { btn.textContent = '예약취소'; btn.classList.remove('armed'); }
-          }, 4000);
-          return;
-        }
-        clearTimeout(resArmTimer);
-        resArmKey = null;
+        const label = btn.getAttribute('data-label') || '';
+        const ok = await askConfirm({
+          title: '정말 예약을 취소할까요?',
+          detail: label || '회원 예약을 대리 취소해요.',
+          icon: '🚫',
+          yes: '네, 취소',
+          note: '회원 화면에도 바로 반영돼요.'
+        });
+        if (!ok) return;
         const parts = key.split('||');
         const memberId = parts[0];
         const slotId = parts.slice(1).join('||');
@@ -5978,9 +6191,17 @@ window.WITHPT_CLOUD = {
     `).join('');
 
     document.querySelectorAll('.btn-del-cls').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.dataset.id;
-        scheduleTemplate = scheduleTemplate.filter(s => s.id !== id);
+        const s = scheduleTemplate.find(x => x.id === id);
+        const ok = await askConfirm({
+          title: '정말 이 수업을 삭제할까요?',
+          detail: s ? `<b>${s.h} · ${escHtml(s.name)}</b><br>${escHtml(s.coach)} · 정원 ${s.max}명` : '기본 시간표 수업',
+          yes: '네, 삭제',
+          note: '기본 시간표에서만 빠져요. 이미 만든 날짜별 수업은 그대로 남아요.'
+        });
+        if (!ok) return;
+        scheduleTemplate = scheduleTemplate.filter(x => x.id !== id);
         localStorage.setItem(SCHED_KEY, JSON.stringify(scheduleTemplate));
         renderAdminPanel();
         toast('기본 시간표에서 삭제되었어요 (일괄 생성 시 전체 반영)');
@@ -6113,7 +6334,7 @@ window.WITHPT_CLOUD = {
       } else if (isBooked) {
         actionBtn = canClosed
           ? `<button class="btn btn-disabled" disabled>취소마감</button>`
-          : `<button class="btn btn-cancel" data-id="${id}">예약 취소</button>`;
+          : `<button class="btn btn-cancel" data-id="${id}" data-label="${escHtml(slot.h + ' · ' + slot.name)}">예약 취소</button>`;
       } else if (isBeyondAdvance) {
         actionBtn = `<button class="btn btn-disabled" disabled>오픈 전</button>`;
       } else if (resClosed) {
@@ -6140,7 +6361,7 @@ window.WITHPT_CLOUD = {
     }).join('');
 
     list.querySelectorAll('button[data-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.dataset.id;
         // 클릭 시점에 남은 시간을 다시 계산해 검증 (페이지를 열어둔 사이 마감된 경우 대비)
         const liveHrs = getHoursLeftById(id);
@@ -6173,6 +6394,14 @@ window.WITHPT_CLOUD = {
             renderClasses();
             return;
           }
+          const ok = await askConfirm({
+            title: '정말 예약을 취소할까요?',
+            detail: `<b>${btn.dataset.label || ''}</b>`,
+            icon: '🚫',
+            yes: '네, 취소',
+            note: '취소 마감 전까지는 다시 예약할 수 있어요.'
+          });
+          if (!ok) return;
           bookedIds = bookedIds.filter(x => x !== id);
           toast('수업 예약이 취소되었어요');
         }
@@ -6587,9 +6816,17 @@ window.WITHPT_CLOUD = {
     });
 
     document.querySelectorAll('.btn-del-log').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const id = Number(btn.dataset.delId);
+        const rec = logs.find(l => l.id === id);
+        if (!rec) return;
+        const ok = await askConfirm({
+          title: '정말 이 운동 기록을 삭제할까요?',
+          detail: `<b>${escHtml(rec.ex)}</b> · ${escHtml(rec.date || '')} ${escHtml(rec.day || '')}요일<br>${setsOf(rec).length}세트 · ${escHtml(setsSummaryText(rec))}`,
+          yes: '네, 삭제'
+        });
+        if (!ok) return;
         logs = logs.filter(l => l.id !== id);
         localStorage.setItem(LOG_KEY, JSON.stringify(logs));
         renderWeekdays();
@@ -6599,9 +6836,242 @@ window.WITHPT_CLOUD = {
         toast('운동 기록이 삭제되었어요');
       });
     });
+
+    // 종목별 성장 추이 카드도 함께 갱신
+    try { renderGrowth(); } catch (e) {}
   }
 
   document.getElementById('log-ex').addEventListener('change', (e) => loadPrevExerciseIntoForm(e.target.value));
+
+  // ── 📊 종목별 무게·횟수 변화 (인바디 스타일 그래프 + 표) ───────────────
+  //  회원: 🏋️ 운동일지 탭 카드  /  관리자: 👥 회원 → 📈 종목 추이 모달
+  //  관리자 화면의 logs 는 모든 회원 기록을 펼친 배열이라, 회원별 그래프는 회원ID 맵에서 직접 읽는다.
+  function logListOfMember(memberId) {
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(LOG_KEY) || 'null'); } catch (e) { raw = null; }
+    if (raw && !Array.isArray(raw) && typeof raw === 'object') {
+      const a = raw[String(memberId)];
+      return Array.isArray(a) ? a.slice() : [];
+    }
+    if (Array.isArray(raw)) return raw.filter(l => l && l.memberId && String(l.memberId) === String(memberId));
+    return [];
+  }
+  function growthSetsText(d, metric) {
+    const reps = d.sets.map(s => Number(s.reps) || 0).join('·');
+    const ws = d.sets.map(s => Number(s.weight) || 0);
+    if (metric === 'kg') {
+      if (!ws.length) return reps;
+      const mn = Math.min.apply(null, ws), mx = Math.max.apply(null, ws);
+      return (mn === mx ? mx + 'kg' : mn + '~' + mx + 'kg') + ' ' + reps;
+    }
+    if (metric === 'steps') {
+      const ps = ws.filter(w => w > 0);
+      if (!ps.length) return reps;
+      const mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps);
+      return (mn === mx ? mx + '칸' : mn + '~' + mx + '칸') + ' ' + reps;
+    }
+    return reps;
+  }
+  function growthGroups(logList) {
+    const map = {};
+    (logList || []).forEach(l => {
+      if (!l || !l.ex) return;
+      if (!map[l.ex]) map[l.ex] = { ex: l.ex, metric: metricOf(l), rows: [] };
+      map[l.ex].rows.push(l);
+    });
+    const out = [];
+    Object.keys(map).forEach(ex => {
+      const metric = map[ex].metric;
+      const rows = map[ex].rows.slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+      const days = [];
+      rows.forEach(l => {
+        const key = String(l.date || '');
+        let d = days.find(x => x.date === key);
+        if (!d) { d = { date: key, sets: [], n: 0 }; days.push(d); }
+        setsOf(l).forEach(s => d.sets.push(s));
+        d.n++;
+      });
+      days.forEach(d => {
+        const ws = d.sets.map(s => Number(s.weight) || 0);
+        const ps = ws.filter(w => w > 0);
+        d.reps = d.sets.reduce((a, s) => a + (Number(s.reps) || 0), 0);
+        d.vol = d.sets.reduce((a, s) => a + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0);
+        d.top = ws.length ? Math.max.apply(null, ws) : 0;
+        d.step = ps.length ? Math.min.apply(null, ps) : 0;
+      });
+      let unit = 'kg', label = '최고 무게', lower = false, pick;
+      if (metric === 'kg') pick = d => d.top;
+      else if (metric === 'steps' && days.some(d => d.step > 0)) {
+        unit = '칸'; label = '최고 난이도'; lower = true; pick = d => d.step;
+      } else {
+        unit = '회'; label = '총 횟수'; pick = d => d.reps;
+      }
+      if (days.length) out.push({ ex, metric, days, unit, label, lower, pick });
+    });
+    out.sort((a, b) => b.days.length - a.days.length || a.ex.localeCompare(b.ex));
+    return out;
+  }
+  function growthPanelHtml(groups, uid, emptyMsg) {
+    if (!groups.length) return `<div class="growth-empty">${emptyMsg || '아직 기록이 없어요. 운동일지에 기록을 저장하면 종목별 그래프가 그려져요.'}</div>`;
+    const opts = groups.map(g => `<option value="${escHtml(g.ex)}">${escHtml(g.ex)} · ${g.days.length}회</option>`).join('');
+    return `<label class="fld" style="margin-top:8px;">종목
+        <select data-growth-ex="${uid}">${opts}</select>
+      </label>
+      <div data-growth-panel="${uid}"></div>`;
+  }
+  function growthSeriesHtml(g, uid) {
+    const days = g.days;
+    const first = days[0], last = days[days.length - 1];
+    const fv = g.pick(first), lv = g.pick(last);
+    const dv = lv - fv;
+    let deltaHtml;
+    if (days.length < 2) {
+      deltaHtml = '<span style="color:#6B7280;">첫 기록이에요 · 한 번 더 기록하면 변화가 보여요</span>';
+    } else if (dv === 0) {
+      deltaHtml = '<span style="color:#6B7280;font-weight:800;">변화 없음</span> <span style="color:#6B7280;">(첫 기록 대비)</span>';
+    } else {
+      const good = g.lower ? dv < 0 : dv > 0;
+      deltaHtml = `<span style="color:${good ? '#16A34A' : '#DC2626'};font-weight:800;">${dv > 0 ? '▲' : '▼'} ${Math.abs(dv).toLocaleString()}${g.unit}</span> <span style="color:#6B7280;">첫 기록 대비</span>`;
+    }
+    const volHead = g.metric === 'kg' ? '총 볼륨' : '총 횟수';
+    const rowsHtml = days.slice().reverse().map(d => {
+      const val = g.pick(d);
+      const showDash = (g.metric === 'steps' && !d.step);
+      const valTxt = showDash ? '–' : (val.toLocaleString() + g.unit);
+      const volTxt = g.metric === 'kg' ? d.vol.toLocaleString() + 'kg' : d.reps + '회';
+      return `<tr>
+        <td>${escHtml(d.date || '–')}</td>
+        <td class="num">${valTxt}</td>
+        <td class="sets">${escHtml(growthSetsText(d, g.metric))}</td>
+        <td style="text-align:right;white-space:nowrap;">${volTxt}</td>
+      </tr>`;
+    }).join('');
+    const setTotal = days.reduce((a, d) => a + d.sets.length, 0);
+    return `
+      <div class="growth-stat">${deltaHtml}</div>
+      <div style="font-size:11.5px;color:#6B7280;margin-top:3px;line-height:1.55;">${g.label} <b style="color:#18181B;">${fv.toLocaleString()}${g.unit}</b> → <b style="color:#18181B;">${lv.toLocaleString()}${g.unit}</b> · 기록 <b style="color:#18181B;">${days.length}회</b> · 세트 ${setTotal}개</div>
+      <div class="growth-chart-wrap"><canvas data-growth-canvas="${uid}" style="width:100%;height:170px;display:block;"></canvas></div>
+      ${(g.metric === 'steps' && days.some(d => d.step)) ? '<div class="growth-note">칸이 낮을수록 어려운 난이도예요. 그래프가 위로 오르면 난이도가 올라간 것이에요.</div>' : ''}
+      <table class="growth-table">
+        <thead><tr><th style="width:54px;">날짜</th><th>${g.label}</th><th>세트별 횟수</th><th style="text-align:right;">${volHead}</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+  }
+  function drawGrowthChart(cv, g) {
+    if (!cv) return;
+    const all = g.days;
+    const days = all.slice(-8);
+    if (!days.length) return;
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width) || 0);
+    const h = 170;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.height = h + 'px';
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const vals = days.map(g.pick);
+    const padL = 12, padR = 12, padT = 26, padB = 30;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    let lo = Math.min.apply(null, vals);
+    let hi = Math.max.apply(null, vals);
+    if (hi - lo < 0.5) { const mid = (hi + lo) / 2; lo = mid - 0.5; hi = mid + 0.5; }
+    const pad = (hi - lo) * 0.18;
+    lo -= pad; hi += pad;
+    c.strokeStyle = 'rgba(24,24,27,0.08)';
+    c.lineWidth = 1;
+    for (let i = 0; i <= 2; i++) {
+      const y = padT + (plotH / 2) * i;
+      c.beginPath(); c.moveTo(padL + 6, y); c.lineTo(w - padR - 6, y); c.stroke();
+    }
+    const xAt = i => days.length === 1 ? padL + plotW / 2 : padL + 8 + ((plotW - 16) / (days.length - 1)) * i;
+    const yAt = v => {
+      const t = (v - lo) / (hi - lo);
+      return padT + (g.lower ? t : 1 - t) * plotH;
+    };
+    const pts = vals.map((v, i) => ({ x: xAt(i), y: yAt(v), v }));
+    if (pts.length > 1) {
+      const grd = c.createLinearGradient(0, padT, 0, padT + plotH);
+      grd.addColorStop(0, 'rgba(243,112,33,0.26)');
+      grd.addColorStop(1, 'rgba(243,112,33,0.02)');
+      c.beginPath();
+      c.moveTo(pts[0].x, padT + plotH);
+      pts.forEach(p => c.lineTo(p.x, p.y));
+      c.lineTo(pts[pts.length - 1].x, padT + plotH);
+      c.closePath();
+      c.fillStyle = grd; c.fill();
+      c.strokeStyle = '#F37021'; c.lineWidth = 2.6; c.lineJoin = 'round';
+      c.beginPath();
+      pts.forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.stroke();
+    }
+    pts.forEach(p => {
+      c.beginPath(); c.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+      c.fillStyle = '#FFFFFF'; c.fill();
+      c.lineWidth = 2.4; c.strokeStyle = '#F37021'; c.stroke();
+      c.fillStyle = '#9A3412';
+      c.font = '700 10.5px Pretendard, -apple-system, sans-serif';
+      c.textAlign = 'center';
+      c.fillText(p.v.toLocaleString() + g.unit, p.x, p.y - 10);
+    });
+    const every = days.length > 6 ? 2 : 1;
+    days.forEach((d, i) => {
+      if (i % every !== 0 && i !== days.length - 1) return;
+      c.fillStyle = '#6B7280';
+      c.font = '10px Pretendard, -apple-system, sans-serif';
+      c.textAlign = 'center';
+      c.fillText(d.date || '–', xAt(i), h - 9);
+    });
+  }
+  function paintGrowth(holder, groups, uid) {
+    if (!holder || !groups.length) return;
+    const sel = holder.querySelector(`[data-growth-ex="${uid}"]`);
+    const panel = holder.querySelector(`[data-growth-panel="${uid}"]`);
+    if (!sel || !panel) return;
+    const draw = () => {
+      const g = groups.find(x => x.ex === sel.value) || groups[0];
+      panel.innerHTML = growthSeriesHtml(g, uid);
+      drawGrowthChart(panel.querySelector('canvas'), g);
+    };
+    sel.addEventListener('change', draw);
+    draw();
+  }
+  let growthPickEx = '';
+  function renderGrowth() {
+    const holder = document.getElementById('growth-pick-holder');
+    if (!holder) return;
+    const groups = growthGroups(logs);
+    const countEl = document.getElementById('growth-count');
+    if (countEl) countEl.textContent = groups.length ? `${groups.length}종목` : '';
+    holder.innerHTML = growthPanelHtml(groups, 'my');
+    const sel = holder.querySelector('[data-growth-ex="my"]');
+    if (sel && growthPickEx && groups.some(g => g.ex === growthPickEx)) sel.value = growthPickEx;
+    if (sel) sel.addEventListener('change', () => { growthPickEx = sel.value; });
+    paintGrowth(holder, groups, 'my');
+  }
+  function openGrowthModal(m) {
+    const modal = document.getElementById('mem-growth-modal');
+    if (!modal || !m) return;
+    const groups = growthGroups(logListOfMember(m.id));
+    const total = groups.reduce((a, g) => a + g.days.length, 0);
+    document.getElementById('mem-growth-title').textContent = `📈 ${m.name} 님 종목별 성장 추이`;
+    document.getElementById('mem-growth-sub').textContent = groups.length
+      ? `${groups.length}종목 · 날짜별 기록 ${total}회`
+      : '아직 이 회원의 운동일지 기록이 없어요';
+    const body = document.getElementById('mem-growth-body');
+    body.innerHTML = growthPanelHtml(groups, 'mem', '이 회원의 운동일지 기록이 없어요. 회원이 운동일지에 기록을 남기면 여기에 그래프가 그려져요.');
+    paintGrowth(body, groups, 'mem');
+    modal.style.display = 'flex';
+  }
+  (function bindGrowthModal() {
+    const modal = document.getElementById('mem-growth-modal');
+    if (!modal) return;
+    document.getElementById('close-mem-growth').addEventListener('click', () => { modal.style.display = 'none'; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+  })();
 
   document.getElementById('add-set-btn').addEventListener('click', () => {
     const m = metricOfEx(document.getElementById('log-ex').value);
@@ -6697,6 +7167,9 @@ window.WITHPT_CLOUD = {
     wodStore[day] = data;
     saveWodStore();
     // 루틴은 회원 화면과 바로 맞아야 하므로 서버에 바로 올리고, 실패하면 숨기지 않고 알린다
+    pushWodCloud();
+  }
+  function pushWodCloud() {
     const C = window.WithptCloud;
     if (C && C.pushKey) {
       C.pushKey(WOD_KEY).then(res => {
@@ -6838,6 +7311,21 @@ window.WITHPT_CLOUD = {
     const subInput = document.getElementById('wod-sub-input');
     if (subInput && document.activeElement !== subInput) subInput.value = data.sub || '50분 수업';
 
+    const dayLabel = document.getElementById('wod-day-label');
+    if (dayLabel) dayLabel.textContent = `${wodAdminDay}요일 · ${data.items.length}종목`;
+    const swapFrom = document.getElementById('wod-swap-from');
+    if (swapFrom) swapFrom.value = `${wodAdminDay}요일 · ${data.items.length}종목`;
+    const swapTo = document.getElementById('wod-swap-to');
+    if (swapTo) {
+      const keep = swapTo.value;
+      const others = WEEKDAYS.filter(w => w !== wodAdminDay);
+      swapTo.innerHTML = others.map(w => {
+        const d = getWodDay(w);
+        return `<option value="${w}">${w}요일 · ${d.items.length}종목</option>`;
+      }).join('');
+      swapTo.value = others.indexOf(keep) >= 0 ? keep : others[0];
+    }
+
     const listEl = document.getElementById('wod-admin-list');
     if (!data.items.length) {
       listEl.innerHTML = `<div style="text-align:center;padding:16px;color:#6B7280;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">이 요일에 등록된 종목이 없어요. 아래에서 추가해 주세요.</div>`;
@@ -6865,10 +7353,16 @@ window.WITHPT_CLOUD = {
             </div>
           </div>`;
         }
-        return `<div class="log-item" style="cursor:default;">
-          <div>
-            <div class="log-ex">${idx + 1}. ${escHtml(it.title)}</div>
-            <div class="log-sub">${escHtml(wodSpecText(it))}</div>
+        return `<div class="log-item" style="cursor:default;gap:8px;">
+          <div style="display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:0 0 auto;">
+              <button type="button" class="mini-act-btn owner-only wod-move" data-wod-up="${idx}" aria-label="${escHtml(it.title)} 위로 이동" title="위로" ${idx === 0 ? 'disabled' : ''} style="width:26px;height:21px;padding:0;justify-content:center;font-size:9px;">▲</button>
+              <button type="button" class="mini-act-btn owner-only wod-move" data-wod-down="${idx}" aria-label="${escHtml(it.title)} 아래로 이동" title="아래로" ${idx === data.items.length - 1 ? 'disabled' : ''} style="width:26px;height:21px;padding:0;justify-content:center;font-size:9px;">▼</button>
+            </div>
+            <div style="min-width:0;">
+              <div class="log-ex">${idx + 1}. ${escHtml(it.title)}</div>
+              <div class="log-sub">${escHtml(wodSpecText(it))}</div>
+            </div>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
             <button class="mini-act-btn owner-only" data-wod-edit="${idx}">✏️ 수정</button>
@@ -6878,13 +7372,40 @@ window.WITHPT_CLOUD = {
       }).join('');
     }
     listEl.querySelectorAll('[data-wod-del]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        data.items.splice(Number(btn.dataset.wodDel), 1);
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.dataset.wodDel);
+        const target = data.items[idx];
+        if (!target) return;
+        const ok = await askConfirm({
+          title: '정말 이 종목을 루틴에서 뺄까요?',
+          detail: `<b>[${wodAdminDay}] ${escHtml(target.title)}</b><br>${escHtml(wodSpecText(target))}`,
+          yes: '네, 삭제',
+          note: '회원 화면의 오늘의 루틴에서도 바로 빠져요.'
+        });
+        if (!ok) return;
+        data.items.splice(idx, 1);
         wodEditIdx = null;
         saveWodDay(wodAdminDay, data);
         renderWodAdmin();
         renderWod();
         toast('루틴에서 종목을 삭제했어요');
+      });
+    });
+    // ▲ / ▼ 종목 순서 변경 — 누르는 즉시 저장·클라우드 동기화
+    listEl.querySelectorAll('[data-wod-up],[data-wod-down]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const up = btn.hasAttribute('data-wod-up');
+        const idx = Number(up ? btn.dataset.wodUp : btn.dataset.wodDown);
+        const to = up ? idx - 1 : idx + 1;
+        if (to < 0 || to >= data.items.length) return;
+        const moved = data.items[idx];
+        data.items[idx] = data.items[to];
+        data.items[to] = moved;
+        wodEditIdx = null;
+        saveWodDay(wodAdminDay, data);
+        renderWodAdmin();
+        renderWod();
+        toast(`[${wodAdminDay}] '${moved.title}' ${up ? '위로' : '아래로'} 옮겼어요 (${to + 1}번째)`);
       });
     });
     listEl.querySelectorAll('[data-wod-edit]').forEach(btn => {
@@ -6962,6 +7483,33 @@ window.WITHPT_CLOUD = {
     toast('수업 부제를 저장했어요');
   });
 
+  // 요일 루틴을 통째로 맞바꾸기
+  document.getElementById('wod-swap-btn').addEventListener('click', async () => {
+    const to = document.getElementById('wod-swap-to').value;
+    if (!to || to === wodAdminDay) { toast('바꿀 요일을 골라 주세요'); return; }
+    const A = getWodDay(wodAdminDay);
+    const B = getWodDay(to);
+    const ok = await askConfirm({
+      title: '요일 루틴을 서로 맞바꿀까요?',
+      detail: `<b>${wodAdminDay}요일</b> (${A.items.length}종목) ↔ <b>${to}요일</b> (${B.items.length}종목)<br><span style="color:#B45309;font-size:11px;">${wodAdminDay}요일 루틴과 ${to}요일 루틴이 통째로 서로 자리를 바꿔요.</span>`,
+      icon: '🔄',
+      yes: '네, 맞바꾸기',
+      no: '아니오',
+      note: '두 요일 모두 저장되고 회원 화면에도 바로 반영돼요.'
+    });
+    if (!ok) return;
+    const aSub = A.sub || '50분 수업';
+    const bSub = B.sub || '50분 수업';
+    wodStore[wodAdminDay] = { sub: bSub, items: B.items };
+    wodStore[to] = { sub: aSub, items: A.items };
+    wodEditIdx = null;
+    saveWodStore();
+    pushWodCloud();
+    renderWodAdmin();
+    renderWod();
+    toast(`🔄 ${wodAdminDay}요일 ↔ ${to}요일 루틴을 맞바꿨어요`);
+  });
+
   // 종목 드롭다운 (EXDB 29개 운동 · 부위별 그룹)
   (function fillWodExSelect() {
     const sel = document.getElementById('wod-ex-select');
@@ -7031,15 +7579,6 @@ window.WITHPT_CLOUD = {
       renderWodAddSets();
       syncWodSpecInput();
     });
-  });
-
-  document.getElementById('wod-reset-btn').addEventListener('click', () => {
-    delete wodStore[wodAdminDay];
-    wodEditIdx = null;
-    saveWodStore();
-    renderWodAdmin();
-    renderWod();
-    toast(`[${wodAdminDay}] 루틴을 기본 구성으로 되돌렸어요`);
   });
 
   renderWod();
@@ -8359,26 +8898,22 @@ window.WITHPT_CLOUD = {
     });
 
     const listEl = document.getElementById('inbody-list');
-    if (listEl) listEl.addEventListener('click', function (e) {
+    if (listEl) listEl.addEventListener('click', async function (e) {
       const b = e.target.closest('[data-ib-del]');
       if (!b) return;
       const m = currentMember();
       if (!m) return;
-      // confirm()은 미니앱 화면에서 뜨지 않으므로 버튼을 한 번 더 눌러 확인한다.
-      if (b.dataset.armed !== '1') {
-        b.dataset.armed = '1';
-        b.textContent = '한 번 더 누르면 삭제';
-        setTimeout(function () {
-          if (!b.isConnected) return;
-          b.dataset.armed = '';
-          b.textContent = '삭제';
-        }, 4000);
-        return;
-      }
+      const rec = inbodyListOf(String(m.id)).find(function (r) { return String(r.id) === String(b.dataset.ibDel); });
+      const ok = await askConfirm({
+        title: '정말 인바디 기록을 삭제할까요?',
+        detail: `<b>${rec ? inbodyDateDot(rec.date) : '인바디 기록'}</b>${rec ? '<br>' + (rec.weight ? rec.weight + 'kg' : '') + (rec.muscle ? ' · 골격근 ' + rec.muscle + 'kg' : '') + (rec.fat ? ' · 체지방 ' + rec.fat + '%' : '') : ''}`,
+        yes: '네, 삭제'
+      });
+      if (!ok) return;
       const rest = inbodyListOf(String(m.id)).filter(function (r) { return String(r.id) !== String(b.dataset.ibDel); });
       inbodySetList(String(m.id), rest);
       renderInbody();
-      try { if (typeof renderDietGoal === 'function') renderDietGoal(); } catch (e) {}
+      try { if (typeof renderDietGoal === 'function') renderDietGoal(); } catch (e2) {}
       toast('인바디 기록을 삭제했어요');
     });
 
@@ -8573,8 +9108,16 @@ window.WITHPT_CLOUD = {
     `).join('');
 
     document.querySelectorAll('.btn-del-diet').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const idx = Number(btn.dataset.idx);
+        const d = diets[idx];
+        if (!d) return;
+        const ok = await askConfirm({
+          title: '정말 이 식단 기록을 삭제할까요?',
+          detail: `<b>${escHtml(d.date || '')}</b><br>${escHtml(String(d.menu || '').replace(/\n/g, ' / ').slice(0, 80))}`,
+          yes: '네, 삭제'
+        });
+        if (!ok) return;
         diets.splice(idx, 1);
         localStorage.setItem(DIET_KEY, JSON.stringify(diets));
         renderDietHistory();
