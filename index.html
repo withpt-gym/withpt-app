@@ -7190,25 +7190,67 @@ window.WITHPT_CLOUD = {
       document.head.appendChild(sc);
     });
   }
-  function ibGetWorker() {
-    if (ibWorkerPromise) return ibWorkerPromise;
+  // 언어 데이터 경로: 웹(GitHub Pages)은 같은 폴더 ocr/, 피클 미니앱은 app.py가 중계하는 api/ocr.
+  //  미니앱 파일 올리기는 .gz를 받지 않으므로, 미니앱에서는 백엔드가 GitHub Pages의 자료를 받아 넘겨준다.
+  function ibLangCandidates() {
+    const backend = !!(window.initialData && window.initialData.withptCloud);
+    return backend ? ['api/ocr', 'ocr'] : ['ocr', 'api/ocr'];
+  }
+  var ibWorker = null, ibWorkerLang = null, ibWorkerPendingLang = null;
+
+  function ibCreateWorker(langPathRel) {
     ibSetStatus('⚙️ 인식 준비 중… (처음 한 번만 오래 걸려요)', 'on');
-    ibWorkerPromise = ibLoadOcrLib().then(function () {
+    return ibLoadOcrLib().then(function () {
       return window.Tesseract.createWorker('kor+eng', 1, {
         workerPath: ibOcrUrl('ocr/worker.min.js'),
         corePath: ibOcrUrl('ocr/tesseract-core-simd.wasm.js'),
-        langPath: ibOcrUrl('ocr'),
+        langPath: ibOcrUrl(langPathRel),
         logger: function (m) {
           if (!m || !m.status) return;
           if (m.status === 'recognizing text') ibSetStatus('🔍 숫자를 읽는 중… ' + Math.round((m.progress || 0) * 100) + '%', 'on');
-          else if (/^(loading|initializing|initialized|loading language|load)/.test(m.status)) ibSetStatus('⚙️ 인식 준비 중… (처음 한 번만 오래 걸려요)', 'on');
+          else if (/^(loading|initializing|initialized|load)/.test(m.status)) ibSetStatus('⚙️ 인식 준비 중… (처음 한 번만 오래 걸려요)', 'on');
         }
       });
     }).then(function (wk) {
       return wk.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' }).then(function () { return wk; });
-    }).catch(function (e) { ibWorkerPromise = null; throw e; });
+    });
+  }
+  function ibDropWorker() {
+    const w = ibWorker;
+    ibWorker = null; ibWorkerLang = null; ibWorkerPromise = null;
+    if (w) { try { w.terminate(); } catch (e) {} }
+    return Promise.resolve();
+  }
+  function ibEnsureWorker(langPathRel) {
+    if (ibWorker && ibWorkerLang === langPathRel) return Promise.resolve(ibWorker);
+    if (ibWorkerPromise && ibWorkerPendingLang === langPathRel) return ibWorkerPromise;
+    ibWorkerPendingLang = langPathRel;
+    ibWorkerPromise = ibCreateWorker(langPathRel).then(function (w) {
+      ibWorker = w; ibWorkerLang = langPathRel; ibWorkerPendingLang = null;
+      return w;
+    }).catch(function (e) {
+      ibWorkerPromise = null; ibWorkerPendingLang = null;
+      throw e;
+    });
     return ibWorkerPromise;
   }
+
+  async function ibRecognize(dataUrl) {
+    const cands = ibLangCandidates();
+    let lastErr = null;
+    for (let i = 0; i < cands.length; i++) {
+      try {
+        const w = await ibEnsureWorker(cands[i]);
+        return await w.recognize(dataUrl);
+      } catch (e) {
+        lastErr = e;
+        await ibDropWorker();
+        if (i < cands.length - 1) ibSetStatus('⚙️ 인식 자료를 다른 경로로 다시 받는 중…', 'on');
+      }
+    }
+    throw lastErr || new Error('OCR을 시작하지 못했어요');
+  }
+
   function ibPrepareImage(file) {
     return new Promise(function (resolve, reject) {
       const objUrl = URL.createObjectURL(file);
@@ -7366,8 +7408,7 @@ window.WITHPT_CLOUD = {
         prevImg.onload = function () { try { URL.revokeObjectURL(prep.objUrl); } catch (e) {} };
       }
       ibSetStatus('📷 사진에서 숫자를 찾는 중이에요…', 'on');
-      const worker = await ibGetWorker();
-      const out = await worker.recognize(prep.dataUrl);
+      const out = await ibRecognize(prep.dataUrl);
       const rawText = (out && out.data && out.data.text) ? out.data.text : '';
       if (textEl) {
         textEl.textContent = rawText.trim() ? rawText.trim().slice(0, 1200) : '(글자를 찾지 못했어요)';
@@ -7384,7 +7425,7 @@ window.WITHPT_CLOUD = {
           (miss.length ? ' (' + miss.join('·') + '은(는) 못 읽었어요)' : ''), 'ok');
       }
     } catch (e) {
-      ibSetStatus('⚠️ 사진 인식에 실패했어요(' + (e && e.message ? e.message : e) + '). 아래 칸에 직접 입력하시면 됩니다.', 'warn');
+      ibSetStatus('⚠️ 사진 자동 인식을 지금은 쓸 수 없어요(' + (e && e.message ? e.message : e) + '). 아래 칸에 숫자를 직접 입력하시면 똑같이 저장됩니다.', 'warn');
     } finally {
       ibOcrBusy = false;
     }
