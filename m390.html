@@ -15,7 +15,8 @@
 </div>
 <script>
   const q = new URLSearchParams(location.search);
-  document.getElementById('ph').src = './index.html' + (q.get('admin') ? '?admin' : '');
+  const admin = q.get('admin') ? 'admin=' + q.get('admin') + '&' : '';
+  document.getElementById('ph').src = './index.html?' + admin + 'p=' + Date.now();
 </script>
 </body>
 </html>
