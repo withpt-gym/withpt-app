@@ -2710,7 +2710,7 @@
       <div class="card" style="margin-bottom:14px;">
         <input type="file" id="inbody-photo" accept="image/*" style="display:none" />
         <button class="ib-photo-btn" id="inbody-photo-btn">📷 결과지 / 인바디앱 캡처 올리기</button>
-        <div class="ib-ocr-status" id="inbody-ocr-status">사진을 올리면 체중·골격근량·체지방률·기초대사량을 읽어 칸에 채워드려요. 저장 전에 꼭 숫자를 확인해 주세요.</div>
+        <div class="ib-ocr-status" id="inbody-ocr-status">사진을 올리면 체중·골격근량·체지방률·기초대사량을 읽어 칸에 채워드려요. 저장 전에 꼭 숫자를 확인해 주세요. <span style="opacity:.55">· OCR v3</span></div>
         <div class="ib-photo-prev" id="inbody-photo-prev" style="display:none;"><img id="inbody-photo-img" alt="인바디 사진" /></div>
         <div class="ib-raw-text" id="inbody-ocr-text" style="display:none;"></div>
 
@@ -8258,9 +8258,9 @@ window.WITHPT_CLOUD = {
   var IB_OCR_FIELDS = [
     { key: 'weight', label: '체중', re: /(체\s*중|제\s*중)/, lo: 20, hi: 250, unit: 'kg', inputId: 'ib-weight',
       skip: /적정\s*체중|체중\s*조절|표준\s*체중|목표\s*체중|체중\s*변화/ },
-    { key: 'muscle', label: '골격근량', re: /(골격\s*근\s*량|골격근|근\s*육량)/, lo: 5, hi: 80, unit: 'kg', inputId: 'ib-muscle',
+    { key: 'muscle', label: '골격근량', re: /([골글][격걱]\s*근\s*량|[골글][격걱]\s*근|근\s*육량|근\s*량)/, lo: 5, hi: 80, unit: 'kg', inputId: 'ib-muscle',
       skip: /골격근\s*[·ㆍ.\-]\s*지방|지방\s*분석/ },
-    { key: 'fat', label: '체지방률', re: /(체\s*지\s*방\s*률|체\s*지\s*방\s*율|지\s*방\s*률)/, lo: 3, hi: 70, unit: '%', inputId: 'ib-fat',
+    { key: 'fat', label: '체지방률', re: /(체\s*지\s*방\s*[률율를릎름]|지\s*방\s*[률율를])/, lo: 3, hi: 70, unit: '%', inputId: 'ib-fat',
       anchorRe: /체\s*지\s*방\s*[률를율릎름:：]|지\s*방\s*[률를율]/,
       skip: /비만\s*분석|부위별\s*체지방|복부\s*지방|체지방량/ },
     { key: 'bmr', label: '기초대사량', re: /(기초\s*대사량|기초\s*대사|대사량)/, lo: 500, hi: 4000, unit: 'kcal', inputId: 'ib-bmr' }
@@ -8356,7 +8356,7 @@ window.WITHPT_CLOUD = {
       await ibIdbSet(key, ibB64ToBytes(b64));
     }
     ibLangSeeded = true;
-    ibSetStatus('사진을 올리면 체중·골격근량·체지방률·기초대사량을 읽어 칸에 채워드려요. 저장 전에 꼭 숫자를 확인해 주세요.', '');
+    ibSetStatus('사진을 올리면 체중·골격근량·체지방률·기초대사량을 읽어 칸에 채워드려요. 저장 전에 꼭 숫자를 확인해 주세요. · OCR v3', '');
   }
   window.__withptOcrSeed = ibSeedLangCache;
 
@@ -8410,39 +8410,117 @@ window.WITHPT_CLOUD = {
     return w.recognize(dataUrl);
   }
 
+  // ── 사진 → OCR용 캔버스 ─────────────────────────────────────────────
+  //  iOS Safari/WKWebView 호환을 위해 ctx.filter 는 쓰지 않는다(구형 WebKit에서 무시됨).
+  //  회색조·대비·이진화는 전부 픽셀 단위로 직접 만든다.
+  //  캔버스는 한 변 4000px·총 7.5M 픽셀 이하로 제한한다(iOS 캔버스 메모리 한도 보호).
+  var IB_MAX_SIDE = 4000, IB_MAX_AREA = 7500000, IB_TARGET_W = 1800;
+
+  function ibDecodeImage(file) {
+    const objUrl = URL.createObjectURL(file);
+    const viaImg = function () {
+      return new Promise(function (resolve, reject) {
+        const img = new Image();
+        img.onload = function () {
+          resolve({ src: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, objUrl: objUrl });
+        };
+        img.onerror = function () { URL.revokeObjectURL(objUrl); reject(new Error('사진을 열지 못했어요')); };
+        img.src = objUrl;
+      });
+    };
+    // createImageBitmap 은 EXIF 회전을 반영하고 디코딩이 빠르다. 없거나 실패하면 <img> 로.
+    if (typeof createImageBitmap === 'function') {
+      let p;
+      try { p = createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch (e) { p = null; }
+      if (p && p.then) {
+        return p.then(function (bmp) {
+          return { src: bmp, w: bmp.width, h: bmp.height, objUrl: objUrl };
+        }).catch(function () { return viaImg(); });
+      }
+    }
+    return viaImg();
+  }
+
+  function ibWorkingScale(iw, ih) {
+    let scale = IB_TARGET_W / iw;
+    if (scale > 4) scale = 4;                     // 너무 작은 사진만 최대 4배까지 키운다
+    if (scale < 0.2) scale = 0.2;
+    const longSide = Math.max(iw, ih) * scale;
+    if (longSide > IB_MAX_SIDE) scale *= IB_MAX_SIDE / longSide;
+    if (iw * ih * scale * scale > IB_MAX_AREA) scale = Math.sqrt(IB_MAX_AREA / (iw * ih));
+    return scale;
+  }
+
   function ibPrepareImage(file) {
-    return new Promise(function (resolve, reject) {
-      const objUrl = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = function () {
-        try {
-          const iw = img.naturalWidth || img.width || 1;
-          const ih = img.naturalHeight || img.height || 1;
-          // 글자가 작은 결과지를 통째로 줄이면 숫자가 깨진다 → 가로 1750px 이상으로 키워서 읽는다.
-          //  (원본이 이미 큰 사진은 2600px까지만 줄여 세부를 지킨다)
-          let scale = Math.max(1, 1750 / iw);
-          if (scale > 2.6) scale = 2.6;
-          if (iw * scale > 2600) scale = 2600 / iw;
-          if (!(scale > 0.2)) scale = 1;
-          const cv = document.createElement('canvas');
-          cv.width = Math.round(iw * scale);
-          cv.height = Math.round(ih * scale);
-          const c = cv.getContext('2d');
-          c.fillStyle = '#fff';
-          c.fillRect(0, 0, cv.width, cv.height);
-          c.drawImage(img, 0, 0, cv.width, cv.height);
-          // 어두운 배경(인바디앱 다크모드 캡처)은 흑백으로 뒤집고, 밝은 결과지는 회색조·대비로.
-          const stats = ibAnalyzeCanvas(cv);
-          let dataUrl = stats.dark ? ibBinarizeUrl(cv, stats.thr, true) : ibGrayContrastUrl(cv);
-          if (!dataUrl) { try { dataUrl = cv.toDataURL(); } catch (e) {} }
-          resolve({ dataUrl: dataUrl, objUrl: objUrl, canvas: cv, dark: stats.dark, thr: stats.thr });
-        } catch (e) {
-          URL.revokeObjectURL(objUrl);
-          reject(e);
+    return ibDecodeImage(file).then(function (dec) {
+      const iw = dec.w, ih = dec.h;
+      if (!(iw > 0 && ih > 0)) throw new Error('사진 크기를 읽지 못했어요');
+      const scale = ibWorkingScale(iw, ih);
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(iw * scale));
+      cv.height = Math.max(1, Math.round(ih * scale));
+      const c = cv.getContext('2d', { willReadFrequently: true });
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, cv.width, cv.height);
+      try { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; } catch (e) {}
+      c.drawImage(dec.src, 0, 0, cv.width, cv.height);
+      if (dec.src && dec.src.close) { try { dec.src.close(); } catch (e) {} }
+
+      const w = cv.width, h = cv.height;
+      const img = c.getImageData(0, 0, w, h);
+      const px = img.data;
+      const total = w * h;
+      // 1) 회색조 + 히스토그램(오츠 임계값)
+      const hist = new Array(256).fill(0);
+      let sumAll = 0;
+      for (let i = 0, j = 0; j < total; i += 4, j++) {
+        const g = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) | 0;
+        px[i] = px[i + 1] = px[i + 2] = g;
+        hist[g]++;
+        sumAll += g;
+      }
+      const mean = sumAll / total;
+      let sumB = 0, wB = 0, best = -1, thr = 128;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (!wB) continue;
+        const wF = total - wB;
+        if (!wF) break;
+        sumB += t * hist[t];
+        const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF);
+        if (between > best) { best = between; thr = t; }
+      }
+      const dark = mean < 118;                      // 인바디앱 다크모드 캡처
+      // 2) OCR이 기대하는 '검은 글씨 · 흰 배경'으로 만든다.
+      const mask = new Uint8Array(total);
+      if (dark) {
+        // 어두운 배경: 극성 뒤집기 + 오츠 이진화
+        const t2 = Math.max(60, Math.min(200, thr));
+        for (let i = 0, j = 0; j < total; i += 4, j++) {
+          const v = px[i] > t2 ? 0 : 255;
+          px[i] = px[i + 1] = px[i + 2] = v;
+          mask[j] = v === 0 ? 1 : 0;
         }
+      } else {
+        // 밝은 결과지: 대비를 살짝 올리고(픽셀 단위), 작은 사진을 키운 경우엔 날카롭게 한다.
+        //  ctx.filter 는 iOS 구버전에서 무시되므로 직접 계산한다.
+        const kC = scale >= 1.8 ? 1.4 : 1.35;
+        for (let i = 0, j = 0; j < total; i += 4, j++) {
+          let v = 128 + (px[i] - 128) * kC;
+          v = v < 0 ? 0 : (v > 255 ? 255 : v | 0);
+          px[i] = px[i + 1] = px[i + 2] = v;
+          mask[j] = v < 150 ? 1 : 0;
+        }
+      }
+      c.putImageData(img, 0, 0);
+      let dataUrl = null;
+      try { dataUrl = cv.toDataURL('image/jpeg', 0.92); } catch (e) { dataUrl = null; }
+      return {
+        dataUrl: dataUrl, objUrl: dec.objUrl, canvas: cv, cw: w, ch: h,
+        scale: scale, dark: dark, thr: thr, mask: mask
       };
-      img.onerror = function () { URL.revokeObjectURL(objUrl); reject(new Error('사진을 열지 못했어요')); };
-      img.src = objUrl;
     });
   }
 
@@ -8498,15 +8576,23 @@ window.WITHPT_CLOUD = {
       return null;
     }
   }
-  // 밝은 결과지용 기본 처리: 회색조 + 대비
+  // 밝은 결과지용 기본 처리: 회색조 + 대비 (ctx.filter 는 iOS 구버전에서 무시되므로 픽셀 단위)
   function ibGrayContrastUrl(cv) {
     try {
       const c2 = document.createElement('canvas');
       c2.width = cv.width;
       c2.height = cv.height;
-      const ctx = c2.getContext('2d');
-      try { ctx.filter = 'grayscale(1) contrast(1.3)'; } catch (e) {}
+      const ctx = c2.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(cv, 0, 0);
+      const im = ctx.getImageData(0, 0, c2.width, c2.height);
+      const px = im.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const g = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+        let v = 128 + (g - 128) * 1.35;
+        v = v < 0 ? 0 : (v > 255 ? 255 : v);
+        px[i] = px[i + 1] = px[i + 2] = v;
+      }
+      ctx.putImageData(im, 0, 0);
       return c2.toDataURL('image/jpeg', 0.92);
     } catch (e) {
       try { return cv.toDataURL(); } catch (e2) { return null; }
@@ -8532,12 +8618,29 @@ window.WITHPT_CLOUD = {
       const c2 = document.createElement('canvas');
       c2.width = Math.round(w * sc) + pad * 2;
       c2.height = Math.round(h * sc) + pad * 2;
-      const ctx = c2.getContext('2d');
+      const ctx = c2.getContext('2d', { willReadFrequently: true });
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, c2.width, c2.height);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(cv, x, y, w, h, pad, pad, Math.round(w * sc), Math.round(h * sc));
+      // 확대한 작은 글자는 테두리가 흐려지므로 가장자리를 살짝 세운다
+      try {
+        const im2 = ctx.getImageData(0, 0, c2.width, c2.height);
+        const p2 = im2.data, W2 = c2.width, H2 = c2.height;
+        const g2 = new Uint8Array(W2 * H2);
+        for (let q = 0, i = 0; q < g2.length; q++, i += 4) g2[q] = p2[i];
+        for (let yy = 1; yy < H2 - 1; yy++) {
+          for (let xx = 1; xx < W2 - 1; xx++) {
+            const q = yy * W2 + xx;
+            let v3 = 1.8 * g2[q] - 0.2 * (g2[q - 1] + g2[q + 1] + g2[q - W2] + g2[q + W2]);
+            v3 = v3 < 0 ? 0 : (v3 > 255 ? 255 : v3 | 0);
+            const i3 = q * 4;
+            p2[i3] = p2[i3 + 1] = p2[i3 + 2] = v3;
+          }
+        }
+        ctx.putImageData(im2, 0, 0);
+      } catch (e) {}
       return c2.toDataURL('image/png');
     } catch (e) { return null; }
   }
@@ -8569,79 +8672,377 @@ window.WITHPT_CLOUD = {
   }
   function ibLooseInline(line) { return String(line || '').replace(/[\(\[][^\)\]]*[\)\]]/g, ' '); }
   // 막대 오른쪽 띠에서 읽은 글자 → 값.  눈금 줄(숫자 3개 이상)은 후보에서 뺀다.
+  // 막대 오른쪽 띠에서 읽은 글자 → 값.
+  //  · 결과지의 실제 값은 소수(48.4·12.3)로 찍히므로 소수점이 있는 토큰을 먼저 믿는다.
+  //  · 눈금 나열(70 80 90 …)은 등차수열 지우기로 걸러지고, 남은 정수는 후보 점수가 낮다.
   function ibPickValueFromStrip(txt, def) {
     const lines = String(txt || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-    let pick = null;
+    let best = null, bestScore = -1;
     for (let i = 0; i < lines.length; i++) {
       const l = ibStripScales(ibLooseInline(lines[i]));
       const nums = l.match(/\d+(?:[.,]\d+)?/g) || [];
-      if (!nums.length || nums.length >= 3) continue;      // 눈금 줄(숫자 3개 이상)은 뺀다
-      for (let n = nums.length - 1; n >= 0; n--) {
+      for (let n = 0; n < nums.length; n++) {
         const raw = nums[n];
         const digits = raw.replace(/[^\d]/g, '');
-        if (digits.length > 4) continue;                   // '7985.0' 같은 잡음
-        const v = ibFixRange(ibCleanNumber(raw), def, raw);
-        if (v != null) { pick = v; break; }
+        if (digits.length > 6) continue;                   // '7985.0' 같은 잡음
+        let v = ibFixRange(ibCleanNumber(raw), def, raw);
+        // 눈금 숫자가 값 앞에 붙어 읽힌 경우('10048.4') → 뒤쪽 숫자만 다시 본다
+        if (v == null && digits.length > 4) {
+          for (let cut = 1; cut <= digits.length - 3 && v == null; cut++) {
+            const suf = raw.slice(raw.length - (digits.length - cut) - (raw.indexOf('.') >= 0 ? 1 : 0));
+            if (/^\d{1,3}(?:[.,]\d{1,2})$/.test(suf)) v = ibFixRange(ibCleanNumber(suf), def, suf);
+          }
+        }
+        if (v == null) continue;
+        let score = 0;
+        if (/[.,]/.test(raw)) score += 4;                  // 소수점이 찍힌 값이 진짜일 확률이 높다
+        if (String(v).indexOf('.') >= 0) score += 1;
+        if (nums.length <= 2) score += 1;
+        if (score > bestScore) { best = v; bestScore = score; }
       }
     }
-    return pick;
+    return best;
   }
-  async function ibReadRowValue(cv, box, def) {
+
+
+  // ── 값 상자 찾기 (해상도 무관) ──────────────────────────────────────
+  //  결과지는 [라벨 + 눈금 줄] 아래에 [막대 + 값] 줄이 온다.
+  //  · 막대(두께 있는 가로 검은 띠)의 오른쪽 끝을 찾아, 그 바로 뒤에 찍힌 숫자만 잘라 읽는다.
+  //  · 막대 끝을 기준으로 삼기 때문에 사진이 줄거나 커져도 같은 규칙이 통한다.
+  function ibLhOf(box) {
+    const lh = (box && box.y1 != null && box.y0 != null) ? (box.y1 - box.y0) : 0;
+    return Math.max(9, lh || 18);
+  }
+
+  function ibValueBoxes(mask, W, H, box, lh, limit, defKey) {
+    const out = [];
+    if (!mask || !box) return out;
+    const bx0 = Math.max(0, Math.round(box.x0 || 0));
+    // 오른쪽 '연구항목·결과해설' 칸 글자가 섞이지 않게 결과지 왼쪽 표까지만 본다
+    const bx1 = Math.min(W, Math.round(Math.min((box.x1 || 0) + 0.02 * W, W * 0.62)));
+    if (bx1 - bx0 < 60) return out;
+    // 값은 눈금 줄과 막대 줄 사이 높이에 찍힌다. OCR 줄 상자는 막대 줄 중간에서 끝나므로
+    // 그 지점을 기준으로 위아래를 함께 본다.
+    const bands = [[-0.95, 0.90], [-0.15, 2.30]];
+    for (let b = 0; b < bands.length; b++) {
+      const by0 = Math.max(0, Math.round(box.y1 + bands[b][0] * lh));
+      const by1 = Math.min(H, Math.round(box.y1 + bands[b][1] * lh));
+      const bw = bx1 - bx0, bh = by1 - by0;
+      if (bh < 6 || bw < 60) continue;
+      const ink = new Uint8Array(bw * bh);
+      for (let y = 0; y < bh; y++) {
+        const rowStart = (by0 + y) * W + bx0;
+        for (let x = 0; x < bw; x++) ink[y * bw + x] = mask[rowStart + x];
+      }
+      // 1) 막대 찾기 — '두께가 있는' 가로 긴 검은 띠의 오른쪽 끝
+      //    (1~3px 괘선·테두리와 구분하려고 위아래로 2px까지 검은 픽셀만 센다)
+      const thick = new Uint8Array(bw * bh);
+      for (let y = 2; y < bh - 2; y++) {
+        for (let x = 0; x < bw; x++) {
+          const p0 = y * bw + x;
+          if (ink[p0] && ink[p0 - bw] && ink[p0 + bw] && ink[p0 - 2 * bw] && ink[p0 + 2 * bw]) thick[p0] = 1;
+        }
+      }
+      // 행마다 '두께 있는 가로 띠'의 총 길이를 재서 막대 줄을 찾는다.
+      //  막대는 여러 토막이어도 한 줄에 길게 늘어서고, 글자는 그만큼 두껍지 않다.
+      const runMin = Math.max(8, Math.round(lh * 0.8));
+      const rowScore = new Int32Array(bh);
+      const rowSx = new Int32Array(bh);
+      const rowEx = new Int32Array(bh);
+      const yRef = (box.y1 - by0);
+      let bestY = -1, bestScore = 0, bestDist = 1e9;
+      for (let y = 0; y < bh; y++) {
+        let run = 0, score = 0, sx = -1, ex = -1;
+        for (let x = 0; x <= bw; x++) {
+          const on = x < bw && thick[y * bw + x];
+          if (on) { run++; continue; }
+          if (run >= runMin && x <= bw * 0.99) {
+            score += run;
+            if (sx < 0 || x - run < sx) sx = x - run;
+            if (x > ex) ex = x;
+          }
+          run = 0;
+        }
+        rowScore[y] = score;
+        rowSx[y] = sx;
+        rowEx[y] = ex;
+        if (score >= Math.max(lh * 1.6, 20)) {
+          const dist = Math.abs(y - yRef);
+          if (dist < bestDist - 0.5 || (Math.abs(dist - bestDist) <= 0.5 && score > bestScore)) {
+            bestDist = dist; bestY = y; bestScore = score;
+          }
+        }
+      }
+      let barEnd = -1, barStart = -1, barTop = -1, barBottom = -1;
+      if (bestY >= 0) {
+        const need = Math.max(lh * 0.8, bestScore * 0.6);
+        barTop = bestY;
+        while (barTop > 0 && rowScore[barTop - 1] >= need) barTop--;
+        barBottom = bestY;
+        while (barBottom + 1 < bh && rowScore[barBottom + 1] >= need) barBottom++;
+        for (let y = barTop; y <= barBottom; y++) {
+          if (rowEx[y] < 0) continue;
+          if (barEnd < 0 || rowEx[y] > barEnd) barEnd = rowEx[y];
+          if (barStart < 0 || rowSx[y] < barStart) barStart = rowSx[y];
+        }
+      }
+      // 2) 막대 끝 바로 오른쪽에 찍힌 값을 자른다
+      const scan0 = barEnd >= 0 ? Math.min(bw - 2, barEnd + Math.round(lh * 0.28)) : Math.round(bw * 0.22);
+      const scan1 = barEnd >= 0 ? Math.min(bw, barEnd + Math.round(lh * 5.0)) : Math.round(bw * 0.62);
+      if (scan1 - scan0 < 10) continue;
+      // 값은 막대와 같은 높이에 찍힌다 — 막대의 위아래를 기준으로 자른다(눈금 줄 제외)
+      let vy0, vy1;
+      if (barBottom > barTop) {
+        // 값 글자는 막대와 같은 높이에 크게 찍힌다 → 막대 높이 기준으로 자른다(눈금 줄 제외)
+        const barH = Math.max(3, barBottom - barTop + 1);
+        vy0 = Math.max(0, Math.round(barTop - barH * 0.20));
+        vy1 = Math.min(bh, Math.round(barBottom + barH * 1.05));
+      } else {
+        vy0 = Math.max(0, Math.round((box.y1 - by0) - lh * 0.70));
+        vy1 = Math.min(bh, Math.round((box.y1 - by0) + lh * 0.38));
+      }
+      if (vy1 - vy0 < 8) continue;
+      if (window.__ibDumpBands) {
+        try {
+          const dc = document.createElement('canvas');
+          dc.width = bw; dc.height = bh;
+          const dctx = dc.getContext('2d');
+          const dim = dctx.createImageData(bw, bh);
+          for (let q = 0; q < bw * bh; q++) {
+            const v = ink[q] ? 0 : 255;
+            dim.data[q * 4] = dim.data[q * 4 + 1] = dim.data[q * 4 + 2] = v;
+            dim.data[q * 4 + 3] = 255;
+          }
+          dctx.putImageData(dim, 0, 0);
+          if (barTop >= 0) {
+            dctx.fillStyle = 'rgba(255,0,0,0.45)';
+            dctx.fillRect(0, barTop, bw, Math.max(1, barBottom - barTop + 1));
+            dctx.fillStyle = 'rgba(0,0,255,0.35)';
+            dctx.fillRect(0, vy0, bw, Math.max(1, vy1 - vy0));
+          }
+          (window.__ibBandDumps = window.__ibBandDumps || []).push({
+            k: defKey, band: b, x0: bx0, y0: by0, w: bw, h: bh, lh: lh,
+            barEnd: barEnd, barStart: barStart, barTop: barTop, barBottom: barBottom,
+            scan: [scan0, scan1], y: [vy0, vy1], png: dc.toDataURL('image/png')
+          });
+        } catch (e) {}
+      }
+      // 상자 안의 실제 잉크 범위로 좁힌다(흰 여백·막대 자국이 OCR을 흔들지 않게)
+      let ix0 = scan1, ix1 = -1, iy0 = vy1, iy1 = -1;
+      for (let y = vy0; y < vy1; y++) {
+        for (let x = scan0; x < scan1; x++) {
+          if (!ink[y * bw + x]) continue;
+          if (x < ix0) ix0 = x;
+          if (x > ix1) ix1 = x;
+          if (y < iy0) iy0 = y;
+          if (y > iy1) iy1 = y;
+        }
+      }
+      if (ix1 < 0) continue;
+      const mx = Math.max(1, Math.round((ix1 - ix0 + 1) * 0.10));
+      const my = Math.max(1, Math.round((iy1 - iy0 + 1) * 0.12));
+      out.push({
+        x0: bx0 + Math.max(0, ix0 - mx), x1: bx0 + ix1 + 1 + mx,
+        y0: by0 + Math.max(0, iy0 - my), y1: by0 + iy1 + 1 + my,
+        mass: 0, w: ix1 - ix0 + 1, h: iy1 - iy0 + 1, n: 1
+      });
+      if (out.length) break;
+    }
+    return out;
+  }
+
+
+  async function ibReadValueBox(cv, c, def, lh) {
+    const pad = Math.max(2, Math.round(lh * 0.18));
+    const x0 = Math.max(0, c.x0 - pad), y0 = Math.max(0, c.y0 - pad);
+    const x1 = Math.min(cv.width, c.x1 + pad), y1 = Math.min(cv.height, c.y1 + pad);
+    const w = x1 - x0, h = y1 - y0;
+    if (w < 4 || h < 5) return null;
+    // 같은 값을 업스케일만 달리해 여러 번 읽고 표를 맞춘다(한 번의 오독을 걸러 낸다).
+    const sc1 = Math.max(2, Math.min(8, 120 / h));
+    const sc2 = Math.max(3, Math.min(8, 210 / h));
+    const tries = [[sc1, 7], [sc2, 7], [sc2, 6]];
+    const votes = {};
+    let firstNonNull = null, txtAll = [];
+    for (let i = 0; i < tries.length; i++) {
+      const url = ibCropDataUrl(cv, x0, y0, w, h, tries[i][0]);
+      if (!url) continue;
+      const out = await ibRecognize(url, { psm: tries[i][1], whitelist: '0123456789.' });
+      const txt = ((out && out.data && out.data.text) || '').replace(/\s+/g, ' ').trim();
+      txtAll.push(txt);
+      const v = ibPickValueFromStrip(txt, def);
+      if (v == null) continue;
+      if (firstNonNull == null) firstNonNull = v;
+      const rec = votes[v] || (votes[v] = { n: 0, dot: 0 });
+      rec.n++;
+      if (/\d[.,]\d/.test(txt)) rec.dot++;
+    }
+    try {
+      const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+      d.boxes = d.boxes || [];
+      d.boxes.push({ k: def.key, box: [x0, y0, w, h], txt: txtAll.join(' | ') });
+    } catch (e) {}
+    // 결과지의 값은 모두 소수(95.5·48.4·12.3)로 찍힌다 → 소수점이 찍혀 읽힌 후보를 먼저 믿는다.
+    //  (정수로 읽힌 후보는 눈금·막대 잡음일 가능성이 크다)
+    let best = null, bestN = 0, dotBest = null, dotN = 0;
+    Object.keys(votes).forEach(function (k) {
+      const rec = votes[k];
+      if (rec.n > bestN) { bestN = rec.n; best = Number(k); }
+      if (rec.dot > dotN) { dotN = rec.dot; dotBest = Number(k); }
+    });
+    if (dotBest != null) return { v: dotBest, dot: true };
+    if (best != null && bestN >= 2) return { v: best, dot: false };
+    if (firstNonNull != null) return { v: firstNonNull, dot: false };
+    return null;
+  }
+
+  async function ibReadRowValue(prep, box, def, requireBar) {
+    const cv = prep.canvas;
+    const lh = ibLhOf(box);
     const __d = { key: def.key, box: box, txt: '', val: null };
     try { (window.__ibRowDbg = window.__ibRowDbg || []).push(__d); } catch (e) {}
-    try {
-      const W = cv.width, H = cv.height;
-      const lh = Math.max(8, (box.y1 || 0) - (box.y0 || 0));
-      const bx0 = Math.max(0, Math.round(box.x0) - 2);
-      // 결과지 왼쪽 표만 본다 (오른쪽 '연구항목' 칸 글자가 섞이지 않게)
-      const bx1 = Math.min(W, Math.round(Math.min(box.x1 + 0.03 * W, W * 0.62)));
-      if (bx1 - bx0 < 150) return null;
-      __d.bw = bx1 - bx0;
-      const tries = [
-        [Math.round(box.y0 - 0.30 * lh), Math.round(box.y1 + 1.20 * lh)],
-        [Math.round(box.y0 - 0.30 * lh), Math.round(box.y1 + 2.80 * lh)]
-      ];
-      for (let i = 0; i < tries.length; i++) {
-        const y0 = Math.max(0, tries[i][0]);
-        const y1 = Math.min(H, tries[i][1]);
-        if (y1 - y0 < 10) continue;
-        const strip = ibCropDataUrl(cv, bx0, y0, bx1 - bx0, y1 - y0, 3);
-        if (!strip) continue;
-        const out = await ibRecognize(strip, { psm: 6, whitelist: '0123456789.' });
-        const txt = (out && out.data && out.data.text) || '';
-        __d.txt = (__d.txt ? __d.txt + ' || ' : '') + txt;
-        const v = ibPickValueFromStrip(txt, def);
-        if (v != null) { __d.val = v; return v; }
-      }
-      return null;
-    } catch (e) { return null; }
+    if (window.__ibDumpBands) {
+      try {
+        const lh2 = lh, W2 = prep.cw, H2 = prep.ch;
+        const cx0 = Math.max(0, Math.round((box.x0 || 0) - 10));
+        const cy0 = Math.max(0, Math.round(box.y0 - 1.4 * lh2));
+        const cx1 = Math.min(W2, Math.round(Math.min((box.x1 || 0) + 0.14 * W2, W2 * 0.72)));
+        const cy1 = Math.min(H2, Math.round(box.y1 + 2.8 * lh2));
+        const cc = document.createElement('canvas');
+        cc.width = cx1 - cx0; cc.height = cy1 - cy0;
+        const cctx = cc.getContext('2d');
+        cctx.drawImage(cv, cx0, cy0, cc.width, cc.height, 0, 0, cc.width, cc.height);
+        cctx.strokeStyle = '#ff0000'; cctx.lineWidth = 2;
+        cctx.beginPath(); cctx.moveTo(0, Math.round(box.y1 - cy0)); cctx.lineTo(cc.width, Math.round(box.y1 - cy0)); cctx.stroke();
+        cctx.strokeStyle = '#0000ff';
+        cctx.beginPath(); cctx.moveTo(0, Math.round(box.y0 - cy0)); cctx.lineTo(cc.width, Math.round(box.y0 - cy0)); cctx.stroke();
+        (window.__ibBandDumps = window.__ibBandDumps || []).push({
+          k: def.key, band: 'ctx', x0: cx0, y0: cy0, w: cc.width, h: cc.height, lh: lh2,
+          png: cc.toDataURL('image/png')
+        });
+      } catch (e) {}
+    }
+    // 1) 막대 줄에서 값 글자만 잘라 읽는다 (해상도에 흔들리지 않는 방식)
+    const boxes = ibValueBoxes(prep.mask, prep.cw, prep.ch, box, lh, 3, def.key);
+    for (let i = 0; i < boxes.length; i++) {
+      const r = await ibReadValueBox(cv, boxes[i], def, lh);
+      if (r != null) { __d.val = r.v; __d.boxes = boxes.length; return r; }
+    }
+    if (requireBar) return null;          // 라벨만 보고 찾은 줄 — 막대가 확인돼야 값으로 인정
+    // 2) 값 상자를 못 잡았으면 예전처럼 줄 전체를 잘라 읽는다
+    const bx0 = Math.max(0, Math.round(box.x0) - 2);
+    const bx1 = Math.min(prep.cw, Math.round(Math.min((box.x1 || 0) + 0.03 * prep.cw, prep.cw * 0.62)));
+    if (bx1 - bx0 < 60) return null;
+    const tries = [
+      [Math.round(box.y0 - 0.30 * lh), Math.round(box.y1 + 1.20 * lh)],
+      [Math.round(box.y0 - 0.30 * lh), Math.round(box.y1 + 2.80 * lh)]
+    ];
+    for (let i = 0; i < tries.length; i++) {
+      const y0 = Math.max(0, tries[i][0]);
+      const y1 = Math.min(prep.ch, tries[i][1]);
+      if (y1 - y0 < 8) continue;
+      const strip = ibCropDataUrl(cv, bx0, y0, bx1 - bx0, y1 - y0, 3);
+      if (!strip) continue;
+      const out = await ibRecognize(strip, { psm: 6, whitelist: '0123456789.' });
+      const txt = (out && out.data && out.data.text) || '';
+      __d.txt = (__d.txt ? __d.txt + ' || ' : '') + txt;
+      const v = ibPickValueFromStrip(txt, def);
+      if (v != null) { __d.val = v; return { v: v, dot: /\d[.,]\d/.test(txt) }; }
+    }
+    return null;
   }
   // 라벨이 있는 줄을 찾아, 그 줄의 막대 오른쪽 값을 읽어 채운다. (결과지형 레이아웃)
-  async function ibRefineFromRows(cv, lines, res, onTry) {
+
+  // 줄 안에서 '눈금 나열'(같은 간격으로 늘어선 정수)이 몇 개까지 이어지는지.
+  //  결과지의 눈금 줄은 70 80 90 100 … 처럼 길게 이어지고, 값 줄·이력 줄은 그렇지 않다.
+  function ibScaleRunLen(line) {
+    const nums = (String(line || '').match(/\d+(?:[.,]\d+)?/g) || []).map(function (t) { return ibCleanNumber(t); })
+      .filter(function (v) { return v != null; });
+    if (nums.length < 4) return 0;
+    let best = 0;
+    for (let i = 0; i < nums.length - 1; i++) {
+      const step = nums[i + 1] - nums[i];
+      if (!(step >= 2)) continue;
+      const tol = Math.max(0.5, Math.abs(step) * 0.02);
+      let j = i + 1;
+      while (j + 1 < nums.length && Math.abs((nums[j + 1] - nums[j]) - step) <= tol) j++;
+      if (j - i + 1 > best) best = j - i + 1;
+    }
+    return best;
+  }
+
+  // 라벨이 있는 줄을 찾아, 그 줄 막대 오른쪽의 값을 읽어 채운다. (결과지형 레이아웃)
+  async function ibRefineFromRows(prep, lines, res, onTry) {
+    const cv = prep.canvas;
     const keys = ['weight', 'muscle', 'fat'];
     for (let k = 0; k < keys.length; k++) {
       const def = IB_OCR_FIELDS.filter(function (d) { return d.key === keys[k]; })[0];
       if (!def) continue;
-      if (keys[k] === 'weight' && res.weight != null) continue;   // 체중은 표에서 먼저 읽힌 값을 믿는다
-      const anchors = [];
-      for (let i = 0; i < lines.length && anchors.length < 3; i++) {
-        const t = lines[i].text || '';
-        const are = def.anchorRe || def.re;
-        if (!are.test(t)) continue;
-        if (def.skip && def.skip.test(t)) continue;
-        // 눈금 숫자가 여러 개 보이는 줄만 '막대 행' 후보로 본다 (설명문·단위만 있는 줄 배제)
-        if (((ibLooseInline(t).match(/\d+(?:[.,]\d+)?/g) || []).length) < 3) continue;
-        anchors.push(lines[i]);
-      }
+      // 1순위: 눈금이 길게 이어지는 줄(진짜 막대 행). 없으면 2순위: 라벨 + 숫자 몇 개.
+      const pickAnchors = function (strict) {
+        const list = [];
+        for (let i = 0; i < lines.length && list.length < 4; i++) {
+          const t = lines[i].text || '';
+          const bbox = lines[i].bbox || {};
+          const are = def.anchorRe || def.re;
+          if (!are.test(t)) continue;
+          if (def.skip && def.skip.test(t)) continue;
+          if ((bbox.x0 || 0) > prep.cw * 0.34) continue;        // 오른쪽 설명문 칸은 뺀다
+          const nums = ibLooseInline(t).match(/\d+(?:[.,]\d+)?/g) || [];
+          if (strict === 0) {
+            if (nums.length > 2) continue;                      // 값이 여럿인 표 줄은 라벨 줄이 아니다
+          } else if (strict === 2) {
+            if (nums.length < 3) continue;
+            if (ibScaleRunLen(t) < 3) continue;                 // 눈금 줄만 막대 행 후보로 본다
+          } else if (strict === 1) {
+            if (nums.length < 3 || nums.length > 4) continue;   // 값이 늘어선 이력 줄은 뺀다
+            if ((t.match(/\d{2}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{1,2}/g) || []).length >= 2) continue;
+          }
+          list.push(lines[i]);
+        }
+        return list;
+      };
+      let anchors = pickAnchors(2);
+      let tier = 2;
+      if (!anchors.length) { anchors = pickAnchors(1); tier = 1; }
+      // 라벨만 있는 줄(tier 0)은 엉뚱한 줄을 잡기 쉬워 쓰지 않는다.
+      const requireBar = tier === 0;
+      const prevY = (keys[k] === 'muscle') ? res.__weightY : (keys[k] === 'fat' ? res.__muscleY : 0);
+      const found = [];
       for (let a = 0; a < anchors.length; a++) {
         if (onTry) onTry(def.label, a + 1, anchors.length);
-        const v = await ibReadRowValue(cv, anchors[a].bbox || {}, def);
+        const r = await ibReadRowValue(prep, anchors[a].bbox || {}, def, requireBar);
+        const v = r && r.v != null ? r.v : null;
         try {
           (window.__ibOcrDebug = window.__ibOcrDebug || {}).refine = (window.__ibOcrDebug.refine || []);
           window.__ibOcrDebug.refine.push({ k: keys[k], lang: def.label, anchor: (anchors[a].text || '').slice(0, 60), v: v });
         } catch (e) {}
-        if (v != null) { res[keys[k]] = v; break; }
+        if (v == null) continue;
+        const anchorY = ((anchors[a].bbox || {}).y0 || 0);
+        // 체중 → 골격근량 → 체지방률은 결과지에서 위에서 아래 순서다 (위 줄을 잘못 읽는 것 방지)
+        if (prevY && anchorY && anchorY < prevY + 4) continue;
+        if (keys[k] === 'muscle' && res.weight != null && v >= res.weight) continue;  // 골격근량 ≥ 체중은 오독
+        found.push({ v: v, dot: !!(r && r.dot), y: ((anchors[a].bbox || {}).y1 || 0) });
+        if (found.length >= 3) break;
       }
+      if (!found.length) continue;
+      // 여러 줄에서 읽은 값 중 가장 많이 나온 값(동률이면 소수점이 찍힌 값)을 쓴다
+      let chosen = found[0];
+      let bestN = 0, dotCandidate = null;
+      for (let i = 0; i < found.length; i++) {
+        let n = 0;
+        for (let j = 0; j < found.length; j++) if (Math.abs(found[i].v - found[j].v) <= 0.06) n++;
+        if (found[i].dot && !dotCandidate) dotCandidate = found[i];
+        if (n > bestN) { bestN = n; chosen = found[i]; }
+      }
+      if (bestN === 1 && dotCandidate) chosen = dotCandidate;
+      if (keys[k] === 'weight') {
+        res.__bandWeight = chosen.v;
+        res.__bandTier = tier;
+        continue;
+      }
+      res[keys[k]] = chosen.v;
+      if (keys[k] === 'muscle') res.__muscleY = chosen.y;
     }
     return res;
   }
@@ -8711,7 +9112,11 @@ window.WITHPT_CLOUD = {
         const before = line.slice(Math.max(0, m.index - 6), m.index);
         if (/적정|표준|목표|조절|목표\s*$/.test(before)) continue;
         // 단위(kg)·범위(64.0~86.6) 표기를 지우고, 눈금 나열도 지운 뒤 숫자를 본다.
-        const after = ibStripScales(ibStripUnits(ibLooseInline(line.slice((m.index || 0) + m[0].length))));
+        //  같은 줄에 붙은 다른 항목(적정체중·체중조절 …)의 값은 잘라 낸다.
+        let tail = line.slice((m.index || 0) + m[0].length);
+        const cut = tail.search(/적정\s*체중|표준\s*체중|목표\s*체중|체중\s*조절|지방\s*조절|근육\s*조절/);
+        if (cut >= 0) tail = tail.slice(0, cut);
+        const after = ibStripScales(ibStripUnits(ibLooseInline(tail)));
         const nums = after.match(/\d+(?:[.,]\d+)?/g) || [];
         if (nums.length >= 6) continue;                      // 신체변화 이력 줄(값이 6개 이상)
         for (let n = 0; n < nums.length; n++) {
@@ -8738,16 +9143,25 @@ window.WITHPT_CLOUD = {
       if (dt.getTime() > today.getTime() + 86400000) return null;
       return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
     };
+    const reOne = /(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/;
     const scan = function (txt) {
-      let m = String(txt || '').match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+      const m = String(txt || '').match(reOne);
       return m ? iso(Number(m[1]), Number(m[2]), Number(m[3])) : null;
     };
+    const dateCount = function (txt) {
+      const s = String(txt || '');
+      const m = s.match(/(?:20)?\d{2}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{1,2}/g);
+      return m ? m.length : 0;
+    };
+    // 1) 검사일시·측정일 줄 (가장 믿을 만하다)
     for (let i = 0; i < lines.length; i++) {
       if (!/측정|검사|날짜|일시/.test(lines[i])) continue;
       const d1 = scan(lines[i]) || (i + 1 < lines.length ? scan(lines[i + 1]) : null);
-      if (d1) return d1;
+      if (d1 && dateCount(lines[i]) < 2) return d1;
     }
+    // 2) 그 밖의 줄 — 신체변화 표처럼 날짜가 여러 개 늘어선 줄은 뺀다
     for (let i = 0; i < lines.length; i++) {
+      if (dateCount(lines[i]) >= 2) continue;
       const d = scan(lines[i]);
       if (d) return d;
     }
@@ -8810,6 +9224,78 @@ window.WITHPT_CLOUD = {
     return out;
   }
 
+  // (시험용) 화면 밖에서 파서만 돌려 보기 위한 창구
+  window.__ibParseTextTest = function (txt) { return ibParseText(txt); };
+  window.__ibCompTest = function (txt) { return ibParseComponents(txt); };
+  window.__ibHistTest = function (txt) {
+    const lines = String(txt || '').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    const out = {};
+    ['weight', 'muscle', 'fat'].forEach(function (k) {
+      const def = IB_OCR_FIELDS.filter(function (d) { return d.key === k; })[0];
+      out[k] = ibReadHistoryValue(lines, def);
+    });
+    return out;
+  };
+  window.__ibFindFieldTest = function (txt, key) {
+    const def = IB_OCR_FIELDS.filter(function (d) { return d.key === key; })[0];
+    const lines = String(txt || '').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    return ibFindField(lines, def);
+  };
+
+  // 결과지의 체중·골격근량·체지방률은 모두 소수 한 자리로 인쇄된다.
+  //  정수로 읽힌 값은 눈금·막대 잡음일 가능성이 커서, 확인되지 않으면 비워 둔다(엉뚱한 숫자 방지).
+  function ibBmiOf(text) {
+    const m = String(text || '').match(/B\s*M\s*I[^\d]{0,14}(\d{1,2}(?:[.,]\d)?)/i);
+    if (!m) return null;
+    const v = ibCleanNumber(m[1]);
+    return v != null && v >= 10 && v <= 60 ? v : null;
+  }
+
+  function ibSanitize(res, rawText) {
+    ['weight', 'muscle', 'fat'].forEach(function (k) {
+      const v = res[k];
+      if (v == null) return;
+      const s = String(v);
+      if (s.indexOf('.') < 0) {
+        try {
+          const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+          d.dropped = d.dropped || [];
+          d.dropped.push({ k: k, v: v });
+        } catch (e) {}
+        res[k] = null;
+      }
+    });
+    if (res.weight != null && res.muscle != null && res.muscle >= res.weight) res.muscle = null;
+    // 골격근량이 체중의 25%보다 작으면 다른 줄(체수분·무기질 등)을 읽은 것
+    if (res.weight != null && res.muscle != null && res.muscle < res.weight * 0.25) {
+      try {
+        const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+        (d.dropped = d.dropped || []).push({ k: 'muscle', v: res.muscle, why: 'ratio' });
+      } catch (e) {}
+      res.muscle = null;
+    }
+    // 골격근량이 BMI 값과 같으면 비만분석 줄을 잘못 읽은 것이다
+    const bmi = ibBmiOf(rawText);
+    if (bmi != null && res.muscle != null && Math.abs(bmi - res.muscle) <= 0.06) res.muscle = null;
+    // 골격근량은 체지방량보다 클 수밖에 없다 (작으면 다른 줄을 읽은 것)
+    const mass = (function () {
+      const m = String(rawText || '').match(/체\s*지\s*방\s*량[^\d]{0,14}(\d{1,3}(?:[.,]\d{1,2})?)/);
+      if (!m) return null;
+      let v = ibCleanNumber(m[1]);
+      if (v == null) return null;
+      for (let k = 0; k < 2 && v > 90; k++) v = v / 10;
+      return (v >= 2 && v <= 90) ? v : null;
+    })();
+    if (mass != null && res.muscle != null && res.muscle <= mass) {
+      try {
+        const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+        (d.dropped = d.dropped || []).push({ k: 'muscle', v: res.muscle, why: 'mass' });
+      } catch (e) {}
+      res.muscle = null;
+    }
+    return res;
+  }
+
   function ibFillFromOcr(res) {
     let filled = 0;
     IB_OCR_FIELDS.forEach(function (def) {
@@ -8829,7 +9315,13 @@ window.WITHPT_CLOUD = {
   async function ibHandlePhoto(file) {
     if (ibOcrBusy) { toast('사진을 읽는 중이에요 · 잠시만 기다려 주세요'); return; }
     if (!file) return;
-    if (!/^image\//.test(file.type || '')) { toast('이미지 파일만 올릴 수 있어요'); return; }
+    // 아이폰 사진 선택기는 file.type 이 빈 문자열로 오는 경우가 있다 → 확장자도 함께 보고,
+    //  그래도 모르면 디코딩을 시도한다(되는 파일은 받아 준다).
+    const ftype = String(file.type || '').toLowerCase();
+    const fname = String(file.name || '');
+    const looksImage = /^image\//.test(ftype) || /[.](jpe?g|png|heic|heif|webp|bmp|gif|tiff?)$/i.test(fname);
+    if (ftype && !/^image\//.test(ftype) && !looksImage) { toast('이미지 파일만 올릴 수 있어요'); return; }
+    if (!looksImage && !ftype) { /* 아래에서 열어 보고 판단한다 */ }
     if (file.size > 15 * 1024 * 1024) { toast('사진이 너무 커요 (15MB 이하로 올려 주세요)'); return; }
     ibOcrBusy = true;
     const prevWrap = document.getElementById('inbody-photo-prev');
@@ -8853,7 +9345,7 @@ window.WITHPT_CLOUD = {
       let usedText = rawText;
       // 체중·골격근량·체지방률은 눈금·막대와 섞여 잘못 읽히기 쉬워, 그 행만 확대해서 다시 읽는다.
       if (prep.canvas && lines.length) {
-        res = await ibRefineFromRows(prep.canvas, lines, res, function (label) {
+        res = await ibRefineFromRows(prep, lines, res, function (label) {
           ibSetStatus('🔍 ' + label + ' 칸을 그 줄만 확대해 다시 읽는 중…', 'on');
         });
       }
@@ -8867,6 +9359,196 @@ window.WITHPT_CLOUD = {
           const v = ibReadHistoryValue(plainLines, def);
           if (v != null) res[k] = v;
         });
+      }
+    
+  // 한 줄을 크게 잘라 다시 읽는다 — 줄이 작게 찍혀 표 파서가 흔들릴 때의 보정용.
+  async function ibReadLineZoom(prep, line) {
+    const b = (line && line.bbox) || {};
+    const lh = ibLhOf(b);
+    const x0 = Math.max(0, Math.round((b.x0 || 0) - lh * 0.4));
+    const y0 = Math.max(0, Math.round((b.y0 || 0) - lh * 0.35));
+    const w = Math.min(prep.cw - x0, Math.round(((b.x1 || 0) - (b.x0 || 0)) + lh * 0.8));
+    const h = Math.min(prep.ch - y0, Math.round(lh * 1.7));
+    if (w < 40 || h < 10) return '';
+    const sc = Math.max(2, Math.min(5, 150 / h));
+    const url = ibCropDataUrl(prep.canvas, x0, y0, w, h, sc);
+    if (!url) return '';
+    const out = await ibRecognize(url, { psm: 7 });
+    return ((out && out.data && out.data.text) || '').replace(/\s+/g, ' ').trim();
+  }
+
+
+  // 골격근량 줄 바로 위 칸은 체중 줄이다 — 막대 위치만으로 체중 값을 읽는다.
+  //  (작게 줄어 표 글자를 못 읽는 사진에서 체중을 되살리는 마지막 카드)
+  async function ibReadWeightAbove(prep, muscleY, muscle) {
+    if (!prep || !prep.mask || !muscleY) return null;
+    const bars = ibDetectBars(prep);
+    if (!bars.length) return null;
+    let pick = null;
+    for (let i = 0; i < bars.length; i++) {
+      const b = bars[i];
+      if (b.y1 >= muscleY - 4) continue;                 // 골격근량 줄보다 위
+      if (!pick || b.y1 > pick.y1) pick = b;
+    }
+    if (!pick) return null;
+    const def = IB_OCR_FIELDS[0];
+    const bh = pick.y1 - pick.y0 + 1;
+    const vx0 = Math.min(prep.cw - 10, pick.x1 + 2);
+    const vw = Math.min(prep.cw - vx0, Math.max(60, Math.round(prep.cw * 0.22)));
+    const url = ibCropDataUrl(prep.canvas, vx0, Math.max(0, pick.y0 - bh * 0.4), vw, bh * 1.9, 8);
+    if (!url) return null;
+    const o = await ibRecognize(url, { psm: 7, whitelist: '0123456789.' });
+    const v = ibPickValueFromStrip(((o && o.data && o.data.text) || '').replace(/\s+/g, ' '), def);
+    if (v == null) return null;
+    if (muscle != null && v <= muscle + 3) return null;
+    return v;
+  }
+
+
+  // 결과지의 네 성분(체수분·단백질·무기질·체지방량)을 더하면 체중이 된다.
+  //  이 관계로 체중을 검산하고, 체지방률도 '체지방량 ÷ 체중'으로 검산한다.
+  function ibNumberAfter(text, labelRe, lo, hi) {
+    const t = String(text || '');
+    const re = new RegExp(labelRe.source, 'g');
+    let m;
+    while ((m = re.exec(t))) {
+      let tail = t.slice(m.index + m[0].length);
+      // 다음 항목 이름이 나오면 거기서 자른다
+      const cut = tail.search(/체\s*수\s*분|단\s*백\s*질|무\s*기\s*질|체\s*지\s*방\s*량|체\s*중|적정|표준|목표|조절/);
+      if (cut >= 0) tail = tail.slice(0, cut);
+      tail = ibStripUnits(ibLooseInline(tail));           // (L)·(kg) 같은 단위 제거
+      const all = tail.match(/\d+(?:[.,]\d+)?/g) || [];
+      for (let n = 0; n < all.length; n++) {
+        let v = ibCleanNumber(all[n]);
+        if (v == null) continue;
+        for (let k = 0; k < 2 && v > hi; k++) v = v / 10;
+        if (v < lo || v > hi) continue;
+        return Math.round(v * 100) / 100;
+      }
+    }
+    return null;
+  }
+
+  function ibParseComponents(text) {
+    return {
+      water: ibNumberAfter(text, /체\s*수\s*분/, 15, 80),
+      protein: ibNumberAfter(text, /단\s*백\s*질/, 3, 40),
+      mineral: ibNumberAfter(text, /무\s*기\s*질/, 1, 12),
+      mass: ibNumberAfter(text, /체\s*지\s*방\s*량/, 2, 90)
+    };
+  }
+
+  // 체중은 [표 글자]·[막대 줄]·[신체변화 마지막 값] 세 곳에서 읽어 표를 맞춘다.
+      try {
+        const bandW = res.__bandWeight; delete res.__bandWeight;
+        const histW = ibReadHistoryValue(lines.map(function (l) { return l.text; }), IB_OCR_FIELDS[0]);
+        let cellW = null;
+        // 체중이 적힌 줄을 크게 잘라 한 번 더 읽는다
+        let bestLine = null;
+        for (let i = 0; i < lines.length; i++) {
+          const t = lines[i].text || '';
+          if (!/체\s*중|제\s*중/.test(t)) continue;
+          if (/적정\s*체중|표준\s*체중|목표\s*체중|체중\s*조절|체중\s*변화/.test(t) && !/95|\d{2}\.\d/.test(t)) continue;
+          const nums = t.match(/\d+(?:[.,]\d+)?/g) || [];
+          if (nums.length < 3) continue;
+          bestLine = lines[i];
+          break;
+        }
+        if (bestLine) {
+          const zoom = await ibReadLineZoom(prep, bestLine);
+          if (zoom) {
+            const zr = ibParseText(zoom);
+            if (zr && zr.weight != null) cellW = zr.weight;
+            try {
+              (window.__ibOcrDebug = window.__ibOcrDebug || {}).zoom = { src: (bestLine.text || '').slice(0, 60), txt: zoom.slice(0, 80) };
+            } catch (e) {}
+          }
+        }
+        const aboveW = await ibReadWeightAbove(prep, res.__muscleY, res.muscle);
+        // 네 성분의 합 = 체중 (결과지의 정의) — 가장 믿을 만한 검산
+        const comp = ibParseComponents(rawText);
+        let sumW = null;
+        if (comp.water != null && comp.protein != null && comp.mineral != null && comp.mass != null) {
+          const sSum = comp.water + comp.protein + comp.mineral + comp.mass;
+          if (sSum >= 20 && sSum <= 250) sumW = Math.round(sSum * 10) / 10;
+        }
+        delete res.__muscleY;
+        // 성분 합은 '검산'으로만 쓴다 — 표에서 읽은 체중과 크게 다르면 성분 쪽 오독으로 본다.
+        const histNearSum = sumW != null && histW != null && Math.abs(histW - sumW) <= 0.6;
+        const sumOk = sumW != null && (res.weight == null || Math.abs(sumW - res.weight) <= 2.0 || histNearSum);
+        const cands = [res.weight, cellW, bandW, aboveW, sumOk ? sumW : null, histW].filter(function (v) { return v != null; });
+        if (cands.length) {
+          const prevW = res.weight;
+          // 1) 서로 ±1kg 안에서 겹치는 값이 있으면 그 무리(표가 가장 많은 쪽)를 쓴다
+          let bestN = 0, bestVal = null;
+          for (let i = 0; i < cands.length; i++) {
+            let n = 0;
+            for (let j = 0; j < cands.length; j++) if (Math.abs(cands[i] - cands[j]) <= 1.0) n++;
+            if (n > bestN) { bestN = n; bestVal = cands[i]; }
+          }
+          let pick;
+          if (bestN >= 2) {
+            // 무리 안에 표에서 읽은 값이 있으면 그것을 (인쇄된 값 그대로)
+            pick = (prevW != null && cands.some(function (x) { return Math.abs(x - prevW) <= 1.0; })) ? prevW : bestVal;
+          } else {
+            // 2) 아무도 겹치지 않으면: 눈금 줄의 막대 값 → 막대 위치 값 → 신체변화 마지막 값 → 표 글자
+            if (bandW != null && res.__bandTier === 2) pick = bandW;
+            else if (aboveW != null) pick = aboveW;
+            else if (histW != null) pick = histW;
+            else pick = prevW;
+          }
+          if (pick != null) res.weight = pick;
+          try {
+            const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+            d.weightVotes = { text: prevW, cell: cellW, band: bandW, above: aboveW, sum: sumW, hist: histW, pick: pick };
+          } catch (e) {}
+        }
+      } catch (e) {}
+      // 체지방률 = 체지방량 ÷ 체중 × 100 — 어긋나면 오독으로 보고 비워 둔다.
+      try {
+        const comp2 = ibParseComponents(rawText);
+        if (res.fat != null && comp2.mass != null && res.weight) {
+          const ratio = comp2.mass / res.weight * 100;
+          const d2 = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+          d2.fatCheck = { fat: res.fat, ratio: Math.round(ratio * 10) / 10 };
+          if (Math.abs(ratio - res.fat) > 4.0) { d2.fatCheck.rejected = res.fat; res.fat = null; }
+        }
+      } catch (e) {}
+      // 골격근량은 신체변화 표의 마지막 값과 다르면 표 쪽을 믿는다(숫자만 늘어선 줄이라 오독이 적다).
+      try {
+        const plain0 = lines.map(function (l) { return l.text; });
+        const defM = IB_OCR_FIELDS[1];
+        const hvM = ibHistoryLast(plain0, defM);
+        const noDot = res.muscle != null && String(res.muscle).indexOf('.') < 0;
+        if (hvM != null && res.muscle != null && Math.abs(hvM - res.muscle) > 0.6 && noDot &&
+            (res.weight == null || hvM < res.weight)) {
+          try {
+            const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+            d.muscleFix = { band: res.muscle, history: hvM };
+          } catch (e) {}
+          res.muscle = hvM;
+        }
+      } catch (e) {}
+      // 값이 비었으면 신체변화 표의 마지막 값으로 채운다.
+      try {
+        const plain = lines.map(function (l) { return l.text; });
+        ['muscle', 'fat'].forEach(function (k) {
+          const def = IB_OCR_FIELDS.filter(function (d) { return d.key === k; })[0];
+          if (!def || res[k] != null) return;
+          const hv = ibHistoryLast(plain, def);
+          if (hv == null) return;
+          if (k === 'muscle' && res.weight != null && hv >= res.weight) return;
+          res[k] = hv;
+          try {
+            const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+            d.historyFix = d.historyFix || [];
+            d.historyFix.push({ k: k, v: hv });
+          } catch (e) {}
+        });
+      } catch (e) {}
+      // 라벨 줄을 못 읽었거나 값이 비었으면, 막대 위치 기준으로 다시 읽는다.
+      if (prep.mask && (res.weight == null || res.muscle == null || res.fat == null)) {
+        try { res = await ibReadBarsFallback(prep, res); } catch (e) {}
       }
       if (ibCountFound(res) === 0 && prep.canvas) {
         ibSetStatus('🔍 사진이 흐려서 흑백으로 바꿔 한 번 더 읽어보는 중…', 'on');
@@ -8882,12 +9564,14 @@ window.WITHPT_CLOUD = {
         textEl.textContent = String(usedText || '').trim() ? String(usedText).trim().slice(0, 1200) : '(글자를 찾지 못했어요)';
         textEl.style.display = 'block';
       }
+      res = ibSanitize(res, usedText);
       const filled = ibFillFromOcr(res);
       try {
         window.__ibOcrDebug = window.__ibOcrDebug || {};
         window.__ibOcrDebug.rows = window.__ibRowDbg || [];
         window.__ibOcrDebug.res = res;
         window.__ibOcrDebug.lines = lines.length;
+        window.__ibOcrDebug.rawLines = lines.map(function (l) { return [l.text, Math.round(l.bbox.x0 || 0), Math.round(l.bbox.y0 || 0), Math.round(l.bbox.x1 || 0), Math.round(l.bbox.y1 || 0)]; });
         window.__ibOcrDebug.text = String(usedText || '').slice(0, 20000);
       } catch (e) {}
       const got = IB_OCR_FIELDS.filter(function (d) { return res[d.key] != null; }).map(function (d) { return d.label; });
@@ -8895,7 +9579,7 @@ window.WITHPT_CLOUD = {
       if (filled === 0) {
         ibSetStatus('⚠️ 사진에서 숫자를 찾지 못했어요. 밝은 곳에서 결과지를 정면으로 다시 찍거나, 아래 칸에 직접 입력해 주세요.', 'warn');
       } else {
-        ibSetStatus('✅ ' + got.join('·') + '을(를) 읽어 칸에 채웠어요. 숫자가 맞는지 눈으로 확인하고 [저장]을 눌러 주세요.' +
+        ibSetStatus('✅ ' + got.join('·') + '을(를) 읽어 칸에 채웠어요. 숫자가 맞는지 눈으로 확인하고 [저장]을 눌러 주세요. (OCR v3)' +
           (miss.length ? ' (' + miss.join('·') + '은(는) 못 읽었어요)' : ''), 'ok');
       }
     } catch (e) {
@@ -8903,6 +9587,146 @@ window.WITHPT_CLOUD = {
     } finally {
       ibOcrBusy = false;
     }
+  }
+
+
+  // ── 막대 줄을 픽셀만으로 찾아 라벨·값을 읽는 보조 경로 ────────────────
+  //  사진이 많이 줄어 글자 인식이 라벨 줄을 놓쳤을 때 쓴다. 막대는 줄어도 남기 때문에
+  //  막대 위치를 기준으로 라벨 칸과 값 칸만 크게 잘라 읽으면 작은 사진에서도 읽힌다.
+  function ibDetectBars(prep) {
+    const m = prep.mask, W = prep.cw, H = prep.ch;
+    if (!m) return [];
+    const minRun = Math.max(18, Math.round(W * 0.03));
+    const bands = [];
+    let cur = null, gap = 0;
+    for (let y = Math.round(H * 0.15); y < H; y++) {
+      let run = 0, best = 0, x0 = -1, bx0 = -1, bx1 = -1;
+      for (let x = 0; x < W; x++) {
+        if (m[y * W + x]) { if (!run) x0 = x; run++; }
+        else { if (run > best) { best = run; bx0 = x0; bx1 = x; } run = 0; }
+      }
+      if (run > best) { best = run; bx0 = x0; bx1 = W; }
+      const ok = best >= minRun && bx1 <= W * 0.80 && bx0 >= W * 0.05;
+      if (ok) {
+        gap = 0;
+        if (cur && y - cur.y1 <= 2) {
+          cur.y1 = y;
+          if (bx1 > cur.x1) cur.x1 = bx1;
+          if (bx0 < cur.x0) cur.x0 = bx0;
+        } else {
+          cur = { y0: y, y1: y, x0: bx0, x1: bx1 };
+          bands.push(cur);
+        }
+      } else if (cur) {
+        gap++;
+        if (gap > 2) { cur = null; gap = 0; }
+      }
+    }
+    return bands.filter(function (b) {
+      const bh = b.y1 - b.y0 + 1;
+      return bh >= 3 && bh <= H * 0.03 && (b.x1 - b.x0) >= W * 0.08;
+    });
+  }
+
+  async function ibReadBarsFallback(prep, res) {
+    const bands = ibDetectBars(prep);
+    try {
+      const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+      d.barsFound = bands.map(function (b) { return [b.x0, b.y0, b.x1, b.y1]; });
+    } catch (e) {}
+    if (!bands.length) return res;
+    const fields = [
+      { key: 'weight', re: /체\s*중|체중/ },
+      { key: 'muscle', re: /[골글][격걱]\s*근/ },
+      { key: 'fat', re: /체\s*지\s*방\s*[률율를]|지\s*방\s*[률율]/ }
+    ];
+    for (let i = 0; i < bands.length; i++) {
+      const b = bands[i];
+      const bh = b.y1 - b.y0 + 1;
+      const pad = bh * 1.2;
+      const labW = Math.min(prep.cw * 0.30, Math.max(40, b.x0 - 2));
+      if (labW < 30) continue;
+      let lab = '';
+      try {
+        const labUrl = ibCropDataUrl(prep.canvas, 0, Math.max(0, b.y0 - pad), labW, bh + pad * 2, 6);
+        if (labUrl) {
+          const o = await ibRecognize(labUrl, { psm: 7 });
+          lab = ((o && o.data && o.data.text) || '').replace(/\s+/g, ' ').trim();
+        }
+      } catch (e) { lab = ''; }
+      try {
+        const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+        d.bars = d.bars || [];
+        d.bars.push({ lab: lab.slice(0, 30), band: [b.x0, b.y0, b.x1, b.y1] });
+      } catch (e) {}
+      if (!lab) continue;
+      if (/량\s*\(?\s*kg|체지방량|골격근\s*[·ㆍ.]/.test(lab)) continue;   // 체지방량(kg) 줄은 체지방률이 아니다
+      let key = null;
+      for (let f = 0; f < fields.length; f++) { if (fields[f].re.test(lab)) { key = fields[f].key; break; } }
+      if (!key || res[key] != null) continue;
+      const def = IB_OCR_FIELDS.filter(function (d) { return d.key === key; })[0];
+      if (!def) continue;
+      let v = null;
+      try {
+        const vx0 = Math.min(prep.cw - 10, b.x1 + 2);
+        const vw = Math.min(prep.cw - vx0, Math.max(60, Math.round(prep.cw * 0.22)));
+        const valUrl = ibCropDataUrl(prep.canvas, vx0, Math.max(0, b.y0 - pad), vw, bh + pad * 2, 8);
+        if (valUrl) {
+          const o = await ibRecognize(valUrl, { psm: 7, whitelist: '0123456789.' });
+          const txt = ((o && o.data && o.data.text) || '').replace(/\s+/g, ' ');
+          v = ibPickValueFromStrip(txt, def);
+        }
+      } catch (e) { v = null; }
+      if (v == null) continue;
+      if (key === 'muscle' && res.weight != null && v >= res.weight) continue;
+      if (key === 'weight' && v < def.lo) continue;
+      res[key] = v;
+      try {
+        const d = (window.__ibOcrDebug = window.__ibOcrDebug || {});
+        d.bars = d.bars || [];
+        d.bars.push({ k: key, lab: lab.slice(0, 40), v: v, band: [b.x0, b.y0, b.x1, b.y1] });
+      } catch (e) {}
+    }
+    return res;
+  }
+
+
+  // 여러 곳에서 읽은 값 중 가장 많이 나온 값을 고른다(동률이면 prefer).
+
+  // 결과지 맨 아래 '신체변화' 표의 마지막 칸 = 이번 측정값.
+  //  값이 여러 개 늘어선 줄 중 마지막 값을 쓴다(눈금 줄·설명 줄은 제외).
+  function ibHistoryLast(lines, def) {
+    let pick = null, bestCount = 0;
+    for (let i = 0; i < (lines || []).length; i++) {
+      const line = String(lines[i] || '');
+      if (!(def.anchorRe || def.re).test(line)) continue;
+      if (def.skip && def.skip.test(line)) continue;
+      const nums = ibLooseInline(line).match(/\d+(?:[.,]\d+)?/g) || [];
+      if (nums.length < 6) continue;                          // 이력 줄은 값이 여러 개 늘어선다
+      if (ibScaleRunLen(line) >= 3) continue;                 // 눈금 나열 줄 제외
+      if (nums.length <= bestCount) continue;                 // 값이 가장 많은 줄 = 실제 이력 줄
+      let v = null;
+      for (let n = nums.length - 1; n >= Math.max(0, nums.length - 4); n--) {
+        const f = ibFixRange(ibCleanNumber(nums[n]), def, nums[n]);
+        if (f != null) { v = f; break; }
+      }
+      if (v != null) { pick = v; bestCount = nums.length; }
+    }
+    return pick;
+  }
+
+  function ibMajority(list, prefer) {
+    if (!list || !list.length) return prefer != null ? prefer : null;
+    let best = null, bestN = 0;
+    for (let i = 0; i < list.length; i++) {
+      let n = 0;
+      for (let j = 0; j < list.length; j++) {
+        if (Math.abs(list[i] - list[j]) <= 0.06) n++;
+      }
+      if (n > bestN) { bestN = n; best = list[i]; }
+    }
+    if (bestN === 1 && prefer != null) return prefer;
+    return best;
   }
 
   function ibValidateForm() {
