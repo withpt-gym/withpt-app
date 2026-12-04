@@ -7190,13 +7190,75 @@ window.WITHPT_CLOUD = {
       document.head.appendChild(sc);
     });
   }
-  // 언어 데이터 경로: 웹(GitHub Pages)은 같은 폴더 ocr/, 피클 미니앱은 app.py가 중계하는 api/ocr.
-  //  미니앱 파일 올리기는 .gz를 받지 않으므로, 미니앱에서는 백엔드가 GitHub Pages의 자료를 받아 넘겨준다.
-  function ibLangCandidates() {
-    const backend = !!(window.initialData && window.initialData.withptCloud);
-    return backend ? ['api/ocr', 'ocr'] : ['ocr', 'api/ocr'];
+  // ── 언어자료 준비 ────────────────────────────────────────────────────
+  //  웹(GitHub Pages): 같은 폴더 ocr/kor.traineddata.gz 를 그대로 내려받는다.
+  //  피클 미니앱: 파일 올리기가 .gz를 받지 않아서, ocr/lang-*.js(같은 자료의 base64)를
+  //   화면에서 tesseract.js의 IndexedDB 캐시(keyval-store/keyval)에 넣어 둔다.
+  //   그러면 워커가 외부로 받지 않고 캐시에서 바로 읽는다. (처음 한 번만)
+  function ibIsBackend() { return !!(window.initialData && window.initialData.withptCloud); }
+  var ibWorker = null, ibWorkerLang = null, ibWorkerPromise = null, ibWorkerPendingLang = null;
+  var ibLangSeeded = false;
+
+  function ibIdb(mode, fn) {
+    return new Promise(function (resolve, reject) {
+      let req;
+      try { req = indexedDB.open('keyval-store', 1); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function () { try { req.result.createObjectStore('keyval'); } catch (e) {} };
+      req.onerror = function () { reject(req.error || new Error('IndexedDB를 열지 못했어요')); };
+      req.onsuccess = function () {
+        const db = req.result;
+        let tx, out;
+        try {
+          tx = db.transaction('keyval', mode);
+          out = fn(tx.objectStore('keyval'));
+        } catch (e) { reject(e); return; }
+        tx.oncomplete = function () { resolve(out ? out.result : undefined); };
+        tx.onerror = function () { reject(tx.error || new Error('IndexedDB 저장 실패')); };
+        tx.onabort = function () { reject(tx.error || new Error('IndexedDB 중단')); };
+      };
+    });
   }
-  var ibWorker = null, ibWorkerLang = null, ibWorkerPendingLang = null;
+  function ibIdbHas(key) {
+    return ibIdb('readonly', function (st) { return st.get(key); }).then(function (v) { return typeof v !== 'undefined'; });
+  }
+  function ibIdbSet(key, val) {
+    return ibIdb('readwrite', function (st) { return st.put(val, key); });
+  }
+  function ibB64ToBytes(b64) {
+    const bin = atob(String(b64 || ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function ibLoadLangScript(lang) {
+    return new Promise(function (resolve, reject) {
+      const sc = document.createElement('script');
+      sc.src = ibOcrUrl('ocr/lang-' + lang + '.js');
+      sc.async = true;
+      sc.onload = function () { resolve(true); };
+      sc.onerror = function () { reject(new Error('인식 자료(' + lang + ')를 열지 못했어요')); };
+      document.head.appendChild(sc);
+    });
+  }
+  async function ibSeedLangCache(force) {
+    if (ibLangSeeded) return;
+    if (!force && !ibIsBackend()) return;
+    const langs = ['kor', 'eng'];
+    for (let i = 0; i < langs.length; i++) {
+      const lang = langs[i];
+      const key = './' + lang + '.traineddata';
+      let has = false;
+      try { has = await ibIdbHas(key); } catch (e) { has = false; }
+      if (has) continue;
+      ibSetStatus('📦 인식 자료 준비 중… (' + (i + 1) + '/' + langs.length + ' · 처음 한 번만 오래 걸려요)', 'on');
+      if (!(window.__WITHPT_OCR_LANG__ && window.__WITHPT_OCR_LANG__[lang])) await ibLoadLangScript(lang);
+      const b64 = (window.__WITHPT_OCR_LANG__ || {})[lang];
+      if (!b64) throw new Error('인식 자료를 열지 못했어요');
+      await ibIdbSet(key, ibB64ToBytes(b64));
+    }
+    ibLangSeeded = true;
+  }
+  window.__withptOcrSeed = ibSeedLangCache;
 
   function ibCreateWorker(langPathRel) {
     ibSetStatus('⚙️ 인식 준비 중… (처음 한 번만 오래 걸려요)', 'on');
@@ -7217,7 +7279,7 @@ window.WITHPT_CLOUD = {
   }
   function ibDropWorker() {
     const w = ibWorker;
-    ibWorker = null; ibWorkerLang = null; ibWorkerPromise = null;
+    ibWorker = null; ibWorkerLang = null; ibWorkerPromise = null; ibWorkerPendingLang = null;
     if (w) { try { w.terminate(); } catch (e) {} }
     return Promise.resolve();
   }
@@ -7234,21 +7296,10 @@ window.WITHPT_CLOUD = {
     });
     return ibWorkerPromise;
   }
-
   async function ibRecognize(dataUrl) {
-    const cands = ibLangCandidates();
-    let lastErr = null;
-    for (let i = 0; i < cands.length; i++) {
-      try {
-        const w = await ibEnsureWorker(cands[i]);
-        return await w.recognize(dataUrl);
-      } catch (e) {
-        lastErr = e;
-        await ibDropWorker();
-        if (i < cands.length - 1) ibSetStatus('⚙️ 인식 자료를 다른 경로로 다시 받는 중…', 'on');
-      }
-    }
-    throw lastErr || new Error('OCR을 시작하지 못했어요');
+    await ibSeedLangCache(false);       // 미니앱이면 캐시에 넣고, 웹이면 그냥 지나간다
+    const w = await ibEnsureWorker('ocr');
+    return w.recognize(dataUrl);
   }
 
   function ibPrepareImage(file) {
