@@ -822,7 +822,19 @@
   .rp-cell.today { box-shadow: 0 0 0 1.5px rgba(243,112,33,0.45); }
   .rp-cell.sel { box-shadow: 0 0 0 2px #F37021; }
   .rp-cell.ghost { background: transparent; border: none; box-shadow: none; cursor: default; }
+  .rp-cell.future { background: transparent; border-style: dashed; border-color: rgba(24,24,27,0.10); opacity: 0.55; }
+  .rp-cell.future .c-w { color: #A1A1AA; }
+  .rp-cell.future .c-d { color: #A1A1AA; }
+  .rp-cell.future.today { opacity: 0.8; }
   .rp-cell:active { transform: scale(0.96); }
+  .rp-nav { display: flex; gap: 5px; margin-top: 8px; }
+  .rp-nav[hidden] { display: none; }
+  .rp-nav-btn {
+    flex: 1 1 auto; border: 1px solid var(--border); background: var(--surface-2); color: #3F3F46;
+    font-family: inherit; font-size: 10.5px; font-weight: 800; padding: 6px 4px; border-radius: 8px; cursor: pointer;
+  }
+  .rp-nav-btn:active { transform: scale(0.97); }
+  .rp-nav-now { flex: 0 0 auto; color: var(--accent-2); border-color: rgba(243,112,33,0.35); background: rgba(243,112,33,0.10); }
   .rp-summary { font-size: 12.5px; font-weight: 700; color: #27272A; margin-top: 10px; }
   .rp-summary b { font-weight: 900; }
   .rp-counts { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: #3F3F46; margin-top: 6px; }
@@ -1949,7 +1961,8 @@
             <span class="g-step">· <b>🥗 AI식단</b> 탭에 먹은 음식을 적으면 칼로리·탄수화물·단백질·지방과 <b>당류(g)</b>까지 자동으로 계산해요.</span>
             <span class="g-step">· <b>📷 사진으로 분석</b>: <b>사진 바로 찍기</b>나 <b>앨범에서 올리기</b>로 식단 사진을 올리면 AI가 사진 속 음식 이름·조리 상태·양(g)과 <b>칼로리·탄수화물·단백질·지방·당류</b>를 채워드려요. 소스·양념의 당류와 지방도 함께 계산하고, 사진에 보이는 그램을 접시 크기로 추정해요.</span>
             <span class="g-step">· <b>날짜별 식단일기</b>: 위쪽 <b>◀ 날짜 ▶</b>로 날짜를 옮기면 그날 아침·점심·저녁·간식 기록과 <b>하루 총 kcal·탄·단·지·당, 목표 달성률</b>을 볼 수 있어요. 기록은 클라우드에 저장돼 다른 기기에서도 그대로 보여요.</span>
-            <span class="g-step">· <b>목표 성공률(오늘 · 1주일 · 한 달)</b>: AI식단 위쪽 <b>📈 목표 성공 리포트</b>에서 <b>오늘 · 1주일 · 한 달</b>을 누르면, 목표 방향(감량·리컴포지션·증량)과 하루 목표 열량·단백질·당류 상한으로 <b>날짜별 성공·아쉬움·초과</b>를 판정해 <b>기록일 중 며칠 성공했는지(성공률)</b>와 <b>기록일 평균 kcal·탄·단·지·당</b>을 보여 줘요. 색 칸을 누르면 그날 식단일기로 이동해요.</span>
+            <span class="g-step">· <b>목표 성공률(오늘 · 1주일 · 한 달)</b>: <b>📈 목표 성공 리포트</b>는 <b>달력 기준</b>이에요 — <b>1주일</b>은 기준일이 속한 <b>일요일~토요일 한 주</b>, <b>한 달</b>은 <b>1일~말일</b>을 7칸 달력으로 보여 주고, 한 달은 <b>◀ 이전 달 · 다음 달 ▶</b>로 넘겨 볼 수 있어요. 목표 방향(감량·리컴포지션·증량)과 하루 목표 열량·단백질·당류 상한으로 <b>날짜별 성공·아쉬움·초과</b>를 판정해 <b>기록일 중 며칠 성공했는지(성공률)</b>와 <b>기록일 평균 kcal·탄·단·지·당</b>을 보여 줘요. 색 칸을 누르면 그날 식단일기로 이동해요.</span>
+            <span class="g-step">· <b>예정 날짜</b>: 오늘 이후 날짜는 연한 <b>예정</b> 칸으로 표시하고 성공률·미기록 계산에서 빼요. 성공률은 <b>오늘까지 지난 날 중 기록한 날</b>만 센다.</span>
             <span class="g-step">· <b>목표 체중 페이스</b>: 리포트 아래쪽에서 <b>하루 평균 적자·잉여</b>를 계산해 <b>“이 페이스면 목표 68kg까지 약 N주”</b>나 <b>“하루 평균 약 OOkcal만 줄이면 플랜 페이스”</b>처럼 알려 드려요(7,700kcal ≒ 1kg 기준). 미기록일과 오늘 진행 중인 기록은 성공률에서 빼고 기록한 날만 세요.</span>
             <span class="g-step">· <b>조리 전/후 구분</b>: <b>파스타 100g</b>은 기본이 <b>건면(조리 전)</b>이라 탄수화물이 약 77g이에요. 삶은 면은 27g, 소스까지 들어간 완성 요리는 그보다 낮아요. 결과 화면의 <b>기준 칩</b>(건면·삶은 면·완성 요리, 생닭가슴살·삶은 것·구운 것)을 눌러 한 번에 바꿀 수 있어요.</span>
             <span class="g-step">· <b>음식별 수정</b>: 분석 결과에서 <b>그램(g)</b>을 고치면 탄수화물·단백질·지방·당류가 그 비율대로 <b>바로 다시 계산</b>돼요. 이름이 정확히 맞는 재료·표준 음식은 <b>식약처 DB 100g 공식 수치</b>(녹색 배지)로, 복합 요리는 AI 추정(주황 배지)으로 표시돼요.</span>
@@ -2833,6 +2846,11 @@
           <button type="button" data-period="day" role="tab" aria-selected="false">오늘</button>
           <button type="button" data-period="week" role="tab" aria-selected="true" class="on">1주일</button>
           <button type="button" data-period="month" role="tab" aria-selected="false">한 달</button>
+        </div>
+        <div class="rp-nav" id="rp-nav" hidden>
+          <button type="button" class="rp-nav-btn" id="rp-prev-month" aria-label="이전 달">◀ 이전 달</button>
+          <button type="button" class="rp-nav-btn rp-nav-now" id="rp-month-now">이번 달</button>
+          <button type="button" class="rp-nav-btn" id="rp-next-month" aria-label="다음 달">다음 달 ▶</button>
         </div>
         <div id="diet-report-body"></div>
       </div>
@@ -10891,18 +10909,37 @@ window.WITHPT_CLOUD = {
   }
 
   // ===================================================================
-  //  📈 목표 성공 리포트 — 기준일(선택한 날짜) 기준 최근 1일/7일/30일 판정
+  //  📈 목표 성공 리포트 — 달력 기준(오늘 · 한 주 일~토 · 한 달 1일~말일) 판정
   //  · 판정은 목표 방향(감량·리컴포지션·증량)과 하루 목표 열량·단백질·당류 상한으로 한다.
   //      감량        열량 ≤ 목표×1.10 + 당류 ≤ 상한 → 성공 · 단백질 60% 미만이면 아쉬움
   //      리컴포지션  목표×0.85~1.15 + 단백질 ≥ 80% + 당류 ≤ 상한 → 성공
   //      증량        열량 ≥ 목표×0.90 + 단백질 ≥ 90% + 당류 ≤ 상한 → 성공
   //  · 오늘 기록은 아직 끝나지 않았으므로, 성공 조건을 채우지 못했으면 성공률에서 뺀다(실패로 몰지 않음).
-  //  · 미기록일도 성공률에서 빼고 기록한 날만 센다. 페이스는 7,700kcal ≒ 1kg 기준.
+  //  · 미기록일도 성공률에서 빼고 기록한 날만 센다. 오늘 이후(예정) 날은 집계에서 뺀다. 페이스는 7,700kcal ≒ 1kg 기준.
   // ===================================================================
   var dietPeriodSel = 'week';
+  var dietReportMonth = '';   // 한 달 리포트가 보고 있는 달('YYYY-MM') · 비우면 기준일이 속한 달
   var DIET_PERIOD_LABEL = { day: '오늘', week: '1주일', month: '한 달' };
 
-  function dietPeriodLen(p) { return p === 'day' ? 1 : (p === 'month' ? 30 : 7); }
+  function dietPad2(n) { return String(n).padStart(2, '0'); }
+  function dietDaysInMonth(y, m /*1~12*/) { return new Date(y, m, 0).getDate(); }
+  /** 리포트 기간을 달력 기준으로 잡는다 — 주: 일~토 7칸, 달: 1일~말일, 오늘: 하루. */
+  function dietPeriodRange(period) {
+    var base = dietParseYmd(dietSelDate) ? dietSelDate : dietYmd(new Date());
+    var bd = dietParseYmd(base) || new Date();
+    if (period === 'month') {
+      var mm = /^(\d{4})-(\d{2})$/.exec(dietReportMonth || '');
+      var y = mm ? Number(mm[1]) : bd.getFullYear();
+      var mo = mm ? Number(mm[2]) : bd.getMonth() + 1;
+      var dn = dietDaysInMonth(y, mo);
+      return { start: y + '-' + dietPad2(mo) + '-01', end: y + '-' + dietPad2(mo) + '-' + dietPad2(dn), n: dn };
+    }
+    if (period === 'week') {
+      var sun = dietAddDays(base, -bd.getDay());   // 기준일이 속한 달력 한 주의 일요일
+      return { start: sun, end: dietAddDays(sun, 6), n: 7 };
+    }
+    return { start: base, end: base, n: 1 };
+  }
   function dietModeKey(info) {
     var m = info && info.goalMode;
     if (m === 'cut' || m === 'recomp' || m === 'bulk') return m;
@@ -10944,17 +10981,19 @@ window.WITHPT_CLOUD = {
   }
 
   function dietPeriodStats(period) {
-    var n = dietPeriodLen(period);
-    var end = dietParseYmd(dietSelDate) ? dietSelDate : dietYmd(new Date());
-    var start = dietAddDays(end, -(n - 1));
+    var rng = dietPeriodRange(period);
+    var n = rng.n, start = rng.start, end = rng.end;
     var info = dietTargetInfo();
     var today = dietYmd(new Date());
     var days = [], acc = { kcal: 0, carb: 0, prot: 0, fat: 0, sugar: 0 };
     var counted = 0, success = 0, warn = 0, over = 0, live = 0, recordedAll = 0, sumDiff = 0;
+    var elapsed = 0, future = 0;
     for (var i = 0; i < n; i++) {
       var ymd = dietAddDays(start, i);
+      var isFuture = ymd > today;          // 아직 오지 않은 날(예정)
+      if (isFuture) future++; else elapsed++;
       var t = dietDayTotals(ymd);
-      var has = t.meals > 0;
+      var has = t.meals > 0 && !isFuture;  // 예정일 기록은 집계하지 않는다
       var v = has ? dietVerdictOf(t, info) : null;
       var isLive = has && ymd === today && v.state !== 'success';
       if (has) recordedAll++;
@@ -10967,10 +11006,11 @@ window.WITHPT_CLOUD = {
         else if (v.state === 'warn') warn++;
         else over++;
       }
-      days.push({ ymd: ymd, tot: t, has: has, v: v, live: isLive });
+      days.push({ ymd: ymd, tot: t, has: has, v: v, live: isLive, future: isFuture });
     }
     return {
       period: period, start: start, end: end, n: n, days: days, info: info, today: today,
+      elapsed: elapsed, future: future, missing: elapsed - recordedAll,
       counted: counted, recordedAll: recordedAll, success: success, warn: warn, over: over, live: live,
       avg: counted ? { kcal: acc.kcal / counted, carb: acc.carb / counted, prot: acc.prot / counted, fat: acc.fat / counted, sugar: acc.sugar / counted } : null,
       sumDiff: sumDiff,
@@ -11088,14 +11128,27 @@ window.WITHPT_CLOUD = {
     var st = dietPeriodStats(dietPeriodSel);
     var info = st.info;
     var mode = dietModeKey(info);
-    var md = function (ymd) { var d = dietParseYmd(ymd); return d ? (d.getMonth() + 1) + '.' + String(d.getDate()).padStart(2, '0') : ymd; };
+    var md = function (ymd) { var d = dietParseYmd(ymd); return d ? String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') : ymd; };
 
-    // 기간 표시
-    var rangeTxt = st.n === 1
-      ? (md(st.end) + '(' + String(dietWeekday(st.end)).slice(0, 1) + ')')
-      : (md(st.start) + ' ~ ' + md(st.end));
+    // 기간 표시 (달력 기준: 1주일 = 일~토, 한 달 = 1일~말일)
+    var todayYmd = dietYmd(new Date());
+    var rangeTxt;
+    if (dietPeriodSel === 'month') {
+      var mStart = dietParseYmd(st.start), mEnd = dietParseYmd(st.end);
+      rangeTxt = mStart.getFullYear() + '년 ' + (mStart.getMonth() + 1) + '월 (' + md(st.start) + ' ~ ' + md(st.end) + ') · 한 달';
+    } else if (dietPeriodSel === 'week') {
+      var thisSun = dietAddDays(todayYmd, -dietParseYmd(todayYmd).getDay());
+      var wtag = st.start === thisSun ? '이번 주'
+        : (st.start === dietAddDays(thisSun, -7) ? '지난 주'
+        : (st.start === dietAddDays(thisSun, 7) ? '다음 주' : '1주일'));
+      rangeTxt = md(st.start) + ' ~ ' + md(st.end) + ' · ' + wtag;
+    } else {
+      rangeTxt = md(st.end) + '(' + String(dietWeekday(st.end)).slice(0, 1) + ') · ' + DIET_PERIOD_LABEL[dietPeriodSel];
+    }
     var rangeEl = document.getElementById('rp-range');
-    if (rangeEl) rangeEl.innerHTML = rangeTxt + ' · ' + DIET_PERIOD_LABEL[dietPeriodSel] + (info.hasWeight ? ' · ' + info.modeShort + ' 기준' : ' · 기본 성인 기준');
+    if (rangeEl) rangeEl.innerHTML = rangeTxt + (info.hasWeight ? ' · ' + info.modeShort + ' 기준' : ' · 기본 성인 기준');
+    var navEl = document.getElementById('rp-nav');
+    if (navEl) navEl.hidden = dietPeriodSel !== 'month';
 
     var rateEl = document.getElementById('rp-rate-val');
     if (rateEl) {
@@ -11103,30 +11156,46 @@ window.WITHPT_CLOUD = {
       rateEl.style.color = st.rate == null ? '#9CA3AF' : (st.rate >= 80 ? '#16A34A' : (st.rate >= 50 ? '#D97706' : '#DC2626'));
     }
 
-    // 날짜 스트립 (한 달은 요일 칸에 맞춰 앞을 비운다)
-    var lead = 0;
+    // 날짜 스트립 — 한 달은 달력처럼 1일 앞을 비우고 마지막 주를 채운다
+    var lead = 0, trail = 0;
     if (dietPeriodSel === 'month') {
       var s0 = dietParseYmd(st.start);
       lead = s0 ? s0.getDay() : 0;
+      trail = (7 - ((lead + st.n) % 7)) % 7;
     }
     var cells = '';
     for (var gi = 0; gi < lead; gi++) cells += '<span class="rp-cell ghost" aria-hidden="true"></span>';
     cells += st.days.map(function (d) {
       var dobj = dietParseYmd(d.ymd) || new Date();
       var wd = ['일', '월', '화', '수', '목', '금', '토'][dobj.getDay()];
-      var cls = 'rp-cell' + (d.live ? ' live' : (d.has ? ' ' + d.v.state : ''));
+      var cls = 'rp-cell';
+      if (d.future) cls += ' future';
+      else if (d.live) cls += ' live';
+      else if (d.has) cls += ' ' + d.v.state;
       if (d.ymd === st.today) cls += ' today';
-      if (d.ymd === st.end) cls += ' sel';
-      var title = d.ymd + ' · ' + (d.has ? (d.live ? '진행 중' : d.v.label) + ' ' + Math.round(d.tot.kcal).toLocaleString() + 'kcal' : '기록 없음');
+      if (d.ymd === dietSelDate) cls += ' sel';
+      var title = d.future
+        ? (d.ymd + ' · 예정' + (d.tot.meals > 0 ? ' · 기록 ' + d.tot.meals + '끼' : ''))
+        : (d.ymd + ' · ' + (d.has ? (d.live ? '진행 중' : d.v.label) + ' ' + Math.round(d.tot.kcal).toLocaleString() + 'kcal' : '기록 없음'));
       var label = dietPeriodSel === 'month' ? String(dobj.getDate()) : md(d.ymd);
       return '<button type="button" class="' + cls + '" data-ymd="' + d.ymd + '" title="' + title + '" aria-label="' + title + '">'
         + '<span class="c-w">' + wd + '</span><span class="c-d">' + label + '</span></button>';
     }).join('');
+    for (var ti = 0; ti < trail; ti++) cells += '<span class="rp-cell ghost" aria-hidden="true"></span>';
 
     var html = '<div class="rp-strip">' + cells + '</div>';
 
     if (!st.recordedAll) {
-      html += '<div class="rp-empty">이 기간에는 기록이 없어요. 아래에서 사진을 찍거나 먹은 음식을 적어 저장하면 성공 여부를 판정해 드려요.</div>';
+      html += st.elapsed === 0
+        ? '<div class="rp-empty">아직 오지 않은 기간이에요 · 날짜가 지나면 그날부터 성공 여부를 판정해 드려요.</div>'
+        : '<div class="rp-empty">이 기간에는 기록이 없어요. 아래에서 사진을 찍거나 먹은 음식을 적어 저장하면 성공 여부를 판정해 드려요.</div>';
+      if (st.missing || st.future) {
+        html += '<div class="rp-counts">'
+          + (st.missing ? '<span>⬜ 미기록 <b>' + st.missing + '</b></span>' : '')
+          + (st.future ? '<span>📅 예정 <b>' + st.future + '</b></span>' : '')
+          + '</div>';
+      }
+      if (st.future) html += '<div class="rp-note">' + (st.elapsed ? '짙은 칸은 오늘까지 지난 날, 연한 칸은 아직 오지 않은 <b>예정</b> 날이에요.' : '연한 칸은 아직 오지 않은 <b>예정</b> 날이에요.') + '</div>';
       html += dietCriteriaHtml(info);
       body.innerHTML = html;
       return;
@@ -11138,10 +11207,12 @@ window.WITHPT_CLOUD = {
         + '<span>✅ 성공 <b style="color:#16A34A;">' + st.success + '</b></span>'
         + '<span>🟠 아쉬움 <b style="color:#D97706;">' + st.warn + '</b></span>'
         + '<span>🔴 초과 <b style="color:#DC2626;">' + st.over + '</b></span>'
-        + '<span>⬜ 미기록 <b>' + (st.n - st.recordedAll) + '</b></span>'
+        + '<span>⬜ 미기록 <b>' + st.missing + '</b></span>'
         + (st.live ? '<span>⏳ 진행 중 <b style="color:#C2410C;">' + st.live + '</b></span>' : '')
+        + (st.future ? '<span>📅 예정 <b>' + st.future + '</b></span>' : '')
         + '</div>';
       if (st.live) html += '<div class="rp-note">오늘 기록은 아직 진행 중이라 성공률에서 뺐어요 · 성공 조건을 채우면 바로 성공으로 잡혀요.</div>';
+      if (st.future) html += '<div class="rp-note">오늘 이후 <b>' + st.future + '일</b>은 아직 오지 않은 <b>예정</b>이라 성공률·미기록 계산에서 뺐어요.</div>';
 
       var avg = st.avg;
       html += '<div class="rp-bars">'
@@ -11240,6 +11311,7 @@ window.WITHPT_CLOUD = {
       return;
     }
     dietSelDate = dietRecDate(rec) || dietSelDate;
+    dietReportMonth = '';
     dietDraft = {
       id: rec.id || ('d' + Date.now()),
       iso: dietSelDate,
@@ -11600,15 +11672,15 @@ window.WITHPT_CLOUD = {
     var dateInp = document.getElementById('diet-date');
     if (dateInp) {
       dateInp.addEventListener('change', function () {
-        if (dietParseYmd(dateInp.value)) { dietSelDate = dateInp.value; renderDietHistory(); }
+        if (dietParseYmd(dateInp.value)) { dietSelDate = dateInp.value; dietReportMonth = ''; renderDietHistory(); }
       });
     }
     var prev = document.getElementById('diet-prev');
     var next = document.getElementById('diet-next');
     var today = document.getElementById('diet-today');
-    if (prev) prev.addEventListener('click', function () { dietSelDate = dietAddDays(dietSelDate, -1); renderDietHistory(); });
-    if (next) next.addEventListener('click', function () { dietSelDate = dietAddDays(dietSelDate, 1); renderDietHistory(); });
-    if (today) today.addEventListener('click', function () { dietSelDate = dietYmd(new Date()); renderDietHistory(); });
+    if (prev) prev.addEventListener('click', function () { dietSelDate = dietAddDays(dietSelDate, -1); dietReportMonth = ''; renderDietHistory(); });
+    if (next) next.addEventListener('click', function () { dietSelDate = dietAddDays(dietSelDate, 1); dietReportMonth = ''; renderDietHistory(); });
+    if (today) today.addEventListener('click', function () { dietSelDate = dietYmd(new Date()); dietReportMonth = ''; renderDietHistory(); });
 
     // 목표 성공 리포트: 기간 전환(오늘 · 1주일 · 한 달)
     var seg = document.getElementById('diet-period-seg');
@@ -11622,6 +11694,20 @@ window.WITHPT_CLOUD = {
         renderDietReport();
       });
     }
+    // 한 달 리포트: 이전 달 · 이번 달 · 다음 달
+    var pvM = document.getElementById('rp-prev-month');
+    var nxM = document.getElementById('rp-next-month');
+    var nowM = document.getElementById('rp-month-now');
+    function dietShiftReportMonth(delta) {
+      var st0 = dietPeriodStats('month');
+      var d0 = dietParseYmd(st0.start) || new Date();
+      var d1 = new Date(d0.getFullYear(), d0.getMonth() + delta, 1);
+      dietReportMonth = d1.getFullYear() + '-' + dietPad2(d1.getMonth() + 1);
+      renderDietReport();
+    }
+    if (pvM) pvM.addEventListener('click', function () { dietShiftReportMonth(-1); });
+    if (nxM) nxM.addEventListener('click', function () { dietShiftReportMonth(1); });
+    if (nowM) nowM.addEventListener('click', function () { dietReportMonth = ''; renderDietReport(); });
     // 리포트 날짜 칸을 누르면 그날 식단일기로 이동
     var rep = document.getElementById('diet-report');
     if (rep) {
@@ -11631,6 +11717,7 @@ window.WITHPT_CLOUD = {
         var ymd = cell.getAttribute('data-ymd');
         if (!dietParseYmd(ymd) || ymd === dietSelDate) return;
         dietSelDate = ymd;
+        dietReportMonth = '';
         renderDietHistory();
         var sum = document.getElementById('diet-day-summary');
         if (sum) sum.scrollIntoView({ behavior: 'smooth', block: 'center' });
