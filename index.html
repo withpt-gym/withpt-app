@@ -8466,7 +8466,6 @@ window.WITHPT_CLOUD = {
     return { items: items, unknown: left ? [left] : [], consumed: used };
   }
 
-  window.__dietAnalyze = dietAnalyze;
   function dietAnalyze(raw) {
     const text = String(raw || '')
       .replace(/그램|그람|그레이엠/gi, 'g')
