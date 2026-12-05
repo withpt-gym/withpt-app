@@ -675,6 +675,122 @@
     margin-bottom: 10px;
   }
 
+
+  /* ── AI 식단일지: 날짜 바 · 요약 · 사진 · 음식별 편집 ── */
+  .dbar {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 7px 8px; margin-bottom: 10px;
+  }
+  .dbar-nav {
+    width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: #3F3F46; font-size: 13px; font-family: inherit; cursor: pointer;
+  }
+  .dbar-nav:active { background: var(--accent-soft); }
+  .dbar-center { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .dbar-center input[type="date"] {
+    border: none; background: transparent; font-family: inherit; font-size: 14px;
+    font-weight: 800; color: #18181B; text-align: center; padding: 0; width: 100%;
+  }
+  .dbar-sub { font-size: 10.5px; color: var(--muted); }
+  .dbar-today {
+    flex: 0 0 auto; padding: 8px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; border: 1px solid rgba(243,112,33,0.4);
+    background: rgba(243,112,33,0.14); color: #C2410C;
+  }
+  .day-sum {
+    background: linear-gradient(135deg, rgba(243,112,33,0.12), rgba(255,243,235,0.9));
+    border: 1px solid rgba(243,112,33,0.28); border-radius: 16px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .day-sum-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+  .day-sum-date { font-size: 12px; font-weight: 800; color: #9A3412; }
+  .day-sum-date span { font-weight: 600; color: #B45309; }
+  .day-sum-kcal { font-size: 22px; font-weight: 900; color: #18181B; line-height: 1.15; }
+  .day-sum-kcal i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .day-sum-goal { font-size: 11px; font-weight: 700; color: #9A3412; }
+  .day-sum-macros { font-size: 11px; color: #3F3F46; text-align: right; }
+  .day-meals { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+  .day-meal {
+    font-size: 10.5px; padding: 4px 8px; border-radius: 999px; color: #9A3412;
+    background: rgba(255,255,255,0.75); border: 1px solid rgba(243,112,33,0.22);
+  }
+  .day-meal.has { background: #FFFFFF; border-color: rgba(243,112,33,0.45); }
+  .day-meal b { color: #C2410C; }
+  .day-bars { margin-top: 9px; }
+  .day-empty { margin-top: 8px; font-size: 11px; color: #9A3412; line-height: 1.5; }
+
+  .photo-row { display: flex; gap: 8px; margin-top: 10px; }
+  .photo-btn {
+    flex: 1 1 0; min-width: 0; text-align: center; padding: 10px 6px; border-radius: 12px;
+    font-size: 12px; font-weight: 800; cursor: pointer; color: #C2410C;
+    background: rgba(243,112,33,0.10); border: 1px dashed rgba(243,112,33,0.45);
+  }
+  .photo-btn:active { background: rgba(243,112,33,0.2); }
+  .photo-preview { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+  .photo-preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+  .photo-preview span { font-size: 11px; color: var(--muted); }
+
+  .meal-chips { display: flex; gap: 5px; margin-top: 10px; }
+  .meal-chip {
+    flex: 1 1 0; padding: 8px 2px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
+    font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface-2); color: #3F3F46;
+  }
+  .meal-chip.active { background: rgba(243,112,33,0.16); border-color: rgba(243,112,33,0.5); color: #C2410C; }
+
+  .item-editor { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .ie-row { padding: 8px 10px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.6); }
+  .ie-row:last-child { border-bottom: none; }
+  .ie-main { display: flex; align-items: center; gap: 6px; }
+  .ie-name {
+    flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 12.5px; font-weight: 700;
+    color: #18181B; border: 1px solid transparent; background: transparent; padding: 3px 2px; border-radius: 6px;
+  }
+  .ie-name:focus { border-color: var(--border); background: #FFFFFF; }
+  .ie-grams { display: flex; align-items: center; gap: 1px; flex: 0 0 auto; }
+  .ie-gram-input {
+    width: 56px; text-align: right; font-family: inherit; font-size: 12.5px; font-weight: 800;
+    color: #C2410C; border: 1px solid var(--border); border-radius: 7px; padding: 4px 5px; background: #FFFFFF;
+  }
+  .ie-grams span { font-size: 11px; color: var(--muted); }
+  .ie-del {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; border: none; cursor: pointer;
+    background: rgba(244,63,94,0.12); color: #DC2626; font-size: 11px; font-family: inherit;
+  }
+  .ie-macros { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; margin-top: 3px; font-size: 10.5px; color: #3F3F46; }
+  .ie-kcal { font-weight: 800; color: #B45309; }
+  .ie-sugar { color: #DC2626; font-weight: 700; }
+  .ie-per { color: #9CA3AF; }
+  .ie-note { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .ie-empty { padding: 14px; text-align: center; font-size: 11px; color: var(--muted); }
+  .src-badge { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+  .src-badge.db { background: rgba(22,163,74,0.14); color: #15803D; }
+  .src-badge.ai { background: rgba(245,158,11,0.16); color: #B45309; }
+  .cand-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .cand-chip {
+    font-size: 10.5px; padding: 5px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: #3F3F46;
+  }
+  .cand-chip.on { background: rgba(243,112,33,0.16); border-color: rgba(243,112,33,0.5); color: #C2410C; font-weight: 800; }
+  .diet-save-row { display: flex; gap: 8px; margin-top: 12px; }
+  .diet-save-btn {
+    flex: 1 1 auto; padding: 11px; border-radius: 12px; border: none; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 800; color: #FFFFFF;
+    background: linear-gradient(135deg, #F37021, #E05E12);
+  }
+  .diet-cancel-btn {
+    flex: 0 0 auto; padding: 11px 14px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    font-size: 12px; font-weight: 700; color: #3F3F46; background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .h-items { margin: 6px 0 2px; }
+  .h-item {
+    display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    font-size: 11px; color: #3F3F46; padding: 3px 0; border-bottom: 1px dashed rgba(24,24,27,0.08);
+  }
+  .h-item i { font-style: normal; color: #C2410C; font-weight: 700; }
+
   /* Videos / Exercise Cards (BurnFit style) */
   .burnfit-card {
     background: var(--surface);
@@ -1786,6 +1902,10 @@
           <summary>④ AI식단 (칼로리·탄단지·당류 자동 계산)</summary>
           <div class="guide-sec-body">
             <span class="g-step">· <b>🥗 AI식단</b> 탭에 먹은 음식을 적으면 칼로리·탄수화물·단백질·지방과 <b>당류(g)</b>까지 자동으로 계산해요.</span>
+            <span class="g-step">· <b>📷 사진으로 분석</b>: <b>사진 바로 찍기</b>나 <b>앨범에서 올리기</b>로 식단 사진을 올리면 AI가 사진 속 음식 이름·조리 상태·양(g)과 <b>칼로리·탄수화물·단백질·지방·당류</b>를 채워드려요. 소스·양념의 당류와 지방도 함께 계산하고, 사진에 보이는 그램을 접시 크기로 추정해요.</span>
+            <span class="g-step">· <b>날짜별 식단일기</b>: 위쪽 <b>◀ 날짜 ▶</b>로 날짜를 옮기면 그날 아침·점심·저녁·간식 기록과 <b>하루 총 kcal·탄·단·지·당, 목표 달성률</b>을 볼 수 있어요. 기록은 클라우드에 저장돼 다른 기기에서도 그대로 보여요.</span>
+            <span class="g-step">· <b>조리 전/후 구분</b>: <b>파스타 100g</b>은 기본이 <b>건면(조리 전)</b>이라 탄수화물이 약 77g이에요. 삶은 면은 27g, 소스까지 들어간 완성 요리는 그보다 낮아요. 결과 화면의 <b>기준 칩</b>(건면·삶은 면·완성 요리, 생닭가슴살·삶은 것·구운 것)을 눌러 한 번에 바꿀 수 있어요.</span>
+            <span class="g-step">· <b>음식별 수정</b>: 분석 결과에서 <b>그램(g)</b>을 고치면 탄수화물·단백질·지방·당류가 그 비율대로 <b>바로 다시 계산</b>돼요. 이름이 정확히 맞는 재료·표준 음식은 <b>식약처 DB 100g 공식 수치</b>(녹색 배지)로, 복합 요리는 AI 추정(주황 배지)으로 표시돼요.</span>
             <span class="g-step">· <b>음식 이름 + 양</b>을 같이 적어 주세요. 예: <b>참치200그램 밥100그램</b>, <b>계란 2개</b>, <b>닭가슴살 150g</b></span>
             <span class="g-step">· <b>당류 자동 체크(일반·제로 음료 구분)</b>: <b>콜라 1캔</b>은 당류 약 27g, <b>제로콜라 1캔</b>은 0g으로 따로 계산해요. 사이다/제로사이다, 아메리카노/바닐라라떼, 플레인·그릭요거트(무가당)/가당요거트, 흰우유/초코·바나나우유, 이온음료/제로이온음료도 구분되니 <b>제로</b>·<b>무가당</b>을 빼놓지 말고 적어 주세요.</span>
             <span class="g-step">· <b>인바디 수치 기반 AI 코칭</b>: 인바디에 저장된 <b>기초대사량·체중·골격근량·체지방률</b>로 <b>하루 목표 열량(TDEE 기준)·탄수화물·단백질·지방·당류 제한(g)</b>을 계산해 목표 카드에 띄워요. 기초대사량이 없으면 체중·키로 추정해요.</span>
@@ -2653,50 +2773,80 @@
         <div class="ib-sync-note" id="diet-weight-src"></div>
       </div>
 
-      <div class="card" style="margin-bottom:14px;">
-        <div class="sec-title" style="margin-bottom:2px;">🥗 오늘 식단 올리고 AI 코칭 받기</div>
-        <div class="sec-note">먹은 메뉴를 편하게 적으면 목표 체중에 맞춰 즉시 분석해 드려요.</div>
+      <!-- 날짜 선택 바 -->
+      <div class="dbar" id="diet-datebar">
+        <button type="button" class="dbar-nav" id="diet-prev" aria-label="이전 날">◀</button>
+        <div class="dbar-center">
+          <input type="date" id="diet-date" aria-label="식단 날짜" />
+          <span class="dbar-sub" id="diet-date-sub"></span>
+        </div>
+        <button type="button" class="dbar-nav" id="diet-next" aria-label="다음 날">▶</button>
+        <button type="button" class="dbar-today" id="diet-today">오늘</button>
+      </div>
 
-        <div style="margin:10px 0 6px;">
-          <span style="font-size:11px;color:#6B7280;margin-right:6px;">빠른 예시:</span>
-          <span class="quick-chip" data-fill="참치 200g, 밥 100g">참치+밥</span>
-          <span class="quick-chip" data-fill="닭가슴살 150g, 고구마 1개, 계란 2알">클린식</span>
-          <span class="quick-chip" data-fill="제육볶음 1인분, 밥 1공기, 된장찌개 1그릇">제육백반</span>
-          <span class="quick-chip" data-fill="신라면 1봉지, 콜라 1캔">라면+콜라</span>
+      <div class="day-sum" id="diet-day-summary"></div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="sec-title" style="margin-bottom:2px;">🥗 식단 기록 · AI 분석</div>
+        <div class="sec-note" id="diet-editor-note">사진을 찍거나 올리면 AI가 음식·양·영양성분을 채워드려요. 숫자는 직접 고칠 수 있어요.</div>
+
+        <div class="photo-row">
+          <label class="photo-btn" for="diet-photo-camera">📷 사진 바로 찍기</label>
+          <input type="file" id="diet-photo-camera" accept="image/*" capture="environment" style="display:none" />
+          <label class="photo-btn" for="diet-photo-album">🖼️ 앨범에서 올리기</label>
+          <input type="file" id="diet-photo-album" accept="image/*" style="display:none" />
+        </div>
+        <div id="diet-photo-preview" class="photo-preview" style="display:none;"></div>
+
+        <div class="meal-chips" id="diet-meal-chips">
+          <button type="button" class="meal-chip" data-meal="아침">🌅 아침</button>
+          <button type="button" class="meal-chip active" data-meal="점심">☀️ 점심</button>
+          <button type="button" class="meal-chip" data-meal="저녁">🌙 저녁</button>
+          <button type="button" class="meal-chip" data-meal="간식">🍪 간식</button>
         </div>
 
-        <div class="form-row">
-          <label class="fld">
-            끼니 구분
-            <select id="diet-meal-type">
-              <option value="점심">점심 식사</option>
-              <option value="저녁">저녁 식사</option>
-              <option value="아침">아침 식사</option>
-              <option value="간식/야식">간식 / 야식</option>
-            </select>
-          </label>
+        <div class="form-row" style="margin-top:8px;">
           <label class="fld">
             식사 시각
             <input type="time" id="diet-time" value="12:40" />
+          </label>
+          <label class="fld">
+            기준
+            <select id="diet-basis">
+              <option value="auto">자동 (건면·생것은 조리 전 기준)</option>
+              <option value="cooked">조리 후(삶은·구운 것) 기준</option>
+            </select>
           </label>
         </div>
 
         <label class="fld" style="margin-top:10px;">
           먹은 음식 &amp; 대략적인 양
-          <textarea id="diet-input" rows="2" placeholder="예: 참치 200g, 밥 100g / 닭가슴살 150g, 고구마 1개, 계란 2알"></textarea>
+          <textarea id="diet-input" rows="2" placeholder="예: 파스타 100g, 닭가슴살 150g, 방울토마토 10개"></textarea>
         </label>
 
-        <button class="btn btn-book" id="analyze-diet-btn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#F37021,#E05E12);">
-          ✨ AI 식단 분석 &amp; 목표체중 피드백 받기
+        <div style="margin:8px 0 2px;">
+          <span style="font-size:11px;color:#6B7280;margin-right:6px;">빠른 예시:</span>
+          <span class="quick-chip" data-fill="참치 200g, 밥 100g">참치+밥</span>
+          <span class="quick-chip" data-fill="닭가슴살 150g, 고구마 1개, 계란 2알">클린식</span>
+          <span class="quick-chip" data-fill="제육볶음 1인분, 밥 1공기, 된장찌개 1그릇">제육백반</span>
+          <span class="quick-chip" data-fill="파스타 100g, 토마토소스 80g">파스타(건면)</span>
+          <span class="quick-chip" data-fill="신라면 1봉지, 콜라 1캔">라면+콜라</span>
+        </div>
+
+        <button class="btn btn-book" id="analyze-diet-btn" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#F37021,#E05E12);">
+          ✨ AI 식단 분석 &amp; 목표 피드백
         </button>
 
         <div class="ai-response-box" id="ai-result-box" style="display:none;">
-          <div class="ai-badge">🤖 위드PT AI 영양 코치 피드백</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div class="ai-badge" id="ai-badge">🤖 위드PT AI 영양 코치</div>
+            <span id="diet-result-src" style="font-size:10px;color:#6B7280;"></span>
+          </div>
           <div style="font-size:14px;font-weight:700;" id="ai-summary-title">분석 완료</div>
-          
+
           <div class="macro-grid">
             <div class="macro-item">
-              <div class="m-lbl">추정 칼로리</div>
+              <div class="m-lbl">칼로리</div>
               <div class="m-val" id="m-cal" style="color:#B45309;">-</div>
             </div>
             <div class="macro-item">
@@ -2719,19 +2869,28 @@
             <span class="sugar-note" id="m-sugar-note"></span>
           </div>
 
+          <!-- 음식별 편집(그램을 고치면 탄·단·지·당이 바로 다시 계산됩니다) -->
+          <div class="item-editor" id="diet-item-editor"></div>
+          <div id="diet-cand-row" class="cand-row" style="display:none;"></div>
+
           <div class="dp-card" id="diet-day-panel" style="display:none;"></div>
 
-          <div id="diet-item-list" style="margin-top:10px;background:rgba(24,24,27,0.05);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.55;color:#3F3F46;"></div>
           <div id="diet-unknown-note" style="display:none;margin-top:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.6;color:#B45309;"></div>
 
           <div style="font-size:12.5px;line-height:1.6;color:#27272A;margin-top:8px;" id="ai-analysis-text"></div>
           <div class="coach-quote" id="ai-coach-advice"></div>
-          <div style="font-size:10.5px;color:#6B7280;margin-top:8px;line-height:1.5;">📊 식약처·농촌진흥청 국가표준식품성분표(10.4) 100g 기준 값으로 계산했어요. 브랜드·조리법에 따라 실제 값은 달라질 수 있어요.</div>
+
+          <div class="diet-save-row">
+            <button type="button" class="diet-save-btn" id="diet-save-btn">💾 이 끼니 저장</button>
+            <button type="button" class="diet-cancel-btn" id="diet-cancel-btn">취소</button>
+          </div>
+
+          <div style="font-size:10.5px;color:#6B7280;margin-top:8px;line-height:1.5;">📊 식약처·농촌진흥청 국가표준식품성분표 통합 DB(음식 5,590종·원재료 2,433종·가공식품 10,680종) 100g 기준으로 대조했어요. 사진 속 실제 양은 AI가 접시 크기로 추정했으니, 그램을 고쳐 확인해 주세요.</div>
         </div>
       </div>
 
       <div class="sec-head">
-        <span class="sec-title">기록된 식단 일지</span>
+        <span class="sec-title" id="diet-history-title">선택한 날짜 기록</span>
         <span class="sec-note" id="diet-history-count">0건</span>
       </div>
       <div id="diet-history-list"></div>
@@ -2949,6 +3108,9 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ===== 식약처 전국통합식품영양성분정보(음식·원재료성·가공식품) 경량 DB ===== -->
+<script src="foods-kr.js"></script>
 
 <!-- ===== 위드PT 보안 API(withpt-api) 데이터 계층 — 앱 코드보다 먼저 실행 ===== -->
 <!-- DB(withpt_store)는 anon 접근이 차단돼 있고, 모든 읽기·쓰기는 이 API의 서명 토큰으로만 이뤄진다. -->
@@ -3505,6 +3667,8 @@ window.WITHPT_CLOUD = {
     logout: logout,
     changePin: changePin,
     pushKey: pushKey,
+    post: apiPost,
+    get: apiGet,
     dismissNotices: dismissNotices,
     readNotices: readNotices,
     reload: loadState
@@ -7929,6 +8093,15 @@ window.WITHPT_CLOUD = {
   //  출처: 농촌진흥청 국가표준식품성분표 10.4 / 식약처 식품영양성분DB. 조리 음식은 식약처 음식 DB 대표값.
   //  d = 양을 안 적었을 때의 기본 1회 양(g), u = 단위별 1단위 무게(g), ml = 1ml당 무게(g)
   const FOOD_DB = [
+    // ── 조리 전 / 조리 후 기준 분리 (PT 계량 기준) ──
+    //  같은 '파스타'라도 건면 100g은 탄수화물 76g, 삶은 면 100g은 27g이다. 기본값은 건면(조리 전)으로 두고,
+    //  결과 화면에서 '삶은 면'·'완성 요리'로 한 번에 바꿀 수 있게 한다.
+    { n: '파스타(건면)', a: '파스타,스파게티,건면,마카로니,펜네,링귀니,푸실리', k: 365, c: 76.6, p: 11.8, f: 1.3, s: 1.4, d: 100, u: { 인분: 100, 봉: 500, 팩: 500 }, note: '건면(조리 전) 100g' },
+    { n: '파스타(삶은 면)', a: '삶은파스타,삶은스파게티,삶은면', k: 129, c: 26.9, p: 3.8, f: 0.5, s: 0.4, d: 200, u: { 인분: 200, 그릇: 200 }, note: '삶은 면 100g' },
+    { n: '쌀(생쌀)', a: '쌀,생쌀,백미,쌀알,현미쌀', k: 356, c: 78.0, p: 6.7, f: 0.9, s: 0.1, d: 100, u: { 컵: 180, 공기: 100 }, note: '생쌀(조리 전) 100g' },
+    { n: '닭가슴살(구운것)', a: '구운닭가슴살,닭가슴살구이,닭가슴살스테이크', k: 165, c: 0, p: 31.0, f: 3.6, s: 0, d: 100, u: { 개: 100, 팩: 100, 인분: 150 }, note: '구운 것 100g' },
+    { n: '소고기(구운것)', a: '구운소고기,소고기구이,구이용소고기', k: 250, c: 0, p: 26.0, f: 15.0, s: 0, d: 150, u: { 인분: 150 }, note: '구운 것 100g' },
+    { n: '돼지고기(구운것)', a: '구운돼지고기,돼지고기구이,삼겹살구이', k: 330, c: 0, p: 22.0, f: 26.0, s: 0, d: 150, u: { 인분: 150 }, note: '구운 것 100g' },
     // ── 밥·곡류·빵 ──
     { n: '흰쌀밥', a: '쌀밥,흰밥,백미밥,공기밥,공깃밥,햇반,즉석밥,밥', k: 146, c: 31.7, p: 2.65, f: 0.33, s: 0.1, d: 210, u: { 공기: 210, 그릇: 210, 인분: 210, 숟가락: 15, 컵: 210 } },
     { n: '현미밥', a: '발아현미밥,현미공기밥', k: 154, c: 33.6, p: 3.0, f: 0.9, s: 0.2, d: 210, u: { 공기: 210, 그릇: 210, 인분: 210, 숟가락: 15 } },
@@ -7952,7 +8125,7 @@ window.WITHPT_CLOUD = {
     { n: '죽', a: '전복죽,야채죽,닭죽,흰죽', k: 60, c: 12.0, p: 2.0, f: 0.5, s: 1.0, d: 300, u: { 그릇: 300, 인분: 300 } },
     { n: '짜장면', a: '자장면,짜장', k: 130, c: 24.0, p: 4.5, f: 2.5, s: 5.0, d: 600, u: { 그릇: 600, 인분: 600 } },
     { n: '짬뽕', a: '해물짬뽕', k: 90, c: 12.0, p: 6.0, f: 2.0, s: 2.0, d: 700, u: { 그릇: 700, 인분: 700 } },
-    { n: '파스타', a: '스파게티,토마토파스타,크림파스타,알리오올리오', k: 160, c: 26.0, p: 6.0, f: 3.5, s: 3.5, d: 300, u: { 인분: 300, 그릇: 300 } },
+    { n: '파스타(완성 요리)', a: '토마토파스타,크림파스타,알리오올리오,미트파스타,로제파스타,봉골레', k: 160, c: 26.0, p: 6.0, f: 3.5, s: 3.5, d: 300, u: { 인분: 300, 그릇: 300 }, note: '소스 포함 완성 요리 100g' },
     { n: '국수', a: '잔치국수,소면,칼국수,비빔국수', k: 100, c: 18.0, p: 5.0, f: 1.0, s: 1.5, d: 500, u: { 그릇: 500, 인분: 500 } },
     { n: '초밥', a: '스시,연어초밥', k: 150, c: 28.0, p: 6.0, f: 1.5, s: 4.0, d: 30, u: { 개: 30, 피스: 30 } },
     { n: '로티세리샌드위치', a: '로티세리,로티세리치킨,서브웨이로티세리,로티세리치킨샌드위치,서브웨이로티세리치킨샌드위치', k: 161, c: 21.0, p: 12.7, f: 3.0, s: 3.0, d: 220, u: { 개: 220, cm: 15 } },
@@ -8073,15 +8246,62 @@ window.WITHPT_CLOUD = {
     { n: '물', a: '생수', k: 0, c: 0, p: 0, f: 0, s: 0, d: 200, ml: 1.0, u: { 잔: 200, 컵: 200, 병: 500 } }
   ];
 
+  // ── 식약처 전국통합식품영양성분정보(음식 5,590 · 원재료성 2,433 · 가공식품 10,680종) 병합 ──
+  //  foods-kr.js 는 앱과 같은 폴더의 경량 데이터(100g 기준 kcal·탄·단·지·당)만 담고 있다.
+  //  같은 이름이 이미 내장 DB에 있으면 내장(1회 양·단위가 붙은) 항목을 먼저 쓰고, 없으면 식약처 값을 쓴다.
+  (function mergeKrFoods() {
+    var src = window.WITHPT_FOODS;
+    if (!src || !Array.isArray(src.rows) || !Array.isArray(src.cols)) return;
+    var ix = {};
+    src.cols.forEach(function (c, i) { ix[c] = i; });
+    var ORG = { 1: '원재료(생것)', 2: '가공식품', 3: '가정식', 4: '외식', 5: '프랜차이즈', 6: '급식', 7: '기타' };
+    var have = {};
+    FOOD_DB.forEach(function (f) { have[String(f.n).replace(/\s+/g, '').toLowerCase()] = 1; });
+    src.rows.forEach(function (row) {
+      var n = String(row[ix.n] || '').trim();
+      if (!n) return;
+      var k = Number(row[ix.k]) || 0;
+      var c = Number(row[ix.c]) || 0;
+      var p = Number(row[ix.p]) || 0;
+      var f = Number(row[ix.f]) || 0;
+      if (!k && !c && !p && !f) return;
+      var key = n.replace(/\s+/g, '').toLowerCase();
+      if (have[key]) return;
+      var parts = n.split('_');
+      var UNITS = /^(g|kg|ml|l|개|알|봉|팩|캔|장|조각|쪽|인분|공기|그릇|접시|컵|잔|병|줌|스쿱|술|줄|판|모|미|cm)$/;
+      var alias = parts.length > 1
+        ? parts.slice(1).filter(function (x) {
+            var t = String(x).replace(/\s+/g, '');
+            return t.length >= 2 && !/^\d/.test(t) && !UNITS.test(t);
+          }).join(',')
+        : '';
+      FOOD_DB.push({
+        n: n.replace(/_/g, ' '),
+        nk: n,
+        a: alias,
+        k: k, c: c, p: p, f: f, s: Number(row[ix.s]) || 0,
+        d: Number(row[ix.d]) || 100,
+        u: {},
+        o: ORG[Number(row[ix.o])] || '',
+        note: (ORG[Number(row[ix.o])] || '') + (row[ix.b] === 'ml' ? ' · 100ml' : ' · 100g'),
+        kr: 1
+      });
+    });
+  })();
+
   // 별칭 인덱스: 긴 이름부터 맞춰 '볶음밥'을 '밥'보다 먼저 잡는다
   const FOOD_BY_FIRST = (function () {
     const list = [];
+    const seenKey = Object.create(null);
     FOOD_DB.forEach(function (food, fi) {
       const names = [food.n].concat(String(food.a || '').split(','));
       names.forEach(function (nm) {
-        const key = String(nm || '').replace(/\s+/g, '').toLowerCase();
-        if (!key) return;
-        if (list.some(function (x) { return x.key === key; })) return;
+        const key = String(nm || '').replace(/[\s_\-()]/g, '').toLowerCase();
+        if (!key || seenKey[key]) return;
+        // '알'·'80g'처럼 한 글자/수량 조각이 음식으로 잡히면 엉뚱한 항목이 붙는다 → 대표 한 글자만 허용
+        if (key.length < 2 && '쌀밥콩무배감잣돈팥옥'.indexOf(key) < 0) return;
+        if (/^\d/.test(key)) return;
+        seenKey[key] = 1;
         list.push({ key: key, fi: fi });
       });
     });
@@ -8144,6 +8364,7 @@ window.WITHPT_CLOUD = {
       let hit = null;
       if (cands) {
         for (let j = 0; j < cands.length; j++) {
+          if (/^\d/.test(cands[j].key)) continue;
           if (flat.substr(i, cands[j].key.length) === cands[j].key) { hit = cands[j]; break; }
         }
       }
@@ -8245,6 +8466,7 @@ window.WITHPT_CLOUD = {
     return { items: items, unknown: left ? [left] : [], consumed: used };
   }
 
+  window.__dietAnalyze = dietAnalyze;
   function dietAnalyze(raw) {
     const text = String(raw || '')
       .replace(/그램|그람|그레이엠/gi, 'g')
@@ -10342,13 +10564,13 @@ window.WITHPT_CLOUD = {
     const el = document.getElementById('diet-day-panel');
     if (!el) return;
     if (!info.hasWeight) {
-      el.innerHTML = `<div class="dp-title">📅 오늘 누적 섭취</div>
+      el.innerHTML = `<div class="dp-title">📅 ${dietDateLabel(dietSelDate)} 누적 섭취</div>
         <div style="font-size:11.5px;line-height:1.6;color:#3F3F46;">오늘 ${nowT.meals}끼 · <b>${Math.round(nowT.kcal).toLocaleString()}kcal</b> · 탄 ${dietRound(nowT.carb, 1)}g · 단 ${dietRound(nowT.prot, 1)}g · 지 ${dietRound(nowT.fat, 1)}g · 당류 ${dietRound(nowT.sugar, 1)}g<br>
         <span style="color:#B45309;">체중·목표를 저장하면 오늘 목표 열량·당류 상한과 비교해 드려요. (일반 성인 기준 당류 50g 이하)</span></div>`;
       return;
     }
     const sugarOver = nowT.sugar > info.sugarCap;
-    el.innerHTML = `<div class="dp-title">📅 오늘 누적 <span>${nowT.meals}끼 · 목표 ${info.modeShort}</span></div>
+    el.innerHTML = `<div class="dp-title">📅 ${dietDateLabel(dietSelDate)} 누적 <span>${nowT.meals}끼 · 목표 ${info.modeShort}</span></div>
       ${dietBarHtml('열량', nowT.kcal, info.kcal, 'kcal')}
       ${dietBarHtml('단백질', nowT.prot, info.prot, 'g', 1)}
       ${dietBarHtml('탄수화물', nowT.carb, info.carb, 'g', 1)}
@@ -10397,6 +10619,22 @@ window.WITHPT_CLOUD = {
     }
   })();
 
+  // ===================================================================
+  //  🥗 AI 식단일지 — 날짜별 기록 · 사진 분석 · 식약처 DB 대조
+  //  · 저장 형식은 기존과 같은 배열(회원 본인 것)이고, 항목에 아래 필드가 더해진다.
+  //      dateISO(YYYY-MM-DD), meal(아침/점심/저녁/간식), time, items[]
+  //  · 예전 기록(date: '12.03 저녁')도 그대로 읽어서 같은 날짜 화면에 보여 준다.
+  // ===================================================================
+  const DIET_MEALS = ['아침', '점심', '저녁', '간식'];
+  const DIET_MEAL_EMOJI = { 아침: '🌅', 점심: '☀️', 저녁: '🌙', 간식: '🍪' };
+  // 당류가 높은 음료 → 같은 맛의 저당 대체품 (코칭 문구용)
+  const DIET_SUGAR_SWAP = {
+    '콜라': '제로콜라', '사이다': '제로사이다', '이온음료': '제로이온음료', '에너지드링크': '제로 이온음료나 물',
+    '오렌지주스': '물이나 제로 음료', '초코우유': '우유', '바나나우유': '우유', '아이스티': '아메리카노',
+    '믹스커피': '아메리카노', '가당요거트': '그릭요거트(무당)', '바닐라라떼': '카페라떼(시럽 빼고)',
+    '카라멜마키아토': '카페라떼(시럽 빼고)', '설탕': '설탕 대신 물·제로 음료'
+  };
+
   const defaultDiets = [
     {
       date: '12.02 점심',
@@ -10408,250 +10646,709 @@ window.WITHPT_CLOUD = {
     }
   ];
   let diets = ownerList(JSON.parse(localStorage.getItem(DIET_KEY) || 'null'), defaultDiets);
+  function dietCanEdit() {
+    try {
+      var a = window.WithptCloud && window.WithptCloud.auth ? window.WithptCloud.auth() : null;
+      return !!a && a.role === 'member';
+    } catch (e) { return false; }
+  }
+  var dietSelDate = (function () { var d = new Date(); return dietYmd(d); })();
+  var dietDraft = null;      // 편집 중인 한 끼
+  var dietPhotoData = '';
 
-  document.querySelectorAll('.quick-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.getElementById('diet-input').value = chip.dataset.fill;
+  function dietYmd(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function dietParseYmd(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function dietAddDays(ymd, delta) {
+    var d = dietParseYmd(ymd) || new Date();
+    d.setDate(d.getDate() + delta);
+    return dietYmd(d);
+  }
+  function dietWeekday(ymd) {
+    var d = dietParseYmd(ymd);
+    if (!d) return '';
+    return ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + '요일';
+  }
+  function dietDateLabel(ymd) {
+    var today = dietYmd(new Date());
+    if (ymd === today) return '오늘';
+    if (ymd === dietAddDays(today, -1)) return '어제';
+    var d = dietParseYmd(ymd);
+    return d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일' : ymd;
+  }
+  /** 기록에서 날짜(YYYY-MM-DD)를 꺼낸다. 예전 기록('12.03 저녁')은 월·일로 올해를 붙인다. */
+  function dietRecDate(rec) {
+    if (!rec) return '';
+    if (rec.dateISO && dietParseYmd(rec.dateISO)) return rec.dateISO;
+    var m = /(\d{1,2})\s*[.\/]\s*(\d{1,2})/.exec(String(rec.date || ''));
+    if (!m) return '';
+    var now = new Date();
+    var mo = Number(m[1]), da = Number(m[2]);
+    var year = now.getFullYear();
+    if (mo > now.getMonth() + 1) year -= 1; // 12월에 적은 1월 기록 같은 경우
+    return year + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
+  }
+  function dietRecMeal(rec) {
+    if (rec && DIET_MEALS.indexOf(rec.meal) >= 0) return rec.meal;
+    var s = String((rec && rec.date) || '');
+    for (var i = 0; i < DIET_MEALS.length; i++) if (s.indexOf(DIET_MEALS[i]) >= 0) return DIET_MEALS[i];
+    if (s.indexOf('야식') >= 0) return '간식';
+    return '기타';
+  }
+  function dietRecTotals(rec) {
+    return {
+      kcal: dietNumOf(rec.kcalN, rec.cal),
+      carb: dietNumOf(rec.carbN, rec.carbs),
+      prot: dietNumOf(rec.protN, rec.prot),
+      fat: dietNumOf(rec.fatN, rec.fat),
+      sugar: (rec.sugarN !== undefined && rec.sugarN !== null && rec.sugarN !== '') ? (Number(rec.sugarN) || 0) : dietNumOf(null, rec.sugar)
+    };
+  }
+  function dietRecordsOf(ymd) {
+    return (diets || []).filter(function (r) { return dietRecDate(r) === ymd; });
+  }
+  function dietDayTotals(ymd) {
+    var acc = { kcal: 0, carb: 0, prot: 0, fat: 0, sugar: 0, meals: 0 };
+    dietRecordsOf(ymd).forEach(function (r) {
+      var t = dietRecTotals(r);
+      acc.kcal += t.kcal; acc.carb += t.carb; acc.prot += t.prot; acc.fat += t.fat; acc.sugar += t.sugar; acc.meals++;
     });
-  });
+    return acc;
+  }
 
+  // ── 음식별 값 계산(per100 × 그램) ─────────────────────────────────
+  function dietItemMacros(it) {
+    var g = Number(it.grams) || 0;
+    var p = it.per100 || { k: 0, c: 0, p: 0, f: 0, s: 0 };
+    var r = g / 100;
+    return {
+      kcal: Math.round(p.k * r),
+      carb: dietRound(p.c * r, 1),
+      prot: dietRound(p.p * r, 1),
+      fat: dietRound(p.f * r, 1),
+      sugar: dietRound((p.s || 0) * r, 1)
+    };
+  }
+  function dietDraftTotals() {
+    var acc = { kcal: 0, carb: 0, prot: 0, fat: 0, sugar: 0 };
+    ((dietDraft && dietDraft.items) || []).forEach(function (it) {
+      var m = dietItemMacros(it);
+      acc.kcal += m.kcal; acc.carb += m.carb; acc.prot += m.prot; acc.fat += m.fat; acc.sugar += m.sugar;
+    });
+    acc.carb = dietRound(acc.carb, 1); acc.prot = dietRound(acc.prot, 1); acc.fat = dietRound(acc.fat, 1); acc.sugar = dietRound(acc.sugar, 1);
+    return acc;
+  }
+
+  // ── 식약처 DB에서 이름으로 찾기(사진 분석 결과를 공식 수치로 보정) ──
+  function dietNormName(s) { return String(s || '').replace(/[\s_\-()]/g, '').toLowerCase(); }
+  var DIET_DB_INDEX = null;
+  function dietDbIndex() {
+    if (DIET_DB_INDEX) return DIET_DB_INDEX;
+    var map = {};
+    FOOD_DB.forEach(function (fd, fi) {
+      var keys = [fd.n].concat(String(fd.a || '').split(','));
+      keys.forEach(function (k) {
+        var key = dietNormName(k);
+        if (!key) return;
+        if (!map[key]) map[key] = [];
+        map[key].push(fi);
+      });
+    });
+    DIET_DB_INDEX = map;
+    return map;
+  }
+  /** 이름이 정확히 맞는 식품을 고른다. 없으면 null */
+  function dietDbExact(name) {
+    var idx = dietDbIndex();
+    var key = dietNormName(name);
+    if (!key) return null;
+    var list = idx[key];
+    if (!list || !list.length) return null;
+    // 조리 전/후가 섞여 있으면 이름이 가장 짧은(대표) 항목
+    var best = list[0];
+    return FOOD_DB[best];
+  }
+  function dietFoodToPer100(fd) { return { k: fd.k, c: fd.c, p: fd.p, f: fd.f, s: fd.s || 0 }; }
+  function dietFoodLabel(fd) {
+    return fd.n + (fd.note ? ' · ' + fd.note : '');
+  }
+
+  // ── 날짜 바 · 요약 카드 ───────────────────────────────────────────
+  function renderDietDateBar() {
+    var inp = document.getElementById('diet-date');
+    if (inp && document.activeElement !== inp) inp.value = dietSelDate;
+    var sub = document.getElementById('diet-date-sub');
+    if (sub) sub.textContent = dietDateLabel(dietSelDate) + ' · ' + dietWeekday(dietSelDate);
+  }
+
+  function renderDietSummary() {
+    var el = document.getElementById('diet-day-summary');
+    if (!el) return;
+    var t = dietDayTotals(dietSelDate);
+    var info = dietTargetInfo();
+    var recs = dietRecordsOf(dietSelDate);
+    var byMeal = {};
+    recs.forEach(function (r) {
+      var m = dietRecMeal(r);
+      var rt = dietRecTotals(r);
+      byMeal[m] = byMeal[m] || { kcal: 0, n: 0 };
+      byMeal[m].kcal += rt.kcal; byMeal[m].n++;
+    });
+    var mealLine = DIET_MEALS.map(function (m) {
+      var v = byMeal[m];
+      return '<span class="day-meal' + (v ? ' has' : '') + '">' + DIET_MEAL_EMOJI[m] + ' ' + m + ' <b>' + (v ? Math.round(v.kcal).toLocaleString() : '-') + '</b></span>';
+    }).join('');
+
+    var bars = '';
+    if (info.hasWeight) {
+      bars = dietBarHtml('열량', t.kcal, info.kcal, 'kcal')
+        + dietBarHtml('탄수화물', t.carb, info.carb, 'g', 1)
+        + dietBarHtml('단백질', t.prot, info.prot, 'g', 1)
+        + dietBarHtml('지방', t.fat, info.fat, 'g', 1)
+        + dietBarHtml('당류', t.sugar, info.sugarCap, 'g', 1);
+    }
+    el.innerHTML = '<div class="day-sum-head">'
+      + '<div><div class="day-sum-date">' + dietDateLabel(dietSelDate) + ' <span>' + dietWeekday(dietSelDate) + '</span></div>'
+      + '<div class="day-sum-kcal">' + Math.round(t.kcal).toLocaleString() + '<i>kcal</i>'
+      + (info.hasWeight ? '<span class="day-sum-goal"> / 목표 ' + info.kcal.toLocaleString() + '</span>' : '')
+      + '</div></div>'
+      + '<div class="day-sum-macros">탄 ' + dietRound(t.carb, 1) + 'g · 단 ' + dietRound(t.prot, 1) + 'g · 지 ' + dietRound(t.fat, 1) + 'g · 당 ' + dietRound(t.sugar, 1) + 'g</div>'
+      + '</div>'
+      + '<div class="day-meals">' + mealLine + '</div>'
+      + (bars ? '<div class="day-bars">' + bars + '</div>' : '')
+      + (recs.length === 0 ? '<div class="day-empty">이 날짜에는 기록이 없어요. 아래에서 사진을 찍거나 음식을 적어 저장해 보세요.</div>' : '');
+  }
+
+  // ── 기록 목록 ────────────────────────────────────────────────────
   function renderDietHistory() {
-    document.getElementById('diet-history-count').textContent = diets.length + '건';
-    const gradeColor = function (g) {
-      const s = String(g || '');
+    renderDietDateBar();
+    renderDietSummary();
+    var listEl = document.getElementById('diet-history-list');
+    var cntEl = document.getElementById('diet-history-count');
+    if (!listEl) return;
+    var recs = dietRecordsOf(dietSelDate);
+    if (cntEl) cntEl.textContent = recs.length + '건';
+    var titleEl = document.getElementById('diet-history-title');
+    if (titleEl) titleEl.textContent = dietDateLabel(dietSelDate) + ' 식단 기록';
+    if (!recs.length) {
+      listEl.innerHTML = '';
+      return;
+    }
+    var gradeColor = function (g) {
+      var s = String(g || '');
       if (s.indexOf('주의') === 0) return 'background:rgba(244,63,94,0.15);color:#DC2626;';
       if (s.indexOf('보통') === 0) return 'background:rgba(245,158,11,0.16);color:#B45309;';
       return 'background:rgba(34,197,94,0.15);color:#16A34A;';
     };
-    document.getElementById('diet-history-list').innerHTML = diets.map((d, idx) => `
-      <div class="diet-history-item">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:13px;color:#C2410C;">${d.date}</strong>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11px;padding:2px 7px;border-radius:6px;${gradeColor(d.grade)}">${d.grade}</span>
-            <button class="btn-del-diet" data-idx="${idx}" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#DC2626;border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>
-          </div>
-        </div>
-        <div style="font-size:14px;font-weight:700;margin:4px 0 2px;">${d.menu}</div>
-        <div style="font-size:11px;color:#6B7280;">열량: ${d.cal} · 단백질: ${d.prot}${d.carbs ? ` · 탄수화물: ${d.carbs}` : ''}${d.fat ? ` · 지방: ${d.fat}` : ''}${d.sugar ? ` · <b style="color:#B45309;">당류: ${d.sugar}</b>` : ''}</div>
-        <div style="font-size:12px;color:#3F3F46;background:rgba(24,24,27,0.05);padding:8px;border-radius:8px;margin-top:6px;line-height:1.45;">
-          💬 ${d.advice}
-        </div>
-      </div>
-    `).join('');
+    listEl.innerHTML = recs.map(function (d) {
+      var idx = diets.indexOf(d);
+      var t = dietRecTotals(d);
+      var items = Array.isArray(d.items) ? d.items : [];
+      var itemLines = items.map(function (it) {
+        var m = dietItemMacros(it);
+        return '<div class="h-item"><span>' + escHtml(it.name) + ' <i>' + Math.round(Number(it.grams) || 0) + 'g</i></span>'
+          + '<span>' + m.kcal + 'kcal · 탄 ' + m.carb + ' · 단 ' + m.prot + ' · 지 ' + m.fat + ' · 당 ' + m.sugar + '</span></div>';
+      }).join('');
+      return '<div class="diet-history-item" data-idx="' + idx + '">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+        + '<strong style="font-size:13px;color:#C2410C;">' + DIET_MEAL_EMOJI[dietRecMeal(d)] + ' ' + escHtml(dietRecMeal(d)) + (d.time ? ' <span style="font-weight:600;color:#6B7280;">' + escHtml(d.time) + '</span>' : '') + '</strong>'
+        + '<div style="display:flex;align-items:center;gap:6px;">'
+        + (d.grade ? '<span style="font-size:11px;padding:2px 7px;border-radius:6px;' + gradeColor(d.grade) + '">' + escHtml(d.grade) + '</span>' : '')
+        + '<button class="btn-edit-diet" data-idx="' + idx + '" style="background:rgba(243,112,33,0.14);border:1px solid rgba(243,112,33,0.35);color:#C2410C;border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;cursor:pointer;">수정</button>'
+        + '<button class="btn-del-diet" data-idx="' + idx + '" style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#DC2626;border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;cursor:pointer;">삭제</button>'
+        + '</div></div>'
+        + (items.length ? '<div class="h-items">' + itemLines + '</div>' : '<div style="font-size:14px;font-weight:700;margin:4px 0 2px;">' + escHtml(String(d.menu || '').replace(/\n/g, ' / ')) + '</div>')
+        + '<div style="font-size:11px;color:#6B7280;margin-top:4px;">합계: <b style="color:#B45309;">' + Math.round(t.kcal).toLocaleString() + 'kcal</b> · 탄 ' + dietRound(t.carb, 1) + 'g · 단 ' + dietRound(t.prot, 1) + 'g · 지 ' + dietRound(t.fat, 1) + 'g · 당 ' + dietRound(t.sugar, 1) + 'g</div>'
+        + '</div>';
+    }).join('');
 
-    document.querySelectorAll('.btn-del-diet').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const idx = Number(btn.dataset.idx);
-        const d = diets[idx];
+    listEl.querySelectorAll('.btn-del-diet').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!dietCanEdit()) { toast('회원 로그인 상태에서만 삭제할 수 있어요'); return; }
+        var idx = Number(btn.dataset.idx);
+        var d = diets[idx];
         if (!d) return;
-        const ok = await askConfirm({
-          title: '정말 이 식단 기록을 삭제할까요?',
-          detail: `<b>${escHtml(d.date || '')}</b><br>${escHtml(String(d.menu || '').replace(/\n/g, ' / ').slice(0, 80))}`,
+        askConfirm({
+          title: '이 식단 기록을 삭제할까요?',
+          detail: '<b>' + escHtml(dietDateLabel(dietRecDate(d)) + ' ' + dietRecMeal(d)) + '</b><br>' + escHtml(String(d.menu || '').replace(/\n/g, ' / ').slice(0, 80)),
           yes: '네, 삭제'
+        }).then(function (ok) {
+          if (!ok) return;
+          diets.splice(idx, 1);
+          localStorage.setItem(DIET_KEY, JSON.stringify(diets));
+          renderDietHistory();
+          toast('식단 기록을 삭제했어요');
         });
-        if (!ok) return;
-        diets.splice(idx, 1);
-        localStorage.setItem(DIET_KEY, JSON.stringify(diets));
-        renderDietHistory();
-        toast('식단 기록이 삭제되었어요');
+      });
+    });
+    listEl.querySelectorAll('.btn-edit-diet').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var d = diets[Number(btn.dataset.idx)];
+        if (!d) return;
+        dietLoadRecordToEditor(d);
       });
     });
   }
-  renderDietGoal();
-  renderDietHistory();
 
-  // 당류가 높은 음료 → 같은 맛의 저당 대체품 (코칭 문구용)
-  const DIET_SUGAR_SWAP = {
-    '콜라': '제로콜라', '사이다': '제로사이다', '이온음료': '제로이온음료', '에너지드링크': '제로 이온음료나 물',
-    '오렌지주스': '물이나 제로 음료', '초코우유': '우유', '바나나우유': '우유', '아이스티': '아메리카노',
-    '믹스커피': '아메리카노', '가당요거트': '그릭요거트(무가당)', '바닐라라떼': '카페라떼(시럽 빼고)',
-    '카라멜마키아토': '카페라떼(시럽 빼고)', '설탕': '설탕 대신 물·제로 음료'
-  };
-
-  document.getElementById('analyze-diet-btn').addEventListener('click', () => {
-    const raw = document.getElementById('diet-input').value.trim();
-    if (!raw) {
-      toast('식단 메뉴를 입력해 주세요!');
+  function dietLoadRecordToEditor(rec) {
+    if (!Array.isArray(rec.items) || !rec.items.length) {
+      document.getElementById('diet-input').value = String(rec.menu || '');
+      toast('예전 기록이라 음식 이름으로 다시 분석해 주세요');
       return;
     }
-    const mealType = document.getElementById('diet-meal-type').value;
-    toast('입력한 음식과 양으로 영양성분을 계산하는 중…');
+    dietSelDate = dietRecDate(rec) || dietSelDate;
+    dietDraft = {
+      id: rec.id || ('d' + Date.now()),
+      iso: dietSelDate,
+      meal: dietRecMeal(rec),
+      time: rec.time || '',
+      items: rec.items.map(function (it) { return { name: it.name, grams: Number(it.grams) || 100, per100: Object.assign({ k: 0, c: 0, p: 0, f: 0, s: 0 }, it.per100 || {}), src: it.src || 'db', note: it.note || '', cands: it.cands || [] }; })
+    };
+    var t = document.getElementById('diet-time');
+    if (t && dietDraft.time) t.value = dietDraft.time;
+    document.querySelectorAll('#diet-meal-chips .meal-chip').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.meal === dietDraft.meal);
+    });
+    document.getElementById('diet-input').value = dietDraft.items.map(function (it) { return it.name + ' ' + it.grams + 'g'; }).join(', ');
+    renderDietDateBar();
+    renderDietEditor(true);
+    document.getElementById('ai-result-box').style.display = 'block';
+    document.getElementById('ai-result-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('수정할 기록을 불러왔어요 · 그램을 고치면 영양성분이 다시 계산돼요');
+  }
 
-    setTimeout(() => {
-      const res = dietAnalyze(raw);
-      const tot = res.tot;
-      const info = dietTargetInfo();
+  // ── 같은 이름의 다른 기준(건면/삶은 면/완성 요리, 생것/구운 것) 고르기 ──
+  const DIET_BASES = [
+    { k: '파스타', names: ['파스타(건면)', '파스타(삶은 면)', '파스타(완성 요리)'] },
+    { k: '스파게티', names: ['파스타(건면)', '파스타(삶은 면)', '파스타(완성 요리)'] },
+    { k: '쌀', names: ['쌀(생쌀)', '흰쌀밥'] },
+    { k: '닭가슴살', names: ['닭가슴살', '삶은닭가슴살', '닭가슴살(구운것)'] }
+  ];
+  function dietFindByName(name) {
+    for (var i = 0; i < FOOD_DB.length; i++) if (FOOD_DB[i].n === name) return FOOD_DB[i];
+    return null;
+  }
+  function dietAltList(item) {
+    for (var i = 0; i < DIET_BASES.length; i++) {
+      var b = DIET_BASES[i];
+      if (String(item.name).indexOf(b.k) < 0) continue;
+      var out = [];
+      b.names.forEach(function (nm) {
+        var fd = dietFindByName(nm);
+        if (fd) out.push({ n: nm, per100: dietFoodToPer100(fd), note: fd.note || '' });
+      });
+      return out.length > 1 ? out : [];
+    }
+    return [];
+  }
 
-      if (!res.items.length) {
-        document.getElementById('ai-summary-title').textContent = '⚠️ 음식을 인식하지 못했어요';
-        document.getElementById('m-cal').textContent = '-';
-        document.getElementById('m-carbs').textContent = '-';
-        document.getElementById('m-prot').textContent = '-';
-        document.getElementById('m-fat').textContent = '-';
-        document.getElementById('m-sugar').textContent = '-';
-        document.getElementById('m-sugar-note').textContent = '';
-        document.getElementById('diet-item-list').innerHTML = '';
-        const dp = document.getElementById('diet-day-panel');
-        if (dp) { dp.style.display = 'none'; dp.innerHTML = ''; }
-        document.getElementById('ai-analysis-text').textContent = `입력한 문장에서 양을 계산할 수 있는 음식을 찾지 못했어요. 예: "참치 200g, 밥 100g"처럼 음식 이름과 양을 함께 적어 주세요.`;
-        document.getElementById('ai-coach-advice').innerHTML = `<b>박주용 대표 코칭</b>: 음식 이름과 그램(g)·개수(개)를 함께 적으면 정확하게 계산됩니다.`;
-        const un = document.getElementById('diet-unknown-note');
-        un.style.display = 'block';
-        un.innerHTML = `⚠️ 미인식 항목(직접 확인 필요): ${res.unknown.join(', ') || raw} — 합계에서 제외했어요.`;
+  // ── 음식별 편집 표 ────────────────────────────────────────────────
+  function renderDietEditor(isEdit) {
+    var box = document.getElementById('diet-item-editor');
+    if (!box) return;
+    var items = (dietDraft && dietDraft.items) || [];
+    box.innerHTML = items.map(function (it, i) {
+      var m = dietItemMacros(it);
+      var srcBadge = it.src === 'db'
+        ? '<span class="src-badge db">식약처 DB</span>'
+        : '<span class="src-badge ai">AI 추정</span>';
+      return '<div class="ie-row" data-i="' + i + '">'
+        + '<div class="ie-main">'
+        + '<input class="ie-name" data-i="' + i + '" value="' + escHtml(it.name) + '" aria-label="음식 이름" />'
+        + '<div class="ie-grams"><input class="ie-gram-input" data-i="' + i + '" type="number" inputmode="decimal" min="1" max="3000" step="1" value="' + Math.round(Number(it.grams) || 0) + '" aria-label="그램" /><span>g</span></div>'
+        + '<button class="ie-del" data-i="' + i + '" aria-label="삭제">✕</button>'
+        + '</div>'
+        + '<div class="ie-macros">' + srcBadge + '<span class="ie-kcal">' + m.kcal + 'kcal</span>'
+        + '<span>탄 ' + m.carb + '</span><span>단 ' + m.prot + '</span><span>지 ' + m.fat + '</span><span class="ie-sugar">당 ' + m.sugar + '</span>'
+        + '<span class="ie-per">100g ' + Math.round(it.per100.k) + 'kcal</span></div>'
+        + (it.note ? '<div class="ie-note">' + escHtml(it.note) + '</div>' : '')
+        + (function () {
+          var alts = dietAltList(it);
+          if (!alts.length) return '';
+          return '<div class="cand-row">' + alts.map(function (a) {
+            var on = it.per100 && Math.abs(a.per100.k - it.per100.k) < 0.5 && Math.abs(a.per100.c - it.per100.c) < 0.3;
+            return '<span class="cand-chip' + (on ? ' on' : '') + '" data-cand="' + i + '" data-name="' + escHtml(a.n) + '">' + escHtml(a.n) + ' · ' + Math.round(a.per100.k) + 'kcal</span>';
+          }).join('') + '</div>';
+        })()
+        + '</div>';
+    }).join('') + (items.length ? '' : '<div class="ie-empty">음식을 적고 분석하거나 사진을 올리면 여기에 항목이 생겨요.</div>');
+
+    box.querySelectorAll('.ie-gram-input').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var i = Number(inp.dataset.i);
+        if (!dietDraft || !dietDraft.items[i]) return;
+        var g = Number(inp.value);
+        if (!isFinite(g) || g <= 0) return;
+        dietDraft.items[i].grams = g;
+        var m = dietItemMacros(dietDraft.items[i]);
+        var row = box.querySelector('.ie-row[data-i="' + i + '"] .ie-macros');
+        if (row) row.innerHTML = (dietDraft.items[i].src === 'db' ? '<span class="src-badge db">식약처 DB</span>' : '<span class="src-badge ai">AI 추정</span>')
+          + '<span class="ie-kcal">' + m.kcal + 'kcal</span><span>탄 ' + m.carb + '</span><span>단 ' + m.prot + '</span><span>지 ' + m.fat + '</span><span class="ie-sugar">당 ' + m.sugar + '</span><span class="ie-per">100g ' + Math.round(dietDraft.items[i].per100.k) + 'kcal</span>';
+        updateDietResultSummary();
+      });
+      inp.addEventListener('change', function () { updateDietResultSummary(); });
+    });
+    box.querySelectorAll('.ie-name').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var i = Number(inp.dataset.i);
+        if (!dietDraft || !dietDraft.items[i]) return;
+        dietDraft.items[i].name = inp.value.trim() || dietDraft.items[i].name;
+      });
+    });
+    box.querySelectorAll('.cand-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var i = Number(chip.dataset.cand);
+        if (!dietDraft || !dietDraft.items[i]) return;
+        var alt = dietAltList(dietDraft.items[i]).filter(function (a) { return a.n === chip.dataset.name; })[0];
+        if (!alt) return;
+        dietDraft.items[i].per100 = alt.per100;
+        dietDraft.items[i].note = alt.note || alt.n;
+        dietDraft.items[i].name = alt.n;
+        renderDietEditor();
+        updateDietResultSummary();
+        toast(alt.n + ' 기준으로 바꿨어요');
+      });
+    });
+    box.querySelectorAll('.ie-del').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.dataset.i);
+        if (!dietDraft) return;
+        dietDraft.items.splice(i, 1);
+        renderDietEditor();
+        updateDietResultSummary();
+      });
+    });
+    if (isEdit) updateDietResultSummary();
+  }
+
+  // ── 분석 결과 요약(카드·하루 누적) ────────────────────────────────
+  function updateDietResultSummary() {
+    if (!dietDraft) return;
+    var tot = dietDraftTotals();
+    var info = dietTargetInfo();
+    document.getElementById('m-cal').textContent = '약 ' + tot.kcal.toLocaleString() + 'kcal';
+    document.getElementById('m-carbs').textContent = tot.carb + 'g';
+    document.getElementById('m-prot').textContent = tot.prot + 'g';
+    document.getElementById('m-fat').textContent = tot.fat + 'g';
+    document.getElementById('m-sugar').textContent = tot.sugar + 'g';
+
+    var others = dietDayTotals(dietSelDate);
+    if (dietDraft.id) {
+      var old = diets.find(function (r) { return (r.id || '') === dietDraft.id; });
+      if (old) { var ot = dietRecTotals(old); others.kcal -= ot.kcal; others.carb -= ot.carb; others.prot -= ot.prot; others.fat -= ot.fat; others.sugar -= ot.sugar; others.meals = Math.max(0, others.meals - 1); }
+    }
+    var nowT = {
+      kcal: Math.round(others.kcal + tot.kcal),
+      carb: dietRound(others.carb + tot.carb, 1),
+      prot: dietRound(others.prot + tot.prot, 1),
+      fat: dietRound(others.fat + tot.fat, 1),
+      sugar: dietRound(others.sugar + tot.sugar, 1),
+      meals: others.meals + 1
+    };
+    var sugarNote = document.getElementById('m-sugar-note');
+    if (info.hasWeight) {
+      sugarNote.innerHTML = '하루 상한 ' + info.sugarCap + 'g · ' + dietDateLabel(dietSelDate) + ' 누적 <b style="color:' + (nowT.sugar > info.sugarCap ? '#DC2626' : '#16A34A') + ';">' + nowT.sugar + 'g</b>';
+    } else {
+      sugarNote.innerHTML = '하루 권장 상한 50g(가능하면 25g)';
+    }
+    var dp = document.getElementById('diet-day-panel');
+    if (dp) { dp.style.display = 'block'; renderDietDayPanel(nowT, info); }
+
+    // 코칭 문구는 합계가 바뀔 때마다 다시 만든다
+    var title = document.getElementById('ai-summary-title');
+    var mealK = info.hasWeight ? info.kcal / 3 : 700;
+    if (tot.kcal > mealK * 1.3) title.textContent = '⚠️ 한 끼 목표 열량을 넘었어요';
+    else if (info.hasWeight && tot.sugar >= Math.max(8, info.sugarCap / 3 * 1.2)) title.textContent = '🍬 당류가 높은 구성이에요 · 음료 교체를 권해요';
+    else if (info.hasWeight && tot.prot >= (info.prot / 3) * 0.85) title.textContent = '🔥 단백질 목표를 채운 좋은 구성이에요';
+    else title.textContent = '💡 음식별 그램을 확인하고 저장하세요';
+
+    var analysis = '총 ' + tot.kcal.toLocaleString() + 'kcal (탄수화물 ' + tot.carb + 'g · 단백질 ' + tot.prot + 'g · 지방 ' + tot.fat + 'g · 당류 ' + tot.sugar + 'g)으로 계산됐어요.';
+    if (info.hasWeight) {
+      analysis += ' ' + dietDateLabel(dietSelDate) + ' 누적 ' + nowT.kcal.toLocaleString() + 'kcal · 당류 ' + nowT.sugar + 'g이에요.';
+    }
+    document.getElementById('ai-analysis-text').textContent = analysis;
+
+    var lines = [];
+    if (info.hasWeight) {
+      var leftK = Math.round(info.kcal - nowT.kcal);
+      var leftP = dietRound(info.prot - nowT.prot, 1);
+      if (leftK > 0) {
+        lines.push(leftP > 3
+          ? '목표 열량 ' + info.kcal.toLocaleString() + 'kcal 중 지금까지 ' + nowT.kcal.toLocaleString() + 'kcal 섭취했어요. 남은 ' + leftK.toLocaleString() + 'kcal 안에서 단백질 ' + leftP + 'g을 더 채워보세요!'
+          : '목표 열량 중 ' + nowT.kcal.toLocaleString() + 'kcal을 채웠고, 단백질은 ' + nowT.prot + 'g으로 목표(' + info.prot + 'g)에 들어왔어요. 남은 ' + leftK.toLocaleString() + 'kcal는 밥·채소 위주로 채우면 좋아요.');
+      } else {
+        lines.push('목표 열량(' + info.kcal.toLocaleString() + 'kcal)을 ' + Math.abs(leftK).toLocaleString() + 'kcal 넘었어요. 다음 끼니는 열량을 가볍게, 단백질 위주로 가져가 주세요.');
+      }
+      var over = dietRound(nowT.sugar - info.sugarCap, 1);
+      if (over > 0) lines.push('당류 ' + nowT.sugar + 'g으로 ' + info.modeShort + ' 권장 상한(' + info.sugarCap + 'g)을 ' + over + 'g 넘었어요! 음료는 제로 제품이나 물로 바꾸면 훨씬 수월해요.');
+      else lines.push('당류는 상한 ' + info.sugarCap + 'g까지 ' + dietRound(info.sugarCap - nowT.sugar, 1) + 'g 남았어요.');
+    }
+    var topSugar = (dietDraft.items || []).slice().sort(function (a, b) { var ma = dietItemMacros(a), mb = dietItemMacros(b); return mb.sugar - ma.sugar; })[0];
+    if (topSugar) {
+      var mS = dietItemMacros(topSugar);
+      var sw = DIET_SUGAR_SWAP[topSugar.name];
+      if (mS.sugar >= 6) lines.push(topSugar.name + '에서 당류 ' + mS.sugar + 'g이 나왔어요.' + (sw ? ' ' + topSugar.name + ' → ' + sw + '로 바꾸면 그만큼 줄어요.' : ''));
+    }
+    document.getElementById('ai-coach-advice').innerHTML = '<b>박주용 대표 코칭</b>: ' + lines.join(' ');
+  }
+
+  // ── 저장 ─────────────────────────────────────────────────────────
+  function dietGradeOf(tot, info) {
+    var mealK = info.hasWeight ? info.kcal / 3 : 700;
+    var mealP = info.hasWeight ? info.prot / 3 : 25;
+    if (tot.kcal > mealK * 1.3) return '주의 (C)';
+    if (info.hasWeight && tot.sugar >= Math.max(8, info.sugarCap / 3 * 1.2)) return '주의 (C)';
+    if (info.hasWeight && tot.prot >= mealP * 0.85) return '최상 (A+)';
+    if (info.hasWeight && tot.prot >= mealP * 0.6) return '양호 (B+)';
+    return '보통 (B)';
+  }
+  function dietSaveDraft() {
+    if (!dietCanEdit()) { toast('회원 로그인 상태에서만 저장할 수 있어요'); return; }
+    if (!dietDraft || !dietDraft.items || !dietDraft.items.length) { toast('저장할 음식이 없어요'); return; }
+    var tot = dietDraftTotals();
+    var info = dietTargetInfo();
+    var meal = dietDraft.meal || '점심';
+    var time = document.getElementById('diet-time').value || dietDraft.time || '';
+    var menu = dietDraft.items.map(function (it) { return it.name + ' ' + Math.round(Number(it.grams) || 0) + 'g'; }).join(', ');
+    var rec = {
+      id: dietDraft.id || ('d' + Date.now() + Math.random().toString(36).slice(2, 5)),
+      dateISO: dietSelDate,
+      meal: meal,
+      time: time,
+      date: (dietSelDate.slice(5, 7) * 1) + '.' + dietSelDate.slice(8, 10) + ' ' + meal,
+      menu: menu,
+      items: dietDraft.items.map(function (it) {
+        return { name: it.name, grams: Math.round(Number(it.grams) || 0), per100: it.per100, src: it.src, note: it.note || '' };
+      }),
+      cal: '약 ' + tot.kcal.toLocaleString() + ' kcal',
+      kcalN: tot.kcal, carbN: tot.carb, protN: tot.prot, fatN: tot.fat, sugarN: tot.sugar,
+      prot: tot.prot + 'g', carbs: tot.carb + 'g', fat: tot.fat + 'g', sugar: tot.sugar + 'g',
+      grade: dietGradeOf(tot, info),
+      advice: document.getElementById('ai-analysis-text').textContent + ' ' + (document.getElementById('ai-coach-advice').textContent || ''),
+      at: new Date().toISOString()
+    };
+    var at = -1;
+    if (dietDraft.id) at = diets.findIndex(function (r) { return (r.id || '') === dietDraft.id; });
+    if (at >= 0) diets[at] = rec;
+    else diets.unshift(rec);
+    diets.sort(function (a, b) { return String(dietRecDate(b)).localeCompare(String(dietRecDate(a))); });
+    localStorage.setItem(DIET_KEY, JSON.stringify(diets));
+    dietDraft = null;
+    dietPhotoData = '';
+    var pv = document.getElementById('diet-photo-preview');
+    if (pv) { pv.style.display = 'none'; pv.innerHTML = ''; }
+    document.getElementById('diet-input').value = '';
+    document.getElementById('ai-result-box').style.display = 'none';
+    renderDietHistory();
+    toast('저장했어요 · ' + dietDateLabel(dietSelDate) + ' ' + meal + ' ' + tot.kcal.toLocaleString() + 'kcal');
+  }
+
+  // ── 글자 분석(기존 엔진) → 초안 만들기 ───────────────────────────
+  function dietDraftFromText(raw) {
+    var res = dietAnalyze(raw);
+    var items = res.items.map(function (it) {
+      var grams = Math.max(1, Math.round(it.grams));
+      var g = grams / 100;
+      return {
+        name: it.name,
+        grams: grams,
+        per100: { k: it.kcal / g, c: it.carb / g, p: it.prot / g, f: it.fat / g, s: (it.sugar || 0) / g },
+        src: 'db',
+        note: it.note || '',
+        cands: []
+      };
+    });
+    return { items: items, unknown: res.unknown };
+  }
+
+  // ── 사진 분석 ────────────────────────────────────────────────────
+  function dietResizeImage(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('사진을 읽지 못했어요')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('사진 형식을 읽지 못했어요')); };
+        img.onload = function () {
+          var max = 1100;
+          var w = img.width, h = img.height;
+          if (Math.max(w, h) > max) {
+            var s = max / Math.max(w, h);
+            w = Math.round(w * s); h = Math.round(h * s);
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function dietSetBusy(on, msg) {
+    var btn = document.getElementById('analyze-diet-btn');
+    if (btn) { btn.disabled = !!on; btn.textContent = on ? (msg || '분석 중…') : '✨ AI 식단 분석 & 목표 피드백'; }
+  }
+
+  function dietAnalyzePhoto(file) {
+    if (!dietCanEdit()) { toast('회원 로그인 상태에서만 사진 분석을 쓸 수 있어요'); return; }
+    if (!window.WithptCloud || !window.WithptCloud.post) { toast('사진 분석은 로그인 후에 쓸 수 있어요'); return; }
+    if (!window.WithptCloud.auth || !window.WithptCloud.auth()) { toast('로그인하면 사진 분석을 쓸 수 있어요'); return; }
+    dietResizeImage(file).then(function (dataUrl) {
+      dietPhotoData = dataUrl;
+      var pv = document.getElementById('diet-photo-preview');
+      if (pv) { pv.style.display = 'block'; pv.innerHTML = '<img src="' + dataUrl + '" alt="분석할 식단 사진" /><span>사진 분석 중…</span>'; }
+      dietSetBusy(true, '📷 사진 분석 중…');
+      toast('사진 속 음식과 양을 분석하는 중이에요 (10초 정도)');
+      return window.WithptCloud.post('/analyze-diet', { image: dataUrl, mimeType: 'image/jpeg' });
+    }).then(function (out) {
+      dietSetBusy(false);
+      if (!out || !out.ok) throw new Error((out && out.error) || '분석에 실패했어요');
+      var items = out.items || [];
+      if (!items.length) {
+        toast('사진에서 음식을 찾지 못했어요 · 직접 적어 주세요');
+        var pv0 = document.getElementById('diet-photo-preview');
+        if (pv0) pv0.innerHTML = '<img src="' + dietPhotoData + '" alt="식단 사진" /><span>음식을 찾지 못했어요</span>';
+        return;
+      }
+      var meal = document.querySelector('#diet-meal-chips .meal-chip.active');
+      dietDraft = {
+        id: null,
+        iso: dietSelDate,
+        meal: meal ? meal.dataset.meal : '점심',
+        time: document.getElementById('diet-time').value || '',
+        items: items.map(function (it) {
+          var grams = Math.max(1, Math.round(it.grams));
+          var g = grams / 100;
+          var per100 = { k: it.kcal / g, c: it.carb / g, p: it.protein / g, f: it.fat / g, s: it.sugar / g };
+          var db = dietDbExact(it.name);
+          var src = 'ai', note = it.cooking ? it.cooking + ' · AI 추정' : 'AI 추정';
+          if (db) {
+            per100 = dietFoodToPer100(db);
+            src = 'db';
+            note = (it.cooking ? it.cooking + ' · ' : '') + (db.note || '식약처 DB 100g 기준');
+          }
+          return { name: it.name, grams: grams, per100: per100, src: src, note: note, cands: [] };
+        })
+      };
+      var box = document.getElementById('ai-result-box');
+      document.getElementById('ai-badge').textContent = '📷 사진 AI 분석 · ' + (out.model || 'Gemini');
+      document.getElementById('diet-result-src').textContent = out.ms ? (Math.round(out.ms / 100) / 10) + '초' : '';
+      document.getElementById('diet-input').value = dietDraft.items.map(function (it) { return it.name + ' ' + it.grams + 'g'; }).join(', ');
+      document.getElementById('ai-unknown-note') && (document.getElementById('ai-unknown-note').style.display = 'none');
+      var un = document.getElementById('diet-unknown-note');
+      if (un) un.style.display = 'none';
+      box.style.display = 'block';
+      renderDietEditor();
+      updateDietResultSummary();
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('분석 완료 · 그램을 확인하고 저장하세요');
+    }).catch(function (e) {
+      dietSetBusy(false);
+      toast('사진 분석 실패: ' + ((e && e.message) || e));
+    });
+  }
+
+  // ── 이벤트 바인딩 ────────────────────────────────────────────────
+  (function bindDietUI() {
+    var dateInp = document.getElementById('diet-date');
+    if (dateInp) {
+      dateInp.addEventListener('change', function () {
+        if (dietParseYmd(dateInp.value)) { dietSelDate = dateInp.value; renderDietHistory(); }
+      });
+    }
+    var prev = document.getElementById('diet-prev');
+    var next = document.getElementById('diet-next');
+    var today = document.getElementById('diet-today');
+    if (prev) prev.addEventListener('click', function () { dietSelDate = dietAddDays(dietSelDate, -1); renderDietHistory(); });
+    if (next) next.addEventListener('click', function () { dietSelDate = dietAddDays(dietSelDate, 1); renderDietHistory(); });
+    if (today) today.addEventListener('click', function () { dietSelDate = dietYmd(new Date()); renderDietHistory(); });
+
+    document.querySelectorAll('#diet-meal-chips .meal-chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        document.querySelectorAll('#diet-meal-chips .meal-chip').forEach(function (x) { x.classList.remove('active'); });
+        c.classList.add('active');
+        if (dietDraft) dietDraft.meal = c.dataset.meal;
+        document.getElementById('diet-editor-note').textContent = dietDateLabel(dietSelDate) + ' ' + c.dataset.meal + '으로 기록합니다.';
+      });
+    });
+
+    ['diet-photo-camera', 'diet-photo-album'].forEach(function (id) {
+      var inp = document.getElementById(id);
+      if (!inp) return;
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0];
+        inp.value = '';
+        if (f) dietAnalyzePhoto(f);
+      });
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        document.getElementById('diet-input').value = chip.dataset.fill;
+      });
+    });
+
+    var cancel = document.getElementById('diet-cancel-btn');
+    if (cancel) cancel.addEventListener('click', function () {
+      dietDraft = null;
+      dietPhotoData = '';
+      document.getElementById('ai-result-box').style.display = 'none';
+      var pv = document.getElementById('diet-photo-preview');
+      if (pv) { pv.style.display = 'none'; pv.innerHTML = ''; }
+      toast('편집을 취소했어요');
+    });
+    var save = document.getElementById('diet-save-btn');
+    if (save) save.addEventListener('click', dietSaveDraft);
+
+    var btn = document.getElementById('analyze-diet-btn');
+    if (btn) btn.addEventListener('click', function () {
+      var raw = document.getElementById('diet-input').value.trim();
+      if (!raw) { toast('먹은 음식을 적거나 사진을 올려 주세요'); return; }
+      var parsed = dietDraftFromText(raw);
+      if (!parsed.items.length) {
         document.getElementById('ai-result-box').style.display = 'block';
+        document.getElementById('ai-badge').textContent = '🤖 위드PT AI 영양 코치';
+        document.getElementById('ai-summary-title').textContent = '⚠️ 음식을 인식하지 못했어요';
+        document.getElementById('diet-input').value = raw;
+        var un0 = document.getElementById('diet-unknown-note');
+        if (un0) { un0.style.display = 'block'; un0.innerHTML = '미인식 항목: <b>' + escHtml(parsed.unknown.join(', ') || raw) + '</b> — 음식 이름과 그램(g)을 함께 적어 주세요. 예: “파스타 100g, 닭가슴살 150g”'; }
+        document.getElementById('diet-item-editor').innerHTML = '';
+        document.getElementById('ai-analysis-text').textContent = '';
+        document.getElementById('ai-coach-advice').innerHTML = '';
         toast('음식을 인식하지 못했어요 · 이름과 양을 함께 적어 주세요');
         return;
       }
-
-      const kcal = Math.round(tot.kcal);
-      const carbs = dietRound(tot.carb, 1);
-      const prot = dietRound(tot.prot, 1);
-      const fat = dietRound(tot.fat, 1);
-      const sugar = dietRound(tot.sugar, 1);
-      const mealK = info.kcal / 3;
-      const mealP = info.prot / 3;
-      const mealSugar = info.sugarCap / 3;
-
-      let grade, title;
-      const sugarHeavy = info.hasWeight && sugar >= Math.max(8, mealSugar * 1.2);
-      if (kcal > mealK * 1.3) { grade = '주의 (C)'; title = '⚠️ 한 끼 목표 열량을 넘었어요'; }
-      else if (sugarHeavy) { grade = '주의 (C)'; title = `🍬 이번 끼니 당류 ${dietRound(sugar, 1)}g · 음료 교체를 권해요`; }
-      else if (prot >= mealP * 0.85) { grade = '최상 (A+)'; title = '🔥 단백질 목표를 채운 좋은 구성이에요'; }
-      else if (prot >= mealP * 0.6) { grade = '양호 (B+)'; title = '💡 기본은 좋아요, 단백질만 조금 더'; }
-      else { grade = '보통 (B)'; title = '💡 단백질이 부족한 구성이에요'; }
-      if (res.unknown.length && grade.indexOf('최상') === 0) grade = '양호 (B+) · 일부 미인식';
-
-      const calPct = Math.round(kcal / mealK * 100);
-      const protPct = Math.round(prot / mealP * 100);
-      const sugarPct = Math.round(sugar / mealSugar * 100);
-
-      // 오늘 하루 누적 (이번 끼니 포함)
-      const prev = dietTodayTotals();
-      const nowT = {
-        kcal: prev.kcal + kcal,
-        carb: dietRound(prev.carb + carbs, 1),
-        prot: dietRound(prev.prot + prot, 1),
-        fat: dietRound(prev.fat + fat, 1),
-        sugar: dietRound(prev.sugar + sugar, 1),
-        meals: prev.meals + 1,
-        noSugar: prev.noSugar
+      var meal = document.querySelector('#diet-meal-chips .meal-chip.active');
+      dietDraft = {
+        id: null, iso: dietSelDate,
+        meal: meal ? meal.dataset.meal : '점심',
+        time: document.getElementById('diet-time').value || '',
+        items: parsed.items
       };
-
-      let analysis = `총 ${kcal}kcal (탄수화물 ${carbs}g · 단백질 ${prot}g · 지방 ${fat}g · 당류 ${sugar}g)으로 계산됐어요.`;
-      if (info.hasWeight) {
-        analysis += ` 한 끼 기준(약 ${Math.round(mealK)}kcal · 단백질 ${dietRound(mealP, 1)}g · 당류 ${dietRound(mealSugar, 1)}g) 대비 열량 ${calPct}% · 단백질 ${protPct}% · 당류 ${sugarPct}%예요.`;
-        analysis += ` 오늘 누적 ${Math.round(nowT.kcal).toLocaleString()}kcal · 당류 ${nowT.sugar}g이에요.`;
-      } else {
-        analysis += ' 체중·목표 체중을 저장하면 회원님 기준 목표 열량·단백질·당류 상한까지 맞춰서 코칭해 드려요.';
-      }
-      if (prev.noSugar) analysis += ` (오늘 기록 중 당류 정보가 없던 이전 기록 ${prev.noSugar}건은 0g으로 계산했어요.)`;
-
-      const lines = [];
-      if (info.hasWeight) {
-        const leftK = Math.round(info.kcal - nowT.kcal);
-        const leftP = dietRound(info.prot - nowT.prot, 1);
-        if (leftK > 0) {
-          if (leftP > 3) {
-            lines.push(`목표 열량 ${info.kcal.toLocaleString()}kcal 중 지금까지 ${Math.round(nowT.kcal).toLocaleString()}kcal 섭취했어요. 남은 ${leftK.toLocaleString()}kcal 안에서 단백질 ${leftP}g을 더 채워보세요!`);
-          } else {
-            lines.push(`목표 열량 ${info.kcal.toLocaleString()}kcal 중 ${Math.round(nowT.kcal).toLocaleString()}kcal 섭취했고, 단백질은 ${nowT.prot}g으로 목표(${info.prot}g)에 이미 들어왔어요. 남은 ${leftK.toLocaleString()}kcal는 밥·채소 위주로 채우면 좋아요.`);
-          }
-        } else {
-          lines.push(`오늘 목표 열량(${info.kcal.toLocaleString()}kcal)을 ${Math.abs(leftK).toLocaleString()}kcal 넘었어요. 다음 끼니는 열량을 가볍게, 단백질 위주로 가져가 주세요.`);
-        }
-        const over = dietRound(nowT.sugar - info.sugarCap, 1);
-        if (over > 0) {
-          lines.push(`오늘 당류 ${dietRound(nowT.sugar, 1)}g으로 ${info.modeShort} 권장 상한(${info.sugarCap}g)을 ${dietRound(over, 1)}g 넘었어요! 음료는 제로 제품이나 물로 바꾸면 훨씬 수월해요.`);
-        } else if (nowT.sugar >= info.sugarCap * 0.8) {
-          lines.push(`오늘 당류 ${dietRound(nowT.sugar, 1)}g — 상한 ${info.sugarCap}g까지 ${dietRound(info.sugarCap - nowT.sugar, 1)}g 남았어요. 남은 끼니는 단 음료·디저트를 피하는 게 좋아요.`);
-        } else {
-          lines.push(`오늘 당류 ${dietRound(nowT.sugar, 1)}g으로 상한 ${info.sugarCap}g 안에서 잘 관리되고 있어요.`);
-        }
-        if (nowT.prot >= info.prot * 0.98 && nowT.prot <= info.prot * 1.25) {
-          lines.push(`단백질 섭취가 ${dietG(nowT.prot)}g으로 목표(${info.prot}g)에 딱 맞게 들어왔어요!`);
-        } else if (nowT.prot > info.prot * 1.25) {
-          lines.push(`단백질이 ${dietG(nowT.prot)}g으로 목표(${info.prot}g)보다 ${dietG(nowT.prot - info.prot)}g 많아요. 남은 끼니에서는 단백질 양을 조금 줄여도 좋아요.`);
-        }
-      } else {
-        const over50 = dietRound(nowT.sugar - 50, 1);
-        lines.push(over50 > 0
-          ? `오늘 당류가 ${dietRound(nowT.sugar, 1)}g으로 WHO 하루 권장 상한(50g)을 ${dietRound(over50, 1)}g 넘었어요. 음료를 제로·물로 바꾸는 것만으로도 크게 줄어요.`
-          : `오늘 당류 ${dietRound(nowT.sugar, 1)}g — WHO 하루 권장 상한 50g(가능하면 25g) 안에서 관리해 보세요.`);
-      }
-
-      // 당류를 가장 많이 만든 음식 + 교체 제안
-      const topSugar = res.items.slice().sort((a, b) => b.sugar - a.sugar)[0];
-      if (topSugar && topSugar.sugar >= 6) {
-        const sw = DIET_SUGAR_SWAP[topSugar.name];
-        const qtyTxt = topSugar.assumed ? '' : ` ${dietG(topSugar.qty)}${topSugar.unit || ''}`;
-        lines.push(`이번 끼니에서는 ${dietJosa(topSugar.name + qtyTxt, '이', '가')} 당류 ${dietRound(topSugar.sugar, 1)}g을 차지했어요.${sw ? ` ${topSugar.name} → ${sw}로 바꾸면 그만큼 줄어요.` : ''}`);
-      }
-      if (res.unknown.length) lines.push(`미인식 항목(${res.unknown.join(', ')})은 합계에서 빠졌으니 직접 확인해 주세요.`);
-      const coach = lines.join(' ');
-
-      document.getElementById('ai-summary-title').textContent = title;
-      document.getElementById('m-cal').textContent = `약 ${kcal}kcal`;
-      document.getElementById('m-carbs').textContent = carbs + 'g';
-      document.getElementById('m-prot').textContent = prot + 'g';
-      document.getElementById('m-fat').textContent = fat + 'g';
-      document.getElementById('m-sugar').textContent = sugar + 'g';
-      const sugarNote = document.getElementById('m-sugar-note');
-      if (info.hasWeight) {
-        sugarNote.innerHTML = `하루 상한 ${info.sugarCap}g · 오늘 누적 <b style="color:${nowT.sugar > info.sugarCap ? '#DC2626' : '#16A34A'};">${nowT.sugar}g</b>`;
-      } else {
-        sugarNote.innerHTML = '하루 권장 상한 50g(가능하면 25g)';
-      }
-
-      document.getElementById('diet-item-list').innerHTML = res.items.map(it => {
-        const unit = String(it.unit || '');
-        const qtyTxt = it.assumed
-          ? `${dietG(it.grams)}g · 기본 1회`
-          : (unit === 'g' ? `${dietG(it.grams)}g`
-            : unit === 'ml' ? `${dietG(it.qty)}ml (${dietG(it.grams)}g)`
-              : `${dietG(it.qty)}${unit} (${dietG(it.grams)}g)`);
-        const sHigh = it.sugar >= 6;
-        return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:4px 0;border-bottom:1px dashed rgba(24,24,27,0.10);">
-          <span style="color:#27272A;font-weight:700;flex:1 1 58%;min-width:0;">${it.name}${it.note ? ` <span style="font-weight:500;color:#6B7280;font-size:10px;">(${it.note})</span>` : ''}</span>
-          <span style="flex:0 0 auto;text-align:right;font-size:11px;line-height:1.45;">${qtyTxt}<br><span style="color:#B45309;">${Math.round(it.kcal)}kcal</span> · 탄 ${dietRound(it.carb, 1)}g · 단 ${dietRound(it.prot, 1)}g · 지 ${dietRound(it.fat, 1)}g · <b style="color:${sHigh ? '#DC2626' : '#6B7280'};">당 ${dietRound(it.sugar, 1)}g</b></span>
-        </div>`;
-      }).join('');
-
-      const un = document.getElementById('diet-unknown-note');
-      if (res.unknown.length) {
-        un.style.display = 'block';
-        un.innerHTML = `⚠️ 미인식 항목(직접 확인 필요): <b>${res.unknown.join(', ')}</b> — 합계에서 제외했어요.`;
-      } else {
-        un.style.display = 'none';
-        un.innerHTML = '';
-      }
-
-      document.getElementById('ai-analysis-text').textContent = analysis;
-      document.getElementById('ai-coach-advice').innerHTML = `<b>박주용 대표 코칭</b>: ${coach}`;
-      const dp = document.getElementById('diet-day-panel');
-      if (dp) { dp.style.display = 'block'; }
-      renderDietDayPanel(nowT, info);
+      document.getElementById('ai-badge').textContent = '🤖 위드PT AI 영양 코치';
+      document.getElementById('diet-result-src').textContent = '직접 입력 · 식약처 DB';
       document.getElementById('ai-result-box').style.display = 'block';
+      var un = document.getElementById('diet-unknown-note');
+      if (parsed.unknown.length) { un.style.display = 'block'; un.innerHTML = '⚠️ 미인식 항목: <b>' + escHtml(parsed.unknown.join(', ')) + '</b> — 합계에서 빠졌어요. 직접 확인해 주세요.'; }
+      else { un.style.display = 'none'; }
+      renderDietEditor();
+      updateDietResultSummary();
+      toast('계산 완료 · 그램을 확인하고 저장하세요');
+    });
+  })();
 
-      const d = new Date();
-      const dtStr = `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${mealType}`;
-      diets.unshift({
-        date: dtStr,
-        menu: raw,
-        cal: `약 ${kcal} kcal`,
-        prot: prot + 'g',
-        carbs: carbs + 'g',
-        fat: fat + 'g',
-        sugar: sugar + 'g',
-        kcalN: kcal, carbN: carbs, protN: prot, fatN: fat, sugarN: sugar,
-        grade: grade,
-        advice: analysis + ' ' + coach
-      });
-      localStorage.setItem(DIET_KEY, JSON.stringify(diets));
-      renderDietHistory();
-      toast(`계산 완료 · 약 ${kcal}kcal · 당류 ${sugar}g`);
-    }, 450);
-  });
+  renderDietHistory();
+
   // 4. 3D 모션 운동 가이드 (EXDB 공용 데이터)
   const exercises = exByKey;
 
