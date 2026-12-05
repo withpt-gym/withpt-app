@@ -1572,9 +1572,98 @@
   .growth-table td ol { margin: 0; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 3px; }
   .growth-table td ol li { background: #F7F4F0; border: 1px solid #EDE7E0; border-radius: 6px; padding: 1px 5px; }
   .wod-move:disabled { opacity: .28; }
+
+  /* ── 🔄 당겨서 새로고침 (Pull-to-Refresh) — 에르메스 오렌지 ────────── */
+  html, body { overscroll-behavior-y: contain; }
+  #ptr-indicator {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 12px) + 64px);
+    left: 50%;
+    transform: translate(-50%, -80px);
+    z-index: 19;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: calc(100vw - 32px);
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(243, 112, 33, 0.32);
+    box-shadow: 0 8px 22px rgba(243, 112, 33, 0.16), 0 1px 3px rgba(24, 24, 27, 0.06);
+    color: #C2410C;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 8px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: transform .24s cubic-bezier(.2,.9,.25,1), opacity .16s ease, background .16s ease, border-color .16s ease, color .16s ease;
+  }
+  #ptr-indicator.show { opacity: 1; }
+  #ptr-indicator.armed { background: #FFF3EB; border-color: rgba(243,112,33,0.8); color: #E05E12; }
+  #ptr-indicator.busy { background: #FFF3EB; border-color: #F37021; color: #E05E12; box-shadow: 0 10px 26px rgba(243,112,33,0.26); }
+  #ptr-ico {
+    flex: 0 0 auto;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #FFF3EB; border: 1px solid rgba(243,112,33,0.30);
+    font-size: 11px; font-weight: 800; color: #F37021; line-height: 1;
+  }
+  #ptr-ico.ptr-spin {
+    width: 15px; height: 15px; background: transparent;
+    border: 2px solid rgba(243,112,33,0.22); border-top-color: #F37021;
+    animation: ptr-spin .65s linear infinite;
+  }
+  @keyframes ptr-spin { to { transform: rotate(360deg); } }
+
+  /* 새로고침 완료 토스트 (리로드 직후 1회) */
+  #ptr-done-toast {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 12px) + 64px);
+    left: 50%;
+    transform: translate(-50%, -160%);
+    z-index: 96;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 28px);
+    background: #FFFFFF;
+    border: 1px solid rgba(243, 112, 33, 0.45);
+    box-shadow: 0 12px 30px rgba(243, 112, 33, 0.20), 0 2px 6px rgba(24, 24, 27, 0.06);
+    color: #18181B;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 11px 16px 11px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: transform .3s cubic-bezier(.2,.9,.25,1), opacity .24s ease;
+  }
+  #ptr-done-toast.show { transform: translate(-50%, 0); opacity: 1; }
+  #ptr-done-toast .ptr-check {
+    flex: 0 0 auto;
+    width: 21px; height: 21px; border-radius: 50%;
+    background: linear-gradient(135deg, #F37021, #E05E12);
+    color: #FFFFFF; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(243,112,33,0.35);
+  }
 </style>
 </head>
 <body>
+<!-- 🔄 당겨서 새로고침 인디케이터 / 완료 토스트 -->
+<div id="ptr-indicator" role="status" aria-live="polite">
+  <span id="ptr-ico">↓</span>
+  <span id="ptr-text">아래로 당겨서 새로고침</span>
+</div>
+<div id="ptr-done-toast" role="status" aria-live="polite">
+  <span class="ptr-check">✓</span>
+  <span>최신 상태로 새로고침됐어요</span>
+</div>
 <div class="app-shell">
   <header>
     <div class="brand">
@@ -1664,6 +1753,7 @@
             <span class="g-step">· 한 번 로그인하면 <b>로그아웃 전까지 계속 유지</b>돼요. 앱을 껐다 켜도 다시 입력하지 않아도 됩니다.</span>
             <span class="g-step">· 로그인이 안 되면 센터에 등록된 번호와 같은지 확인해 주세요. 등록 문의는 코치에게 말씀해 주세요.</span>
             <div class="guide-tip">📲 <b>홈 화면에 추가</b><br>아이폰(사파리): 주소를 연 뒤 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b><br>안드로이드(Chrome): 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b></div>
+            <div class="guide-tip" style="margin-top:2px;">🔄 <b>화면 새로고침</b><br>화면 맨 위에서 아래로 당기면 앱을 새로고침할 수 있어요. <b>“놓으면 새로고침”</b>이 보이면 손을 떼면 최신 상태로 바뀌고, 끝나면 <b>“최신 상태로 새로고침됐어요”</b> 안내가 잠깐 떠요.</div>
           </div>
         </details>
 
@@ -3437,6 +3527,175 @@ window.WITHPT_CLOUD = {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2000);
   }
+
+  // ── 🔄 당겨서 새로고침 (Pull-to-Refresh) ───────────────────────────
+  //  · 스크롤이 맨 위(0)일 때 아래로 당길 때만 동작한다
+  //  · 모달·입력칸·캔버스·안쪽 스크롤 영역에서는 건드리지 않는다
+  //  · 놓으면 '새로고침 중...'을 잠깐 보여 준 뒤 location.reload()
+  //  · 리로드 직후 sessionStorage 플래그로 '최신 상태로 새로고침됐어요' 토스트 1회
+  (function initPullToRefresh() {
+    const ind = document.getElementById('ptr-indicator');
+    const ico = document.getElementById('ptr-ico');
+    const txt = document.getElementById('ptr-text');
+    const doneToast = document.getElementById('ptr-done-toast');
+    if (!ind || !ico || !txt) return;
+
+    const DONE_KEY = 'withpt_ptr_done_at';
+    const THRESHOLD = 78;   // 이만큼(px) 당기면 놓을 때 새로고침
+    const HIDDEN_Y = -80;   // 화면 위로 숨긴 위치(px)
+
+    // 리로드 직후 1회: 완료 토스트
+    try {
+      if (sessionStorage.getItem(DONE_KEY)) {
+        sessionStorage.removeItem(DONE_KEY);
+        setTimeout(function () {
+          if (!doneToast) return;
+          doneToast.classList.add('show');
+          setTimeout(function () { doneToast.classList.remove('show'); }, 1800);
+        }, 240);
+      }
+    } catch (e) {}
+
+    let startX = 0, startY = 0;
+    let tracking = false, pulling = false, armed = false, busy = false;
+    let dist = 0;
+
+    function anyModalOpen() {
+      const ids = ['notice-modal', 'guide-modal', 'contract-modal', 'admin-contract-modal', 'mem-growth-modal'];
+      for (let i = 0; i < ids.length; i++) {
+        const el = document.getElementById(ids[i]);
+        if (el && el.style.display && el.style.display !== 'none') return true;
+      }
+      const bf = document.getElementById('bf-modal');
+      if (bf && bf.classList.contains('open')) return true;
+      const cf = document.getElementById('app-confirm');
+      if (cf && cf.classList.contains('open')) return true;
+      return false;
+    }
+
+    function blockedTarget(el) {
+      let node = el;
+      while (node && node.nodeType === 1) {
+        const tag = node.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return true;
+        if (node.isContentEditable) return true;
+        const oy = getComputedStyle(node).overflowY;
+        if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && node.scrollHeight > node.clientHeight + 2) return true;
+        if (node === document.body || node === document.documentElement) break;
+        node = node.parentElement;
+      }
+      return false;
+    }
+
+    function topMost() {
+      return (window.scrollY || window.pageYOffset || 0) <= 0 &&
+             (document.documentElement.scrollTop || 0) <= 0 &&
+             (document.body.scrollTop || 0) <= 0;
+    }
+
+    function paint() {
+      const reveal = Math.min(1, dist / 34);   // 34px만 당겨도 안내가 다 보이게
+      const y = -44 + reveal * 46;
+      ind.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px)';
+      ind.style.opacity = dist > 2 ? '1' : '0';
+      const nowArmed = dist >= THRESHOLD;
+      if (nowArmed !== armed) {
+        armed = nowArmed;
+        ind.classList.toggle('armed', armed);
+        txt.textContent = armed ? '놓으면 새로고침' : '아래로 당겨서 새로고침';
+        ico.textContent = armed ? '↑' : '↓';
+      }
+    }
+
+    function reset() {
+      tracking = false; pulling = false; armed = false; dist = 0;
+      ind.classList.remove('show', 'armed');
+      ind.style.transition = 'transform .22s ease, opacity .16s ease';
+      ind.style.transform = 'translate(-50%, ' + HIDDEN_Y + 'px)';
+      ind.style.opacity = '0';
+      setTimeout(function () { ind.style.transition = ''; }, 250);
+    }
+
+    function showBusy() {
+      busy = true;
+      armed = false;
+      tracking = false; pulling = false;
+      ind.classList.remove('armed');
+      ind.classList.add('show', 'busy');
+      ind.style.transition = 'transform .18s ease, opacity .12s ease';
+      ind.style.transform = 'translate(-50%, 0px)';
+      ind.style.opacity = '1';
+      ico.textContent = '';
+      ico.classList.add('ptr-spin');
+      txt.textContent = '새로고침 중...';
+    }
+
+    function refresh() {
+      if (busy) return;
+      showBusy();
+      // '새로고침 중...'을 눈으로 볼 수 있게 잠깐 보여 준 뒤 리로드한다
+      setTimeout(function () {
+        try {
+          sessionStorage.setItem(DONE_KEY, String(Date.now()));
+          window.location.reload();
+        } catch (e) {
+          try { sessionStorage.removeItem(DONE_KEY); } catch (e2) {}
+          busy = false;
+          ind.classList.remove('busy');
+          ico.classList.remove('ptr-spin');
+          reset();
+        }
+      }, 480);
+      // 리로드가 실행되지 않는 환경에서 인디케이터가 갇히지 않게 하는 안전장치
+      setTimeout(function () {
+        if (!busy) return;
+        busy = false;
+        ind.classList.remove('busy');
+        ico.classList.remove('ptr-spin');
+        reset();
+      }, 4000);
+    }
+
+    document.addEventListener('touchstart', function (e) {
+      if (busy || e.touches.length !== 1) { tracking = false; return; }
+      if (!topMost() || anyModalOpen() || blockedTarget(e.target)) { tracking = false; return; }
+      const t = e.touches[0];
+      startX = t.clientX; startY = t.clientY;
+      tracking = true; pulling = false; dist = 0; armed = false;
+      ind.style.transition = 'none';
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function (e) {
+      if (!tracking || busy || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+      if (!pulling) {
+        if (dy < 6) {
+          if (dy < -6) tracking = false;   // 위로 움직이면 일반 스크롤
+          return;
+        }
+        if (Math.abs(dx) > dy * 1.15) { tracking = false; return; }  // 가로 스와이프
+        if (!topMost()) { tracking = false; return; }
+        pulling = true;
+        ind.classList.add('show');
+      }
+      e.preventDefault();
+      dist = dy;
+      paint();
+    }, { passive: false });
+
+    function finish() {
+      if (!tracking && !pulling) return;
+      if (busy) return;
+      if (pulling && dist >= THRESHOLD) { refresh(); return; }
+      reset();
+    }
+    document.addEventListener('touchend', finish, { passive: true });
+    document.addEventListener('touchcancel', function () {
+      if (pulling) reset(); else tracking = false;
+    }, { passive: true });
+  })();
 
   // ── 인앱 확인 모달 (모든 삭제·취소) ────────────────────────────────
   //  피클 미니앱 웹뷰에서는 브라우저 기본 확인창이 뜨지 않으므로 화면 안 DOM 모달로 묻는다.
