@@ -189,6 +189,8 @@ Google Gemini 키 발급: Google Cloud 프로젝트 `withpt-diet-ai` → API 및
 | POST | `/action` | Bearer | 아래 actions | `{ok, ...}` |
 | POST | `/analyze-diet` | Bearer | `{image:"data:image/jpeg;base64,…", mimeType?, hint?}` | `{ok, model, items:[{name,grams,cooking,kcal,carb,protein,fat,sugar,confidence}], plateNote, ms}` |
 
+> 저장은 별도 `/save` 가 아니라 **`/action` + `action:"upsert-rows"`** 입니다. 예전 문서·메모에 `/save` 로 적힌 것이 있다면 이 엔드포인트를 뜻합니다.
+
 **`/action` 종류**
 
 | action | 권한 | 내용 |
@@ -334,6 +336,18 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
 | 공지/알림 | `notices`, `dismiss-notice`, `read-notices` |
 | 계약서 | `contractStatus`, `signatureData`, `openContractModal()` |
 | 사용법 모달 | `#guide-modal`, `#guide-body` |
+
+### 6-5. 인바디 OCR (v3) 동작
+
+`📊 인바디` 탭의 `📷 결과지/인바디앱 캡처 올리기` 한 장으로 체중·골격근량·체지방률·기초대사량을 읽습니다. 순서:
+
+1. `ibLoadOcrLib()` — `ocr/tesseract.min.js` 지연 로드 (사진 인식을 처음 누를 때만)
+2. 전처리 — 어두운 사진(인바디앱 다크모드 캡처, 평균 밝기 < 118)은 오츠 이진화 후 **극성 반전**, 밝은 결과지는 회색조·대비 강조
+3. 언어자료 — 웹은 `ocr/kor.traineddata.gz`를 워커가 직접 받고, 미니앱은 `ocr/lang-kor.js`(base64)를 IndexedDB(`keyval-store`/`keyval`, 키 `./kor.traineddata`)에 심어 캐시에서 읽게 함 (`window.__withptOcrSeed()`)
+4. 판독 — **막대 그래프 끝 지점 기준 값** 읽기, 라벨 변형(“세중” 등)·천단위 표기(1,642) 보정, 여러 번 읽어 **다수결 투표**
+5. 실패 시 — 흑백으로 한 번 더 시도하고, 그래도 안 되면 **직접 입력 안내**. **자동 저장하지 않습니다** (사용자가 확인·수정 후 저장)
+
+숫자 판독 로직은 `// ── 결과지/앱 캡처 숫자 인식 (Tesseract.js, 같은 폴더 자산) ──` 주석 아래에 모여 있습니다.
 
 ---
 
