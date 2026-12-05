@@ -3609,7 +3609,12 @@ window.WITHPT_CLOUD = {
 
     function reset() {
       tracking = false; pulling = false; armed = false; dist = 0;
-      ind.classList.remove('show', 'armed');
+      ind.classList.remove('show', 'armed', 'busy');
+      ico.classList.remove('ptr-spin');
+      if (txt.textContent !== '아래로 당겨서 새로고침') {
+        ico.textContent = '↓';
+        txt.textContent = '아래로 당겨서 새로고침';
+      }
       ind.style.transition = 'transform .22s ease, opacity .16s ease';
       ind.style.transform = 'translate(-50%, ' + HIDDEN_Y + 'px)';
       ind.style.opacity = '0';
