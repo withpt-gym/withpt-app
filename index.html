@@ -4,6 +4,32 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>위드PT 그룹수업</title>
+<script>
+/* 새로고침 첫 화면 깜빡임(FOUC) 방지
+   · 화면을 그리기 전에 저장된 세션(withpt_auth)을 읽어, 세션이 살아 있으면
+     로그인 화면을 첫 프레임부터 감춘다. 세션이 없을 때만 로그인 화면을 보여 준다.
+   · 실제 로그인 유지 판단은 앱 코드가 이어서 하고, 끝나면 withpt-booting 클래스를 뺀다. */
+(function () {
+  var html = document.documentElement;
+  try {
+    html.classList.add('withpt-booting');
+    var a = null;
+    try { a = JSON.parse(localStorage.getItem('withpt_auth') || 'null'); } catch (e) { a = null; }
+    if (a && a.token && a.exp && a.exp * 1000 > Date.now() + 5000) {
+      html.classList.add('withpt-has-auth');
+      if (a.role === 'admin' || a.role === 'trainer') html.classList.add('withpt-role-admin');
+      else html.classList.add('withpt-role-member');
+      window.__withptBootAuth = a;
+    } else {
+      html.classList.add('withpt-no-auth');
+    }
+  } catch (e) {
+    html.classList.add('withpt-no-auth');
+  }
+  // 앱 코드가 어떤 이유로 끝까지 실행되지 못해도 화면이 감춰진 채 남지 않게 하는 안전장치
+  setTimeout(function () { try { html.classList.remove('withpt-booting'); } catch (e) {} }, 8000);
+})();
+</script>
 <style>
   :root {
     --bg: #F7F7F5;
@@ -1485,6 +1511,13 @@
     white-space: nowrap;
   }
   #logout-btn:active { background: rgba(148, 163, 184, 0.3); }
+
+  /* 새로고침 직후 깜빡임 방지 — <head>에서 읽은 세션으로 첫 프레임부터 감춘다 */
+  html.withpt-booting.withpt-has-auth #member-login { display: none !important; }
+  html.withpt-booting.withpt-no-auth #member-main,
+  html.withpt-booting.withpt-no-auth .tabbar { display: none !important; }
+  html.withpt-booting.withpt-role-admin #member-main,
+  html.withpt-booting.withpt-role-admin .tabbar { display: none !important; }
 
   .mlogin-wrap {
     display: none;
@@ -3256,6 +3289,8 @@ window.WITHPT_CLOUD = {
   }
   function saveAuth(a) { try { origSet.call(ls, AUTH_KEY, JSON.stringify(a)); } catch (e) {} }
   function clearAuth() { try { origRemove.call(ls, AUTH_KEY); } catch (e) {} auth = null; ready = false; }
+  // 저장돼 있던 세션을 스크립트가 읽히는 즉시 되살린다(새로고침·당겨서 새로고침 직후에도 첫 화면부터 로그인 상태 유지)
+  auth = readAuth();
   function clearDataKeys() {
     KEYS.forEach(function (k) { delete store[k]; delete meta[k]; delete hasRow[k]; dropLocal(k); });
     bookingCounts = {}; rowCount = 0;
@@ -3737,6 +3772,7 @@ window.WITHPT_CLOUD = {
     api: API,
     deviceId: deviceId,
     start: start,
+    isReady: function () { return !!ready; },
     refresh: poll,
     status: window.WithptCloudStatus,
     keys: KEYS.slice(),
@@ -4420,11 +4456,17 @@ window.WITHPT_CLOUD = {
   if (IS_WEB_DEPLOY) {
     const sw = document.getElementById('mode-switch');
     if (sw) sw.style.display = 'none';
-    const wantsAdmin = new URLSearchParams(location.search).has('admin') &&
-      new URLSearchParams(location.search).get('admin') !== '0';
+    const params = new URLSearchParams(location.search);
+    const wantsAdmin = params.has('admin') && params.get('admin') !== '0';
     if (wantsAdmin) {
-      pinGate.classList.add('open');
-      setTimeout(() => document.getElementById('pin-input').focus(), 120);
+      // 이미 유효한 관리자·트레이너 세션이 있으면 새로고침 때 PIN 창을 다시 띄우지 않는다.
+      // (세션이 없거나 만료됐거나 회원 세션일 때만 PIN 게이트를 연다)
+      const bootAuth = (window.WithptCloud && window.WithptCloud.auth) ? window.WithptCloud.auth() : null;
+      const hasAdminSession = !!bootAuth && (bootAuth.role === 'admin' || bootAuth.role === 'trainer');
+      if (!hasAdminSession) {
+        pinGate.classList.add('open');
+        setTimeout(() => document.getElementById('pin-input').focus(), 120);
+      }
     }
   } else {
     adminExitBtn.style.display = 'none';
@@ -5829,21 +5871,34 @@ window.WITHPT_CLOUD = {
     else { memoEl.style.display = 'none'; memoEl.textContent = ''; }
   }
 
+  // 서버에서 회원 명단을 실제로 받아왔는지(그 전에는 기기 캐시가 비어 있을 수 있다)
+  function cloudRosterReady() {
+    try { return !!(window.WithptCloud && window.WithptCloud.isReady && window.WithptCloud.isReady()); } catch (e) { return false; }
+  }
+
   function applyMemberSession() {
     const cloudAuth = (window.WithptCloud && window.WithptCloud.auth) ? window.WithptCloud.auth() : null;
-    const m = (cloudAuth && cloudAuth.role === 'member') ? currentMember() : null;
+    const isMemberAuth = !!cloudAuth && cloudAuth.role === 'member';
+    // 관리자가 회원을 삭제해 명단에서 정말 빠진 경우에만 세션을 정리한다.
+    // (새로고침 직후 명단을 아직 못 받았거나 명단이 비어 있는 순간에는 절대 지우지 않는다 — 로그아웃 튕김의 원인)
+    if (isMemberAuth && cloudAuth.memberId && cloudRosterReady() && members.length > 0
+        && !members.some(x => x.id === cloudAuth.memberId)) {
+      try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+      if (window.WithptCloud && window.WithptCloud.logout) { try { window.WithptCloud.logout(); } catch (e) {} }
+      localDismissed = new Set();
+      localRead = new Set();
+      return applyMemberSession();   // 세션이 없어진 상태로 다시 그림(로그인 화면)
+    }
+    let m = isMemberAuth ? currentMember() : null;
+    // 새로고침 직후에는 서버 명단을 받기 전이라 members 에 본인이 아직 없을 수 있다.
+    // 세션 토큰이 살아 있는 동안에는 세션의 이름으로 화면을 유지하고, 명단이 도착하면 실제 정보로 갱신된다.
+    if (!m && isMemberAuth) m = { id: cloudAuth.memberId || '', name: cloudAuth.name || '회원', __fromAuth: true };
     const loginEl = document.getElementById('member-login');
     const sessionEl = document.getElementById('member-session');
     const nameEl = document.getElementById('session-name');
     const errEl = document.getElementById('login-err');
     const inAdmin = adminPanel.classList.contains('active');
     if (!m) {
-      // 세션은 있는데 명단에서 사라진 회원이면 세션 정리
-      try {
-        if (localStorage.getItem(LOGIN_KEY) && !members.some(x => x.id === localStorage.getItem(LOGIN_KEY))) {
-          localStorage.removeItem(LOGIN_KEY);
-        }
-      } catch (e) {}
       loginEl.classList.toggle('open', !inAdmin);
       memberMain.style.display = 'none';
       if (bottomNav) bottomNav.style.display = 'none';
@@ -12267,6 +12322,8 @@ window.WITHPT_CLOUD = {
     }
   })();
   applyMemberSession();
+  // 첫 화면 감춤 해제: 세션 복원·로그인 화면 결정이 끝났으니 이제부터는 화면 규칙대로 보여 준다
+  try { document.documentElement.classList.remove('withpt-booting'); } catch (e) {}
 
   // 세션이 만료되면 로그인 화면으로 돌려보낸다
   window.__withptAuthLost = function () {
@@ -12276,6 +12333,7 @@ window.WITHPT_CLOUD = {
     document.body.classList.remove('role-trainer');
     setMode('member');
     adminExitBtn.style.display = 'none';
+    try { document.documentElement.classList.remove('withpt-booting'); } catch (e) {}
     applyMemberSession();
     toast('세션이 만료되었어요. 다시 로그인해 주세요.');
   };

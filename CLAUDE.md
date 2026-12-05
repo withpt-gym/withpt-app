@@ -320,6 +320,12 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
 - 회원: 이름 + 휴대폰 번호(숫자만 비교) + 비밀번호. 초기 비밀번호는 **휴대폰 번호 뒤 4자리**(`memberPin`이 없을 때). 등록되지 않은 번호는 차단.
 - 관리자: `?admin`으로 진입 → PIN 게이트(`#pin-input`, **4~8자리 허용 · `maxlength="8"`**). PIN은 **화면에 없고 서버에서만 검증**합니다. 웹 배포(`IS_WEB_DEPLOY`)에서는 헤더의 모드 전환 버튼을 숨기고 `?admin`으로만 관리자에 들어갑니다(미니앱에서는 모드 버튼 노출).
 - 세션은 `withpt_auth`에 저장, 회원 30일·관리자 12시간 유지.
+- **새로고침에 로그인이 풀리지 않게 하는 장치** (2026-12-05 대표 제보 "새로고침하면 로그인 화면으로 넘어갔다가 돌아옴"):
+  - `<head>`의 작은 인라인 스크립트가 본문을 그리기 전에 `withpt_auth`를 읽어 `html`에 `withpt-booting` + `withpt-has-auth`/`withpt-no-auth`(+`withpt-role-admin`) 클래스를 붙입니다. CSS가 그 클래스로 로그인 화면·회원 본문·탭바를 첫 프레임부터 감추므로, 서버 응답을 기다리는 동안 로그인 화면이 깜빡이지 않습니다. 앱 초기화가 끝나면(`applyMemberSession()` 뒤) `withpt-booting`을 빼고, 8초 안전장치도 있습니다.
+  - `window.WithptCloud`가 만들어질 때 `auth = readAuth()`로 저장 세션을 즉시 되살립니다(그 전에는 `start()` 전까지 `auth()`가 null이었음). `WithptCloud.isReady()`로 "서버 명단을 받았는지"를 알 수 있습니다.
+  - `?admin` 진입 시 **유효한 admin/trainer 세션이 있으면 PIN 게이트를 다시 열지 않습니다**(세션 없음·만료·회원 세션일 때만 PIN).
+  - `applyMemberSession()`은 서버 명단을 받기 전(`isReady()` false)에는 `LOGIN_KEY`를 지우지 않고 세션의 이름으로 화면을 유지하며, 명단을 받은 뒤에도 `members`가 비어 있지 않으면서 본인이 정말 빠져 있을 때만 로그아웃합니다(새 기기에서 첫 로드 때 로그아웃되던 원인).
+  - 검사: `tests/withpt_v2/auth_persist.py` (새로고침·당겨서 새로고침·?admin 재진입·만료·트레이너·미니앱 중계 모드를 프레임 단위로 확인)
 
 ### 6-4. 주요 함수 지도
 
