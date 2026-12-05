@@ -833,6 +833,7 @@
   .per-seg button.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #FFFFFF; }
   .rp-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
   .rp-cell {
+    position: relative;
     border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2);
     padding: 4px 0 5px; text-align: center; cursor: pointer; font-family: inherit; line-height: 1.25; min-width: 0;
   }
@@ -873,6 +874,38 @@
   .rp-crit { margin-top: 9px; font-size: 9.5px; line-height: 1.55; color: var(--muted); }
   .rp-crit b { color: #6B7280; }
   .rp-empty { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 10px; }
+  /* 칭찬스티커 — 목표를 성공한 날짜 칸에 살짝 기울여 붙는 도장 스티커 */
+  .rp-stamp {
+    position: absolute; top: -5px; right: -4px; width: 15px; height: 15px;
+    transform: rotate(-12deg); transform-origin: 50% 55%;
+    pointer-events: none; z-index: 2;
+    filter: drop-shadow(0 1px 1.5px rgba(120,53,15,0.28));
+  }
+  .rp-stamp svg { display: block; width: 100%; height: 100%; }
+  .rp-stamp-inline {
+    position: static; display: inline-block; width: 13px; height: 13px;
+    transform: rotate(-12deg); vertical-align: -2px; margin-right: 3px; filter: none;
+  }
+  .rp-sticker-total {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 9px;
+    padding: 5px 11px 5px 7px; border-radius: 999px;
+    background: linear-gradient(135deg, #FFF8EA, #FFEBCB);
+    border: 1px solid rgba(243,112,33,0.34);
+    font-size: 11px; font-weight: 800; color: #B45309; line-height: 1.2;
+  }
+  .rp-sticker-total .rp-stamp { position: static; width: 16px; height: 16px; transform: rotate(-12deg); filter: none; flex: 0 0 auto; }
+  .rp-sticker-total b { font-size: 12px; font-weight: 900; color: #C2410C; }
+  .rp-sticker-total .sub { font-size: 10px; font-weight: 700; color: #9A6A2F; }
+  .rp-day-praise {
+    display: flex; align-items: center; gap: 12px; margin-top: 11px;
+    padding: 10px 12px; border-radius: 14px;
+    background: radial-gradient(130% 170% at 0% 0%, #FFF7E8 0%, #FFEFD3 60%, #FFE7C2 100%);
+    border: 1px solid rgba(243,112,33,0.32);
+  }
+  .rp-day-praise .rp-stamp { position: static; width: 42px; height: 42px; transform: rotate(-11deg); flex: 0 0 auto; filter: drop-shadow(0 2px 3px rgba(180,83,9,0.24)); }
+  .rp-day-praise .dp-txt { min-width: 0; }
+  .rp-day-praise b { display: block; font-size: 13px; font-weight: 900; color: #9A3412; line-height: 1.3; }
+  .rp-day-praise .dp-txt span { display: block; font-size: 10.5px; color: #B45309; margin-top: 3px; line-height: 1.45; }
 
   /* Videos / Exercise Cards (BurnFit style) */
   .burnfit-card {
@@ -1996,6 +2029,7 @@
             <span class="g-step">· <b>📷 사진으로 분석</b>: <b>사진 바로 찍기</b>나 <b>앨범에서 올리기</b>로 식단 사진을 올리면 AI가 사진 속 음식 이름·조리 상태·양(g)과 <b>칼로리·탄수화물·단백질·지방·당류</b>를 채워드려요. 소스·양념의 당류와 지방도 함께 계산하고, 사진에 보이는 그램을 접시 크기로 추정해요.</span>
             <span class="g-step">· <b>날짜별 식단일기</b>: 위쪽 <b>◀ 날짜 ▶</b>로 날짜를 옮기면 그날 아침·점심·저녁·간식 기록과 <b>하루 총 kcal·탄·단·지·당, 목표 달성률</b>을 볼 수 있어요. 기록은 클라우드에 저장돼 다른 기기에서도 그대로 보여요.</span>
             <span class="g-step">· <b>목표 성공률(오늘 · 1주일 · 한 달)</b>: <b>📈 목표 성공 리포트</b>는 <b>달력 기준</b>이에요 — <b>1주일</b>은 기준일이 속한 <b>월요일~일요일 한 주</b>, <b>한 달</b>은 <b>1일~말일</b>을 7칸 달력으로 보여 주고, 한 달은 <b>◀ 이전 달 · 다음 달 ▶</b>로 넘겨 볼 수 있어요. 목표 방향(감량·리컴포지션·증량)과 하루 목표 열량·단백질·당류 상한으로 <b>날짜별 성공·아쉬움·초과</b>를 판정해 <b>기록일 중 며칠 성공했는지(성공률)</b>와 <b>기록일 평균 kcal·탄·단·지·당</b>을 보여 줘요. 색 칸을 누르면 그날 식단일기로 이동해요.</span>
+            <span class="g-step">· <b>🌟 칭찬스티커</b>: 목표를 <b>성공</b>한 날마다 <b>1주일·한 달 달력</b>의 요일·날짜 칸에 <b>칭찬스티커</b>가 붙어요. <b>이번 주·이번 달에 모은 스티커 개수</b>도 함께 보여 주고, <b>오늘</b> 기록으로 목표를 채우면 오늘 칸과 <b>오늘</b> 보기에도 그 자리에서 칭찬스티커가 붙어요(성공 조건을 못 채운 <b>진행 중</b> 기록에는 붙지 않아요).</span>
             <span class="g-step">· <b>예정 날짜</b>: 오늘 이후 날짜는 연한 <b>예정</b> 칸으로 표시하고 성공률·미기록 계산에서 빼요. 성공률은 <b>오늘까지 지난 날 중 기록한 날</b>만 센다.</span>
             <span class="g-step">· <b>목표 체중 페이스</b>: 리포트 아래쪽에서 <b>하루 평균 적자·잉여</b>를 계산해 <b>“이 페이스면 목표 68kg까지 약 N주”</b>나 <b>“하루 평균 약 OOkcal만 줄이면 플랜 페이스”</b>처럼 알려 드려요(7,700kcal ≒ 1kg 기준). 미기록일과 오늘 진행 중인 기록은 성공률에서 빼고 기록한 날만 세요.</span>
             <span class="g-step">· <b>조리 전/후 구분</b>: <b>파스타 100g</b>은 기본이 <b>건면(조리 전)</b>이라 탄수화물이 약 77g이에요. 삶은 면은 27g, 소스까지 들어간 완성 요리는 그보다 낮아요. 결과 화면의 <b>기준 칩</b>(건면·삶은 면·완성 요리, 생닭가슴살·삶은 것·구운 것)을 눌러 한 번에 바꿀 수 있어요.</span>
@@ -10985,6 +11019,15 @@ window.WITHPT_CLOUD = {
   var dietReportMonth = '';   // 한 달 리포트가 보고 있는 달('YYYY-MM') · 비우면 기준일이 속한 달
   var DIET_PERIOD_LABEL = { day: '오늘', week: '1주일', month: '한 달' };
 
+  // 칭찬스티커 — 에르메스 오렌지·골드 도장 스티커(성공한 날짜 칸마다 붙는다)
+  var DIET_STAMP_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+    + '<circle cx="16" cy="16" r="15" fill="#FFF7E8" stroke="#F5A623" stroke-width="1.6" stroke-dasharray="2.6 2.2" stroke-linecap="round"/>'
+    + '<circle cx="16" cy="16" r="11.4" fill="#F37021"/>'
+    + '<circle cx="16" cy="16" r="11.4" fill="none" stroke="#FFD75E" stroke-width="0.9" opacity="0.55"/>'
+    + '<path d="M16 8.4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFE7A3"/>'
+    + '</svg>';
+  function dietStampHtml() { return '<span class="rp-stamp" aria-hidden="true">' + DIET_STAMP_SVG + '</span>'; }
+
   function dietPad2(n) { return String(n).padStart(2, '0'); }
   function dietDaysInMonth(y, m /*1~12*/) { return new Date(y, m, 0).getDate(); }
   /** 리포트 기간을 달력 기준으로 잡는다 — 주: 월~일 7칸, 달: 1일~말일, 오늘: 하루. */
@@ -11175,7 +11218,8 @@ window.WITHPT_CLOUD = {
     } else {
       m = '리컴포지션 기준 · 하루 열량 <b>' + Math.round(T * 0.85).toLocaleString() + '~' + Math.round(T * 1.15).toLocaleString() + 'kcal</b> + 단백질 <b>' + Math.round(P * 0.8) + 'g 이상</b> + 당류 ' + S + 'g 이하 → 성공';
     }
-    return '<div class="rp-crit">' + head + m + '<br>미기록일은 성공률에서 빼고 기록한 날만 세요 · 오늘 기록은 하루가 끝나기 전이라 성공 조건을 못 채우면 성공률에서 뺍니다.</div>';
+    return '<div class="rp-crit">' + head + m + '<br>미기록일은 성공률에서 빼고 기록한 날만 세요 · 오늘 기록은 하루가 끝나기 전이라 성공 조건을 못 채우면 성공률에서 뺍니다.'
+      + '<br>목표를 성공한 날에는 요일·날짜 칸에 🌟 칭찬스티커가 붙어요.</div>';
   }
 
   function renderDietReport() {
@@ -11238,16 +11282,27 @@ window.WITHPT_CLOUD = {
       else if (d.has) cls += ' ' + d.v.state;
       if (d.ymd === st.today) cls += ' today';
       if (d.ymd === dietSelDate) cls += ' sel';
+      // 목표를 성공한 날(오늘 포함)에만 칭찬스티커 — 진행 중·아쉬움·초과·미기록은 붙지 않는다
+      var gotStamp = d.has && !d.future && !!d.v && d.v.state === 'success';
       var title = d.future
         ? (d.ymd + ' · 예정' + (d.tot.meals > 0 ? ' · 기록 ' + d.tot.meals + '끼' : ''))
         : (d.ymd + ' · ' + (d.has ? (d.live ? '진행 중' : d.v.label) + ' ' + Math.round(d.tot.kcal).toLocaleString() + 'kcal' : '기록 없음'));
+      if (gotStamp) title += ' · 🌟 칭찬스티커';
       var label = dietPeriodSel === 'month' ? String(dobj.getDate()) : md(d.ymd);
       return '<button type="button" class="' + cls + '" data-ymd="' + d.ymd + '" title="' + title + '" aria-label="' + title + '">'
+        + (gotStamp ? dietStampHtml() : '')
         + '<span class="c-w">' + wd + '</span><span class="c-d">' + label + '</span></button>';
     }).join('');
     for (var ti = 0; ti < trail; ti++) cells += '<span class="rp-cell ghost" aria-hidden="true"></span>';
 
     var html = '<div class="rp-strip">' + cells + '</div>';
+
+    // 오늘(기준일) 보기 — 목표를 채운 날은 큰 칭찬스티커로 한 번 더 칭찬한다
+    if (dietPeriodSel === 'day' && st.recordedAll && st.days[0] && st.days[0].v && st.days[0].v.state === 'success') {
+      html += '<div class="rp-day-praise">' + dietStampHtml()
+        + '<div class="dp-txt"><b>목표 성공! 칭찬스티커를 붙였어요</b>'
+        + '<span>' + (st.days[0].ymd === st.today ? '오늘 목표를 채웠어요 · 내일도 한 장 더 모아봐요' : '이날 목표를 채웠어요') + '</span></div></div>';
+    }
 
     if (!st.recordedAll) {
       html += st.elapsed === 0
@@ -11267,15 +11322,29 @@ window.WITHPT_CLOUD = {
 
     if (st.counted) {
       html += '<div class="rp-summary">기록 <b>' + st.counted + '일</b> 중 <b style="color:#16A34A;">' + st.success + '일 성공</b> (' + st.rate + '%)</div>';
+      var stickerWord = dietPeriodSel === 'week'
+        ? (st.start === thisMon ? '이번 주' : '이 주')
+        : (st.start.slice(0, 7) === String(todayYmd).slice(0, 7) ? '이번 달' : '이 달');
+      if (dietPeriodSel !== 'day') {
+        html += '<div class="rp-sticker-total">' + dietStampHtml()
+          + '<span>칭찬스티커 <b>' + st.success + '개</b></span>'
+          + (st.success ? '<span class="sub">' + stickerWord + ' 모음</span>' : '<span class="sub">목표를 성공하면 붙어요</span>')
+          + '</div>';
+      }
       html += '<div class="rp-counts">'
-        + '<span>✅ 성공 <b style="color:#16A34A;">' + st.success + '</b></span>'
+        + '<span><span class="rp-stamp rp-stamp-inline" aria-hidden="true">' + DIET_STAMP_SVG + '</span>목표 성공 <b style="color:#16A34A;">' + st.success + '</b></span>'
         + '<span>🟠 아쉬움 <b style="color:#D97706;">' + st.warn + '</b></span>'
         + '<span>🔴 초과 <b style="color:#DC2626;">' + st.over + '</b></span>'
         + '<span>⬜ 미기록 <b>' + st.missing + '</b></span>'
         + (st.live ? '<span>⏳ 진행 중 <b style="color:#C2410C;">' + st.live + '</b></span>' : '')
         + (st.future ? '<span>📅 예정 <b>' + st.future + '</b></span>' : '')
         + '</div>';
-      if (st.live) html += '<div class="rp-note">오늘 기록은 아직 진행 중이라 성공률에서 뺐어요 · 성공 조건을 채우면 바로 성공으로 잡혀요.</div>';
+      if (st.live) html += '<div class="rp-note">오늘 기록은 아직 진행 중이라 성공률에서 뺐어요 · 성공 조건을 채우면 바로 성공으로 잡히고 칭찬스티커가 붙어요.</div>';
+      var todayD = null;
+      for (var di = 0; di < st.days.length; di++) { if (st.days[di].ymd === st.today) { todayD = st.days[di]; break; } }
+      if (dietPeriodSel !== 'day' && todayD && todayD.has && todayD.v && todayD.v.state === 'success') {
+        html += '<div class="rp-note">오늘 기록이 목표 기준을 채워 <b>오늘 칸에 칭찬스티커</b>가 붙었어요 · 하루가 끝나기 전이라 기록을 더 넣으면 성공 여부가 달라질 수 있어요.</div>';
+      }
       if (st.future) html += '<div class="rp-note">오늘 이후 <b>' + st.future + '일</b>은 아직 오지 않은 <b>예정</b>이라 성공률·미기록 계산에서 뺐어요.</div>';
 
       var avg = st.avg;
