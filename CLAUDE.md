@@ -289,7 +289,7 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
   ├─ 회원 화면 (기본)
   │   ├─ tab-book   수업예약 (내 정보 카드·예약 정책·날짜 스트립·시간표)
   │   ├─ tab-log    운동일지 (오늘의 루틴·기록 입력·이전 기록·성장 추이)
-  │   ├─ tab-diet   AI식단 (날짜별 일기·사진 분석·목표·누적)
+  │   ├─ tab-diet   AI식단 (날짜별 일기·사진 분석·목표·1주일/한 달 성공 리포트)
   │   ├─ tab-video  운동영상 (부위 필터 → 29종목 → 3D 모션 시트)
   │   └─ tab-inbody 인바디 (사진 OCR·직접 입력·변화 그래프·코칭)
   ├─ admin-panel   관리자 화면 (?admin, 서브탭 6개)
@@ -331,6 +331,7 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
 | 루틴 | `WOD_KEY`, `wodStore`, `WOD_DEFAULT_SPEC` |
 | 식단 | `FOOD_DB`(내장 단위 DB) → `mergeKrFoods()` → `dietDbExact()`, `dietItemMacros()`, `renderDietDayPanel()` |
 | 식단 목표 | `dietTargetInfo()`, `{loss, recomp, bulk}` (감량/리컴포지션/증량) |
+| 식단 성공 리포트 | `dietPeriodStats()`, `dietVerdictOf()`, `dietPaceHtml()`, `renderDietReport()` (오늘·1주일·한 달 판정·평균·페이스) |
 | 인바디 | `inbodyListOf()`, `inbodySaveRecord()`, `runInbodyOcr()` (`// ── 결과지/앱 캡처 숫자 인식 ──`) |
 | OCR 언어자료 | `ibOcrUrl()`, `window.__withptOcrSeed()` |
 | 공지/알림 | `notices`, `dismiss-notice`, `read-notices` |
@@ -372,6 +373,7 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
 - 계산 기준: 식약처·농촌진흥청 국가표준식품성분표. **조리 전/후를 구분**합니다(예: 파스타 100g = 건면 탄수 77g vs 삶은 면 27g vs 완성 요리 그 이하).
 - 목표 열량: `TDEE −450`(감량) / `−200`(리컴포지션) / `+300`(증량), 단 BMR×1.05 아래로는 내리지 않음. 단백질 `체중×1.8g`(감량·증량) / `2.0g`(리컴포지션), 지방 = 목표 열량의 25%, 나머지 탄수.
 - 당류 상한: 감량 25g / 리컴포지션 35g / 증량 45g.
+- **성공 판정(오늘·1주일·한 달)**: 감량 = 열량 ≤ 목표×1.10 + 당류 상한 이하(단백질 60% 미만은 아쉬움) / 리컴포지션 = 목표×0.85~1.15 + 단백질 80% 이상 + 당류 상한 이하 / 증량 = 목표×0.90 이상(1.25배 초과는 초과) + 단백질 90% 이상 + 당류 상한 이하. **미기록일과 오늘 진행 중인 기록(성공 조건 미달)은 성공률에서 빼고 기록한 날만 센다.** 페이스는 7,700kcal ≒ 1kg 기준.
 - 일반/제로 음료를 구분해 계산합니다(콜라 27g vs 제로콜라 0g).
 
 ### 7-4. 화면·문구
