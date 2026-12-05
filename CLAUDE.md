@@ -43,6 +43,9 @@ withpt-app/
 │   ├── sql/00_schema.sql               # 테이블·트리거 정의 (초기화용, 멱등)
 │   ├── sql/01_lock_store.sql           # anon/authenticated 접근 차단 (RLS·권한 회수)
 │   └── config.toml                     # Supabase CLI 설정 (verify_jwt=false)
+├── mini-app/                 # 피클 미니앱 전용 중계 서버(Flask) — 웹 배포와 무관
+│   ├── app.py                #   /api/withpt/* → Edge Function 그대로 중계 (키 없음)
+│   └── README.md             #   미니앱 환경 제약(192KB 응답·업로드 확장자)
 └── CLAUDE.md                 # 이 문서
 ```
 
@@ -306,6 +309,7 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
 - 로그인 전/오프라인이면 로컬만 사용, 로그인 후 첫 동기화 때 로컬에만 있던 값을 업로드
 - 회원은 쓰기 가능 키가 제한됨(`MEMBER_WRITABLE`: members·bookings·logs·diets·inbody)
 - 401을 받으면 `onAuthLost()` → 저장 키를 지우고 로그인 화면
+- **실행 환경 두 가지**: 웹(GitHub Pages)은 `window.WITHPT_CLOUD.url`로 직접 호출하고, 피클 미니앱은 `window.initialData.withptCloud`가 있으면 `api/withpt/*`(=`mini-app/app.py` 중계)로 호출합니다. 코드 안에서는 `MODE = … ? 'backend' : 'direct'`, `API = MODE === 'backend' ? 'api/withpt' : CFG.url`로 갈라집니다. 새 요청을 추가할 때도 이 `API` 변수를 쓰면 두 환경 모두 동작합니다.
 
 > 이 구조 때문에 **화면 코드는 `localStorage`만 다루면 되고**, 동기화는 신경 쓰지 않아도 됩니다. 반대로 `localStorage`를 직접 우회(`window.localStorage` 저장 대신 변수만 사용)하면 클라우드에 저장되지 않습니다.
 
@@ -386,7 +390,7 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
 | 인증 수준 | 회원 로그인은 이름+휴대폰+PIN. 비밀번호 분실 시 관리자가 재설정해야 함(현재 UI 없음) |
 | 데모 데이터 | 샘플 회원(`김회원`·`이수진`·`박민준`)·락커가 기본값으로 남아 있음. 실운영 전 관리자 화면에서 정리 권장 |
 | 결제·자동 발송 | 계약서 자동 메일/카카오 알림톡, PG 결제는 미연동 |
-| 미니앱 배포 | 피클 미니앱(`app.py` 중계)은 이 저장소 밖의 별도 경로. GitHub Pages만으로는 재현되지 않음 |
+| 미니앱 배포 | 피클 미니앱은 `mini-app/app.py`(Flask 중계)로 배포. GitHub Pages만으로는 재현되지 않음 — 미니앱 환경 제약은 `mini-app/README.md` 참고 |
 | iOS 홈 화면 앱 | 사파리와 저장소가 분리되어, 배포 후 홈 화면 앱은 한 번 새로고침해야 최신이 됨 |
 | 인바디 OCR | Tesseract.js 한국어. 흐린 사진은 실패할 수 있어 **자동 저장하지 않고** 직접 입력을 안내 |
 | 이미지 용량 | 운동 이미지·OCR 자산이 약 12MB. Pages 트래픽은 문제없지만 모바일 첫 로딩은 이미지 지연 로딩(`loading="lazy"`) 유지 |
