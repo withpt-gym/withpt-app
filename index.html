@@ -1962,7 +1962,7 @@
             <span class="g-step">· <b>🥗 AI식단</b> 탭에 먹은 음식을 적으면 칼로리·탄수화물·단백질·지방과 <b>당류(g)</b>까지 자동으로 계산해요.</span>
             <span class="g-step">· <b>📷 사진으로 분석</b>: <b>사진 바로 찍기</b>나 <b>앨범에서 올리기</b>로 식단 사진을 올리면 AI가 사진 속 음식 이름·조리 상태·양(g)과 <b>칼로리·탄수화물·단백질·지방·당류</b>를 채워드려요. 소스·양념의 당류와 지방도 함께 계산하고, 사진에 보이는 그램을 접시 크기로 추정해요.</span>
             <span class="g-step">· <b>날짜별 식단일기</b>: 위쪽 <b>◀ 날짜 ▶</b>로 날짜를 옮기면 그날 아침·점심·저녁·간식 기록과 <b>하루 총 kcal·탄·단·지·당, 목표 달성률</b>을 볼 수 있어요. 기록은 클라우드에 저장돼 다른 기기에서도 그대로 보여요.</span>
-            <span class="g-step">· <b>목표 성공률(오늘 · 1주일 · 한 달)</b>: <b>📈 목표 성공 리포트</b>는 <b>달력 기준</b>이에요 — <b>1주일</b>은 기준일이 속한 <b>일요일~토요일 한 주</b>, <b>한 달</b>은 <b>1일~말일</b>을 7칸 달력으로 보여 주고, 한 달은 <b>◀ 이전 달 · 다음 달 ▶</b>로 넘겨 볼 수 있어요. 목표 방향(감량·리컴포지션·증량)과 하루 목표 열량·단백질·당류 상한으로 <b>날짜별 성공·아쉬움·초과</b>를 판정해 <b>기록일 중 며칠 성공했는지(성공률)</b>와 <b>기록일 평균 kcal·탄·단·지·당</b>을 보여 줘요. 색 칸을 누르면 그날 식단일기로 이동해요.</span>
+            <span class="g-step">· <b>목표 성공률(오늘 · 1주일 · 한 달)</b>: <b>📈 목표 성공 리포트</b>는 <b>달력 기준</b>이에요 — <b>1주일</b>은 기준일이 속한 <b>월요일~일요일 한 주</b>, <b>한 달</b>은 <b>1일~말일</b>을 7칸 달력으로 보여 주고, 한 달은 <b>◀ 이전 달 · 다음 달 ▶</b>로 넘겨 볼 수 있어요. 목표 방향(감량·리컴포지션·증량)과 하루 목표 열량·단백질·당류 상한으로 <b>날짜별 성공·아쉬움·초과</b>를 판정해 <b>기록일 중 며칠 성공했는지(성공률)</b>와 <b>기록일 평균 kcal·탄·단·지·당</b>을 보여 줘요. 색 칸을 누르면 그날 식단일기로 이동해요.</span>
             <span class="g-step">· <b>예정 날짜</b>: 오늘 이후 날짜는 연한 <b>예정</b> 칸으로 표시하고 성공률·미기록 계산에서 빼요. 성공률은 <b>오늘까지 지난 날 중 기록한 날</b>만 센다.</span>
             <span class="g-step">· <b>목표 체중 페이스</b>: 리포트 아래쪽에서 <b>하루 평균 적자·잉여</b>를 계산해 <b>“이 페이스면 목표 68kg까지 약 N주”</b>나 <b>“하루 평균 약 OOkcal만 줄이면 플랜 페이스”</b>처럼 알려 드려요(7,700kcal ≒ 1kg 기준). 미기록일과 오늘 진행 중인 기록은 성공률에서 빼고 기록한 날만 세요.</span>
             <span class="g-step">· <b>조리 전/후 구분</b>: <b>파스타 100g</b>은 기본이 <b>건면(조리 전)</b>이라 탄수화물이 약 77g이에요. 삶은 면은 27g, 소스까지 들어간 완성 요리는 그보다 낮아요. 결과 화면의 <b>기준 칩</b>(건면·삶은 면·완성 요리, 생닭가슴살·삶은 것·구운 것)을 눌러 한 번에 바꿀 수 있어요.</span>
@@ -10910,7 +10910,7 @@ window.WITHPT_CLOUD = {
   }
 
   // ===================================================================
-  //  📈 목표 성공 리포트 — 달력 기준(오늘 · 한 주 일~토 · 한 달 1일~말일) 판정
+  //  📈 목표 성공 리포트 — 달력 기준(오늘 · 한 주 월~일 · 한 달 1일~말일) 판정
   //  · 판정은 목표 방향(감량·리컴포지션·증량)과 하루 목표 열량·단백질·당류 상한으로 한다.
   //      감량        열량 ≤ 목표×1.10 + 당류 ≤ 상한 → 성공 · 단백질 60% 미만이면 아쉬움
   //      리컴포지션  목표×0.85~1.15 + 단백질 ≥ 80% + 당류 ≤ 상한 → 성공
@@ -10924,7 +10924,7 @@ window.WITHPT_CLOUD = {
 
   function dietPad2(n) { return String(n).padStart(2, '0'); }
   function dietDaysInMonth(y, m /*1~12*/) { return new Date(y, m, 0).getDate(); }
-  /** 리포트 기간을 달력 기준으로 잡는다 — 주: 일~토 7칸, 달: 1일~말일, 오늘: 하루. */
+  /** 리포트 기간을 달력 기준으로 잡는다 — 주: 월~일 7칸, 달: 1일~말일, 오늘: 하루. */
   function dietPeriodRange(period) {
     var base = dietParseYmd(dietSelDate) ? dietSelDate : dietYmd(new Date());
     var bd = dietParseYmd(base) || new Date();
@@ -10936,8 +10936,8 @@ window.WITHPT_CLOUD = {
       return { start: y + '-' + dietPad2(mo) + '-01', end: y + '-' + dietPad2(mo) + '-' + dietPad2(dn), n: dn };
     }
     if (period === 'week') {
-      var sun = dietAddDays(base, -bd.getDay());   // 기준일이 속한 달력 한 주의 일요일
-      return { start: sun, end: dietAddDays(sun, 6), n: 7 };
+      var mon = dietAddDays(base, -((bd.getDay() + 6) % 7));   // 기준일이 속한 달력 한 주의 월요일
+      return { start: mon, end: dietAddDays(mon, 6), n: 7 };
     }
     return { start: base, end: base, n: 1 };
   }
@@ -11131,17 +11131,17 @@ window.WITHPT_CLOUD = {
     var mode = dietModeKey(info);
     var md = function (ymd) { var d = dietParseYmd(ymd); return d ? String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') : ymd; };
 
-    // 기간 표시 (달력 기준: 1주일 = 일~토, 한 달 = 1일~말일)
+    // 기간 표시 (달력 기준: 1주일 = 월~일, 한 달 = 1일~말일)
     var todayYmd = dietYmd(new Date());
     var rangeTxt;
     if (dietPeriodSel === 'month') {
       var mStart = dietParseYmd(st.start), mEnd = dietParseYmd(st.end);
       rangeTxt = mStart.getFullYear() + '년 ' + (mStart.getMonth() + 1) + '월 (' + md(st.start) + ' ~ ' + md(st.end) + ') · 한 달';
     } else if (dietPeriodSel === 'week') {
-      var thisSun = dietAddDays(todayYmd, -dietParseYmd(todayYmd).getDay());
-      var wtag = st.start === thisSun ? '이번 주'
-        : (st.start === dietAddDays(thisSun, -7) ? '지난 주'
-        : (st.start === dietAddDays(thisSun, 7) ? '다음 주' : '1주일'));
+      var thisMon = dietAddDays(todayYmd, -((dietParseYmd(todayYmd).getDay() + 6) % 7));
+      var wtag = st.start === thisMon ? '이번 주'
+        : (st.start === dietAddDays(thisMon, -7) ? '지난 주'
+        : (st.start === dietAddDays(thisMon, 7) ? '다음 주' : '1주일'));
       rangeTxt = md(st.start) + ' ~ ' + md(st.end) + ' · ' + wtag;
     } else {
       rangeTxt = md(st.end) + '(' + String(dietWeekday(st.end)).slice(0, 1) + ') · ' + DIET_PERIOD_LABEL[dietPeriodSel];
