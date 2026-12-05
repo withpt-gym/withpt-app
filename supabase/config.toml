@@ -1,0 +1,6 @@
+project_id = "smufzhtclhakfoyafjnr"
+
+# withpt-api 는 Supabase JWT 대신 자체 HMAC 서명 토큰을 쓴다.
+# verify_jwt 를 켜면 앱의 모든 요청이 401 이 된다.
+[functions.withpt-api]
+verify_jwt = false
