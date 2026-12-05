@@ -3554,19 +3554,25 @@ window.WITHPT_CLOUD = {
   // ── 서버에서 전체 상태 읽기 ───────────────────────────────────────
   // 응답이 커서 한 번에 못 받으면(중계 서버 192KB 제한 등) 키별로 나눠 받는다
   function loadEachKey() {
+    var anyOk = false;
     return Promise.all(KEYS.map(function (k) {
       return apiGet('/state?keys=' + encodeURIComponent(k))
-        .then(function (out) { return (out && out.rows) || []; })
+        .then(function (out) { anyOk = true; return (out && out.rows) || []; })
         .catch(function () { return []; });
-    })).then(function (lists) { return lists.reduce(function (a, b) { return a.concat(b); }, []); });
+    })).then(function (lists) {
+      // 한 개도 못 받았으면 '서버에 데이터가 없는 것'이 아니라 '연결 실패'다 — 기기 캐시를 지우지 않는다.
+      if (!anyOk) throw new Error('서버 연결 실패');
+      return lists.reduce(function (a, b) { return a.concat(b); }, []);
+    });
   }
 
   function loadState() {
     setStatus('connecting', '서버에서 데이터 받는 중…');
     return apiGet('/state').catch(function () { return loadEachKey(); }).then(function (out) {
       var rows = (out && out.rows) || [];
-      if (auth && auth.role === 'member') {
+      if (auth && auth.role === 'member' && rows.length > 0) {
         // 회원 화면에는 본인 데이터만 오므로, 이전 세션의 잔재를 먼저 지운다.
+        // (응답이 비어 있는 경우엔 지우지 않는다 — 연결 문제로 캐시를 날리면 로그아웃된 것처럼 보인다)
         KEYS.forEach(function (k) { delete store[k]; delete meta[k]; delete hasRow[k]; dropLocal(k); });
         bookingCounts = {};
       }
@@ -3773,6 +3779,7 @@ window.WITHPT_CLOUD = {
     deviceId: deviceId,
     start: start,
     isReady: function () { return !!ready; },
+    hasKey: function (k) { return !!hasRow[k]; },
     refresh: poll,
     status: window.WithptCloudStatus,
     keys: KEYS.slice(),
@@ -5881,7 +5888,8 @@ window.WITHPT_CLOUD = {
     const isMemberAuth = !!cloudAuth && cloudAuth.role === 'member';
     // 관리자가 회원을 삭제해 명단에서 정말 빠진 경우에만 세션을 정리한다.
     // (새로고침 직후 명단을 아직 못 받았거나 명단이 비어 있는 순간에는 절대 지우지 않는다 — 로그아웃 튕김의 원인)
-    if (isMemberAuth && cloudAuth.memberId && cloudRosterReady() && members.length > 0
+    const rosterFromServer = !!(window.WithptCloud && window.WithptCloud.hasKey && window.WithptCloud.hasKey(MEM_KEY));
+    if (isMemberAuth && cloudAuth.memberId && cloudRosterReady() && rosterFromServer && members.length > 0
         && !members.some(x => x.id === cloudAuth.memberId)) {
       try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
       if (window.WithptCloud && window.WithptCloud.logout) { try { window.WithptCloud.logout(); } catch (e) {} }

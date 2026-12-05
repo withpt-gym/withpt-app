@@ -324,6 +324,7 @@ curl -s "https://smufzhtclhakfoyafjnr.supabase.co/rest/v1/withpt_store?select=ke
   - `<head>`의 작은 인라인 스크립트가 본문을 그리기 전에 `withpt_auth`를 읽어 `html`에 `withpt-booting` + `withpt-has-auth`/`withpt-no-auth`(+`withpt-role-admin`) 클래스를 붙입니다. CSS가 그 클래스로 로그인 화면·회원 본문·탭바를 첫 프레임부터 감추므로, 서버 응답을 기다리는 동안 로그인 화면이 깜빡이지 않습니다. 앱 초기화가 끝나면(`applyMemberSession()` 뒤) `withpt-booting`을 빼고, 8초 안전장치도 있습니다.
   - `window.WithptCloud`가 만들어질 때 `auth = readAuth()`로 저장 세션을 즉시 되살립니다(그 전에는 `start()` 전까지 `auth()`가 null이었음). `WithptCloud.isReady()`로 "서버 명단을 받았는지"를 알 수 있습니다.
   - `?admin` 진입 시 **유효한 admin/trainer 세션이 있으면 PIN 게이트를 다시 열지 않습니다**(세션 없음·만료·회원 세션일 때만 PIN).
+  - `loadState()`는 응답을 **한 개도 못 받았으면**(연결 실패) 기기 캐시를 지우지 않고 오류로 끝냅니다. 회원 캐시 정리(`KEYS` 삭제)는 서버에서 행을 실제로 받았을 때(`rows.length > 0`)만 합니다. 로그아웃 판정도 서버가 `withpt_demo_members` 행을 실제로 보냈을 때(`WithptCloud.hasKey`)만 합니다 — 그래서 비행기 모드·서버 장애 새로고침에도 로그인이 유지됩니다.
   - `applyMemberSession()`은 서버 명단을 받기 전(`isReady()` false)에는 `LOGIN_KEY`를 지우지 않고 세션의 이름으로 화면을 유지하며, 명단을 받은 뒤에도 `members`가 비어 있지 않으면서 본인이 정말 빠져 있을 때만 로그아웃합니다(새 기기에서 첫 로드 때 로그아웃되던 원인).
   - 검사: `tests/withpt_v2/auth_persist.py` (새로고침·당겨서 새로고침·?admin 재진입·만료·트레이너·미니앱 중계 모드를 프레임 단위로 확인)
 
