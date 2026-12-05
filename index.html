@@ -821,6 +821,7 @@
   .rp-cell.live { border-style: dashed; border-color: rgba(243,112,33,0.55); background: rgba(243,112,33,0.08); }
   .rp-cell.today { box-shadow: 0 0 0 1.5px rgba(243,112,33,0.45); }
   .rp-cell.sel { box-shadow: 0 0 0 2px #F37021; }
+  .rp-cell.ghost { background: transparent; border: none; box-shadow: none; cursor: default; }
   .rp-cell:active { transform: scale(0.96); }
   .rp-summary { font-size: 12.5px; font-weight: 700; color: #27272A; margin-top: 10px; }
   .rp-summary b { font-weight: 900; }
@@ -11102,8 +11103,15 @@ window.WITHPT_CLOUD = {
       rateEl.style.color = st.rate == null ? '#9CA3AF' : (st.rate >= 80 ? '#16A34A' : (st.rate >= 50 ? '#D97706' : '#DC2626'));
     }
 
-    // 날짜 스트립
-    var cells = st.days.map(function (d) {
+    // 날짜 스트립 (한 달은 요일 칸에 맞춰 앞을 비운다)
+    var lead = 0;
+    if (dietPeriodSel === 'month') {
+      var s0 = dietParseYmd(st.start);
+      lead = s0 ? s0.getDay() : 0;
+    }
+    var cells = '';
+    for (var gi = 0; gi < lead; gi++) cells += '<span class="rp-cell ghost" aria-hidden="true"></span>';
+    cells += st.days.map(function (d) {
       var dobj = dietParseYmd(d.ymd) || new Date();
       var wd = ['일', '월', '화', '수', '목', '금', '토'][dobj.getDay()];
       var cls = 'rp-cell' + (d.live ? ' live' : (d.has ? ' ' + d.v.state : ''));
